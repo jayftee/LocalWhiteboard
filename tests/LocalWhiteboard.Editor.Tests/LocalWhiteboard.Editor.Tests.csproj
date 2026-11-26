@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>LocalWhiteboard.Editor.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\LocalWhiteboard.Editor\LocalWhiteboard.Editor.csproj" />
+    <!-- The test boards and tolerances are shared with the Domain tests rather than copied. -->
+    <ProjectReference Include="..\LocalWhiteboard.Domain.Tests\LocalWhiteboard.Domain.Tests.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- A clock the tests move by hand, so time-based behaviour is checked without real waiting. -->
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="10.0.0" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,174 @@
+<UserControl
+    x:Class="LocalWhiteboard.App.Panels.TopBar"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Style="{StaticResource Panel}">
+        <StackPanel Orientation="Horizontal" Spacing="2">
+            <!-- New: a page with a plus -->
+            <Button Style="{StaticResource TopIcon}" ToolTipService.ToolTip="New board (Ctrl+N)" AutomationProperties.Name="New board" Click="New_Click">
+                <Viewbox Width="24" Height="24"><Canvas Width="24" Height="24">
+                    <Path Style="{StaticResource IconPath}" Data="M 6,3 H 14 L 19,8 V 21 H 6 Z M 14,3 V 8 H 19" />
+                    <Path Style="{StaticResource IconPath}" Stroke="#2563EB" Data="M 12.5,12 V 18 M 9.5,15 H 15.5" />
+                </Canvas></Viewbox>
+            </Button>
+            <!-- Open: a folder -->
+            <Button Style="{StaticResource TopIcon}" ToolTipService.ToolTip="Open a board (Ctrl+O)" AutomationProperties.Name="Open" Click="Open_Click">
+                <Viewbox Width="24" Height="24"><Canvas Width="24" Height="24">
+                    <Path Style="{StaticResource IconPath}" Data="M 3,19 V 6 H 9 L 11,8 H 18 V 11" />
+                    <Path Style="{StaticResource IconPath}" Data="M 3,19 L 6,11 H 22 L 19,19 Z" />
+                </Canvas></Viewbox>
+            </Button>
+            <!-- Save: a floppy disk -->
+            <Button Style="{StaticResource TopIcon}" ToolTipService.ToolTip="Save (Ctrl+S). Ctrl+Shift+S saves under a new name." AutomationProperties.Name="Save" Click="Save_Click">
+                <Viewbox Width="24" Height="24"><Canvas Width="24" Height="24">
+                    <Path Style="{StaticResource IconPath}" Data="M 4,4 H 17 L 20,7 V 20 H 4 Z" />
+                    <Path Style="{StaticResource IconPath}" Data="M 8,4 V 9 H 15 V 4" />
+                    <Path Style="{StaticResource IconPath}" Data="M 7,20 V 14 H 17 V 20" />
+                </Canvas></Viewbox>
+            </Button>
+            <!-- Export PNG: a picture with an arrow leaving it -->
+            <Button Style="{StaticResource TopIcon}" ToolTipService.ToolTip="Export the whole board as a PNG picture" AutomationProperties.Name="Export PNG" Click="ExportPng_Click">
+                <Viewbox Width="24" Height="24"><Canvas Width="24" Height="24">
+                    <Rectangle Canvas.Left="3" Canvas.Top="3" Width="18" Height="13" RadiusX="2" RadiusY="2"
+                               Stroke="{ThemeResource TextFillColorPrimaryBrush}" StrokeThickness="1.8" />
+                    <Path Style="{StaticResource IconPath}" Data="M 3.5,13.5 L 8.5,8.5 L 12.5,12.5 L 15,10 L 20.5,15" />
+                    <Ellipse Canvas.Left="14.2" Canvas.Top="5.2" Width="3.2" Height="3.2" Fill="{ThemeResource TextFillColorPrimaryBrush}" />
+                    <Path Style="{StaticResource IconPath}" Stroke="#2563EB" Data="M 12,18 V 22.5 M 9.5,20 L 12,22.5 L 14.5,20" />
+                </Canvas></Viewbox>
+            </Button>
+            <!-- Copy as picture: two frames, the front one with mountains and a sun -->
+            <Button Style="{StaticResource TopIcon}" ToolTipService.ToolTip="Copy as a picture (Ctrl+Shift+C): the selection, or the whole board if nothing is selected" AutomationProperties.Name="Copy as picture" Click="CopyPicture_Click">
+                <Viewbox Width="24" Height="24"><Canvas Width="24" Height="24">
+                    <Rectangle Canvas.Left="8.5" Canvas.Top="2.5" Width="13" Height="11" RadiusX="2" RadiusY="2"
+                               Stroke="{ThemeResource TextFillColorPrimaryBrush}" StrokeThickness="1.8" />
+                    <Rectangle Canvas.Left="2.5" Canvas.Top="8.5" Width="16" Height="13" RadiusX="2" RadiusY="2"
+                               Fill="White" Stroke="#2563EB" StrokeThickness="1.8" />
+                    <Path Style="{StaticResource IconPath}" Stroke="#2563EB" Data="M 4,19.5 L 8.5,14.5 L 11.5,17.5 L 13.5,15.5 L 17,19.5" />
+                    <Ellipse Canvas.Left="12.6" Canvas.Top="10.8" Width="3" Height="3" Fill="#2563EB" />
+                </Canvas></Viewbox>
+            </Button>
+            <Rectangle Style="{StaticResource Divider}" />
+            <!-- Undo and redo: larger than the others, they are used the most -->
+            <Button x:Name="BtnUndo" Style="{StaticResource TopIcon}" Width="48" Height="42" ToolTipService.ToolTip="Undo (Ctrl+Z)" AutomationProperties.Name="Undo" Click="Undo_Click">
+                <Viewbox x:Name="UndoIcon" Width="30" Height="30"><Canvas Width="24" Height="24">
+                    <Path Style="{StaticResource IconPath}" StrokeThickness="2" Data="M 9,5 L 4,10 L 9,15" />
+                    <Path Style="{StaticResource IconPath}" StrokeThickness="2" Data="M 4.5,10 H 15 A 5,5 0 0 1 15,20 H 9" />
+                </Canvas></Viewbox>
+            </Button>
+            <Button x:Name="BtnRedo" Style="{StaticResource TopIcon}" Width="48" Height="42" ToolTipService.ToolTip="Redo (Ctrl+Y)" AutomationProperties.Name="Redo" Click="Redo_Click">
+                <Viewbox x:Name="RedoIcon" Width="30" Height="30"><Canvas Width="24" Height="24">
+                    <Path Style="{StaticResource IconPath}" StrokeThickness="2" Data="M 15,5 L 20,10 L 15,15" />
+                    <Path Style="{StaticResource IconPath}" StrokeThickness="2" Data="M 19.5,10 H 9 A 5,5 0 0 0 9,20 H 15" />
+                </Canvas></Viewbox>
+            </Button>
+            <Rectangle Style="{StaticResource Divider}" />
+            <!-- Background: one icon button showing the current pattern; it opens a small menu of the four choices -->
+            <Button x:Name="BackgroundButton" Style="{StaticResource TopIcon}" ToolTipService.ToolTip="Board background" AutomationProperties.Name="Board background">
+                <Grid Width="24" Height="24">
+                    <Viewbox x:Name="BgIconDots" Width="24" Height="24"><Canvas Width="24" Height="24">
+                        <Path Fill="{ThemeResource TextFillColorPrimaryBrush}" Data="F1 M 3.5,5 a 1.5,1.5 0 1 0 3,0 a 1.5,1.5 0 1 0 -3,0 Z M 10.5,5 a 1.5,1.5 0 1 0 3,0 a 1.5,1.5 0 1 0 -3,0 Z M 17.5,5 a 1.5,1.5 0 1 0 3,0 a 1.5,1.5 0 1 0 -3,0 Z M 3.5,12 a 1.5,1.5 0 1 0 3,0 a 1.5,1.5 0 1 0 -3,0 Z M 10.5,12 a 1.5,1.5 0 1 0 3,0 a 1.5,1.5 0 1 0 -3,0 Z M 17.5,12 a 1.5,1.5 0 1 0 3,0 a 1.5,1.5 0 1 0 -3,0 Z M 3.5,19 a 1.5,1.5 0 1 0 3,0 a 1.5,1.5 0 1 0 -3,0 Z M 10.5,19 a 1.5,1.5 0 1 0 3,0 a 1.5,1.5 0 1 0 -3,0 Z M 17.5,19 a 1.5,1.5 0 1 0 3,0 a 1.5,1.5 0 1 0 -3,0 Z" />
+                    </Canvas></Viewbox>
+                    <Viewbox x:Name="BgIconGrid" Width="24" Height="24" Visibility="Collapsed"><Canvas Width="24" Height="24">
+                        <Path Style="{StaticResource IconPath}" Data="M 3,3 H 21 V 21 H 3 Z M 9,3 V 21 M 15,3 V 21 M 3,9 H 21 M 3,15 H 21" />
+                    </Canvas></Viewbox>
+                    <Viewbox x:Name="BgIconLines" Width="24" Height="24" Visibility="Collapsed"><Canvas Width="24" Height="24">
+                        <Path Style="{StaticResource IconPath}" Data="M 3,6 H 21 M 3,12 H 21 M 3,18 H 21" />
+                    </Canvas></Viewbox>
+                    <Viewbox x:Name="BgIconPlain" Width="24" Height="24" Visibility="Collapsed"><Canvas Width="24" Height="24">
+                        <Rectangle Canvas.Left="3" Canvas.Top="3" Width="18" Height="18" RadiusX="2.5" RadiusY="2.5"
+                                   Stroke="{ThemeResource TextFillColorPrimaryBrush}" StrokeThickness="1.8" />
+                    </Canvas></Viewbox>
+                </Grid>
+                <Button.Flyout>
+                    <Flyout x:Name="BackgroundFlyout" Placement="Bottom">
+                        <StackPanel Spacing="2" MinWidth="150">
+                            <ToggleButton x:Name="BgItemDots" Tag="dots" Style="{StaticResource MenuRow}" Click="Background_Pick">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <Viewbox Width="20" Height="20"><Canvas Width="24" Height="24">
+                                        <Path Fill="{ThemeResource TextFillColorPrimaryBrush}" Data="F1 M 3.5,5 a 1.5,1.5 0 1 0 3,0 a 1.5,1.5 0 1 0 -3,0 Z M 10.5,5 a 1.5,1.5 0 1 0 3,0 a 1.5,1.5 0 1 0 -3,0 Z M 17.5,5 a 1.5,1.5 0 1 0 3,0 a 1.5,1.5 0 1 0 -3,0 Z M 3.5,12 a 1.5,1.5 0 1 0 3,0 a 1.5,1.5 0 1 0 -3,0 Z M 10.5,12 a 1.5,1.5 0 1 0 3,0 a 1.5,1.5 0 1 0 -3,0 Z M 17.5,12 a 1.5,1.5 0 1 0 3,0 a 1.5,1.5 0 1 0 -3,0 Z M 3.5,19 a 1.5,1.5 0 1 0 3,0 a 1.5,1.5 0 1 0 -3,0 Z M 10.5,19 a 1.5,1.5 0 1 0 3,0 a 1.5,1.5 0 1 0 -3,0 Z M 17.5,19 a 1.5,1.5 0 1 0 3,0 a 1.5,1.5 0 1 0 -3,0 Z" />
+                                    </Canvas></Viewbox>
+                                    <TextBlock Text="Dots" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ToggleButton>
+                            <ToggleButton x:Name="BgItemGrid" Tag="grid" Style="{StaticResource MenuRow}" Click="Background_Pick">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <Viewbox Width="20" Height="20"><Canvas Width="24" Height="24">
+                                        <Path Style="{StaticResource IconPath}" Data="M 3,3 H 21 V 21 H 3 Z M 9,3 V 21 M 15,3 V 21 M 3,9 H 21 M 3,15 H 21" />
+                                    </Canvas></Viewbox>
+                                    <TextBlock Text="Grid" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ToggleButton>
+                            <ToggleButton x:Name="BgItemLines" Tag="lines" Style="{StaticResource MenuRow}" Click="Background_Pick">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <Viewbox Width="20" Height="20"><Canvas Width="24" Height="24">
+                                        <Path Style="{StaticResource IconPath}" Data="M 3,6 H 21 M 3,12 H 21 M 3,18 H 21" />
+                                    </Canvas></Viewbox>
+                                    <TextBlock Text="Lines" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ToggleButton>
+                            <ToggleButton x:Name="BgItemPlain" Tag="none" Style="{StaticResource MenuRow}" Click="Background_Pick">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <Viewbox Width="20" Height="20"><Canvas Width="24" Height="24">
+                                        <Rectangle Canvas.Left="3" Canvas.Top="3" Width="18" Height="18" RadiusX="2.5" RadiusY="2.5"
+                                                   Stroke="{ThemeResource TextFillColorPrimaryBrush}" StrokeThickness="1.8" />
+                                    </Canvas></Viewbox>
+                                    <TextBlock Text="Plain" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ToggleButton>
+                        </StackPanel>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+            <!-- Snap to grid: grid lines with a dot where two cross -->
+            <ToggleButton x:Name="SnapToggle" Style="{StaticResource TopToggleIcon}" ToolTipService.ToolTip="Snap to the grid (G): shapes, text, notes, pictures and moves land on the 40 unit grid. Pen strokes and the ruler do not snap." AutomationProperties.Name="Snap to grid" Click="Snap_Click">
+                <Viewbox Width="24" Height="24"><Canvas Width="24" Height="24">
+                    <Path Style="{StaticResource IconPath}" Data="M 4,9 H 20 M 4,15 H 20 M 9,4 V 20 M 15,4 V 20" />
+                    <Ellipse Canvas.Left="12" Canvas.Top="12" Width="6" Height="6" Fill="#2563EB" Stroke="{ThemeResource SolidBackgroundFillColorTertiaryBrush}" StrokeThickness="1.2" />
+                </Canvas></Viewbox>
+            </ToggleButton>
+            <!-- Dark board: a circle with one half filled -->
+            <ToggleButton x:Name="DarkToggle" Style="{StaticResource TopToggleIcon}" ToolTipService.ToolTip="Dark board" AutomationProperties.Name="Dark board" Click="Dark_Click">
+                <Viewbox Width="24" Height="24"><Canvas Width="24" Height="24">
+                    <Path Style="{StaticResource IconPath}" Data="M 12,4 A 8,8 0 1 0 12,20 A 8,8 0 1 0 12,4 Z" />
+                    <Path Fill="{ThemeResource TextFillColorPrimaryBrush}" Data="M 12,4 A 8,8 0 0 1 12,20 Z" />
+                </Canvas></Viewbox>
+            </ToggleButton>
+            <Rectangle Style="{StaticResource Divider}" />
+            <!-- Zoom out: a magnifier with a minus in the glass -->
+            <Button Style="{StaticResource TopIcon}" ToolTipService.ToolTip="Zoom out" AutomationProperties.Name="Zoom out" Click="ZoomOut_Click">
+                <Viewbox Width="24" Height="24"><Canvas Width="24" Height="24">
+                    <Path Style="{StaticResource IconPath}" Data="M 4,10 A 6.5,6.5 0 1 0 17,10 A 6.5,6.5 0 1 0 4,10 Z" />
+                    <Path Style="{StaticResource IconPath}" StrokeThickness="2.4" Data="M 15.2,15.2 L 21,21" />
+                    <Path Style="{StaticResource IconPath}" Stroke="#2563EB" StrokeThickness="2" Data="M 7.3,10.5 H 13.7" />
+                </Canvas></Viewbox>
+            </Button>
+            <Button x:Name="ZoomLabel" Content="100%" MinWidth="58" Height="38" Click="ResetZoom_Click" ToolTipService.ToolTip="Reset zoom to 100% (Ctrl+0)" IsTabStop="False" />
+            <!-- Zoom in: a magnifier with a plus in the glass -->
+            <Button Style="{StaticResource TopIcon}" ToolTipService.ToolTip="Zoom in" AutomationProperties.Name="Zoom in" Click="ZoomIn_Click">
+                <Viewbox Width="24" Height="24"><Canvas Width="24" Height="24">
+                    <Path Style="{StaticResource IconPath}" Data="M 4,10 A 6.5,6.5 0 1 0 17,10 A 6.5,6.5 0 1 0 4,10 Z" />
+                    <Path Style="{StaticResource IconPath}" StrokeThickness="2.4" Data="M 15.2,15.2 L 21,21" />
+                    <Path Style="{StaticResource IconPath}" Stroke="#2563EB" StrokeThickness="2" Data="M 7.3,10.5 H 13.7 M 10.5,7.3 V 13.7" />
+                </Canvas></Viewbox>
+            </Button>
+            <!-- Fit: two arrows pointing opposite ways along a diagonal -->
+            <Button Style="{StaticResource TopIcon}" ToolTipService.ToolTip="Fit all content in the window" AutomationProperties.Name="Fit to window" Click="Fit_Click">
+                <Viewbox Width="24" Height="24"><Canvas Width="24" Height="24">
+                    <Path Style="{StaticResource IconPath}" StrokeThickness="2" Data="M 5.5,18.5 L 18.5,5.5" />
+                    <Path Style="{StaticResource IconPath}" StrokeThickness="2" Data="M 11.5,5 H 19 V 12.5" />
+                    <Path Style="{StaticResource IconPath}" StrokeThickness="2" Data="M 5,11.5 V 19 H 12.5" />
+                </Canvas></Viewbox>
+            </Button>
+            <Rectangle Style="{StaticResource Divider}" />
+            <!-- About: a circled question mark -->
+            <Button x:Name="BtnAbout" Style="{StaticResource TopIcon}" ToolTipService.ToolTip="About (F1)" AutomationProperties.Name="About" Click="About_Click">
+                <Viewbox Width="24" Height="24"><Canvas Width="24" Height="24">
+                    <Path Style="{StaticResource IconPath}" Data="M 3.5,12 A 8.5,8.5 0 1 0 20.5,12 A 8.5,8.5 0 1 0 3.5,12 Z" />
+                    <!-- the question mark itself is blue, like the accent in the other toolbar icons -->
+                    <Path Style="{StaticResource IconPath}" Stroke="#2563EB" StrokeThickness="2.3" Data="M 9.2,9.6 C 9.2,6.2 14.8,6.2 14.8,9.6 C 14.8,11.8 12,11.8 12,14.3" />
+                    <Ellipse Canvas.Left="10.8" Canvas.Top="16" Width="2.4" Height="2.4" Fill="#2563EB" />
+                </Canvas></Viewbox>
+            </Button>
+        </StackPanel>
+    </Border>
+</UserControl>

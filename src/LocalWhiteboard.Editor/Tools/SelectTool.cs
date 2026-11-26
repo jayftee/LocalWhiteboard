@@ -1,0 +1,98 @@
+using LocalWhiteboard.Domain.Objects;
+using LocalWhiteboard.Domain.Transform;
+using LocalWhiteboard.Editor.Cursor;
+using LocalWhiteboard.Editor.Gestures;
+using LocalWhiteboard.Editor.Input;
+using LocalWhiteboard.Editor.Session;
+
+namespace LocalWhiteboard.Editor.Tools;
+
+/// <summary>
+/// The Select tool: a drag on the selection's rotation handle rotates it and one on a resize handle resizes it. Otherwise a
+/// click picks the top-most object (Shift adds or removes it), a drag on an object moves the selection, and a drag on empty
+/// board draws a marquee.
+/// </summary>
+public sealed class SelectTool : ITool
+{
+    /// <summary>How near an object a press or the pointer still counts as on it, in screen pixels.</summary>
+    internal const float HitTolerancePixels = 6f;
+
+    /// <summary>How near a handle a press or the pointer still counts as on it, in screen pixels.</summary>
+    internal const float HandleRadiusPixels = 11f;
+
+    private SelectTool()
+    {
+    }
+
+    /// <summary>Gets the Select tool.</summary>
+    public static SelectTool Instance { get; } = new();
+
+    /// <inheritdoc/>
+    public CursorKind Cursor => CursorKind.Arrow;
+
+    /// <inheritdoc/>
+    public bool ClearsSelection => false;
+
+    /// <inheritdoc/>
+    public IGesture? Press(EditorSession session, PointerInput input)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(input);
+        var point = session.Viewport.ToBoard(input.Position);
+        var shift = input.Modifiers.HasFlag(Modifiers.Shift);
+        if (HandleGesture(session, point) is { } transform)
+        {
+            return transform;
+        }
+
+        var selection = session.Selection;
+        if (TopMostAt(session, point) is not { } hit)
+        {
+            if (shift == false)
+            {
+                selection.Clear();
+                session.SelectionChanged();
+            }
+
+            return new MarqueeGesture(session, point);
+        }
+
+        if (shift && selection.Contains(hit.Id))
+        {
+            selection.Remove(hit.Id);
+            session.SelectionChanged();
+            return null;
+        }
+
+        if (shift == false && selection.Contains(hit.Id) == false)
+        {
+            selection.Clear();
+        }
+
+        selection.Add(hit.Id);
+        session.SelectionChanged();
+        return new MoveGesture(session, point);
+    }
+
+    private static IGesture? HandleGesture(EditorSession session, (float X, float Y) point)
+    {
+        if (SelectionBox.Of(session.SelectedObjects()) is not { } box)
+        {
+            return null;
+        }
+
+        var zoom = session.Viewport.View.Scale;
+        if (box.HitRotateHandle(point, zoom, HandleRadiusPixels))
+        {
+            return new RotateGesture(session, box, point);
+        }
+
+        return box.HandleAt(point, zoom, HandleRadiusPixels) is { } handle ? new ResizeGesture(session, handle, point) : null;
+    }
+
+    private static BoardObject? TopMostAt(EditorSession session, (float X, float Y) point)
+    {
+        var tolerance = HitTolerancePixels / session.Viewport.View.Scale;
+        return session.Board.Objects.LastOrDefault(boardObject => boardObject.HitTest(point, tolerance));
+    }
+}

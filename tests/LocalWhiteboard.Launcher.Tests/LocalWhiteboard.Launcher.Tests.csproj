@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>LocalWhiteboard.Launcher.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\LocalWhiteboard.Launcher\LocalWhiteboard.Launcher.csproj" />
+    <!--
+      The launcher stands alone and works out the data folder itself; the tests pin that it finds the same folder as the app's
+      DataFolders.
+    -->
+    <ProjectReference Include="..\..\src\LocalWhiteboard.Persistence\LocalWhiteboard.Persistence.csproj" />
+  </ItemGroup>
+
+</Project>

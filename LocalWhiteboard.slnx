@@ -1,0 +1,22 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/LocalWhiteboard.App/LocalWhiteboard.App.csproj" />
+    <Project Path="src/LocalWhiteboard.Domain/LocalWhiteboard.Domain.csproj" />
+    <Project Path="src/LocalWhiteboard.Editor/LocalWhiteboard.Editor.csproj" />
+    <Project Path="src/LocalWhiteboard.Launcher/LocalWhiteboard.Launcher.csproj" />
+    <Project Path="src/LocalWhiteboard.Persistence/LocalWhiteboard.Persistence.csproj" />
+    <Project Path="src/LocalWhiteboard.Rendering/LocalWhiteboard.Rendering.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LocalWhiteboard.Architecture.Tests/LocalWhiteboard.Architecture.Tests.csproj" />
+    <Project Path="tests/LocalWhiteboard.CrashWriter/LocalWhiteboard.CrashWriter.csproj" />
+    <Project Path="tests/LocalWhiteboard.Domain.Tests/LocalWhiteboard.Domain.Tests.csproj" />
+    <Project Path="tests/LocalWhiteboard.Editor.Tests/LocalWhiteboard.Editor.Tests.csproj" />
+    <Project Path="tests/LocalWhiteboard.Launcher.Tests/LocalWhiteboard.Launcher.Tests.csproj" />
+    <Project Path="tests/LocalWhiteboard.Persistence.Tests/LocalWhiteboard.Persistence.Tests.csproj" />
+    <Project Path="tests/LocalWhiteboard.Rendering.Tests/LocalWhiteboard.Rendering.Tests.csproj" />
+  </Folder>
+</Solution>

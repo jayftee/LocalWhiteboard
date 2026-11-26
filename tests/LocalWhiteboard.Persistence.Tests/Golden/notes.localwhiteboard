@@ -1,0 +1,53 @@
+{
+    "format": "local-whiteboard",
+    "version": 1,
+    "objs": [
+        {
+            "id": "2bd92621-be71-46e3-96dc-f2e9880e2083",
+            "type": "note",
+            "x": 0,
+            "y": 0,
+            "w": 180,
+            "h": 180,
+            "color": "#fff2a8",
+            "text": "A plain note",
+            "size": 18
+        },
+        {
+            "id": "b2529fc6-457f-471f-841a-1cb7d1fe3518",
+            "type": "note",
+            "x": 220,
+            "y": 0,
+            "w": 240,
+            "h": 120,
+            "color": "#c3fae8",
+            "text": "Styled note with several words",
+            "size": 24,
+            "bold": true,
+            "underline": true,
+            "align": "right"
+        },
+        {
+            "id": "e6b4d394-f43e-41ed-8a75-d6773208af6b",
+            "type": "note",
+            "x": 0,
+            "y": 240,
+            "w": 100,
+            "h": 60,
+            "color": "#ffc9c9",
+            "text": "",
+            "size": 12,
+            "italic": true,
+            "align": "center",
+            "angle": 135
+        }
+    ],
+    "assets": {},
+    "view": {
+        "tx": 0,
+        "ty": 0,
+        "s": 1
+    },
+    "bg": "none",
+    "dark": false
+}

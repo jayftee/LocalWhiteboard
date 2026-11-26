@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>LocalWhiteboard.Domain.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\LocalWhiteboard.Domain\LocalWhiteboard.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      For the Support folder's LogRecorder, which the Persistence, Editor and Rendering tests share; the Domain itself does
+      not log. The version is the layers' LoggingAbstractionsVersion, in src\Directory.Build.props, which the tests do not import.
+    -->
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The Support folder's specimens and fakes are reused by the Persistence tests. -->
+    <InternalsVisibleTo Include="LocalWhiteboard.Persistence.Tests" />
+    <InternalsVisibleTo Include="LocalWhiteboard.Editor.Tests" />
+    <InternalsVisibleTo Include="LocalWhiteboard.Rendering.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,28 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!--
+    The product's version, in one place: the app shows it in its About box, and the launcher that carries the app has the
+    same one. The single-file build script reads it from here.
+  -->
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <!-- The product version reads plain "1.0.0", without the commit the SDK would append. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+  <!-- The Windows packages shared by Rendering and App, versioned in one place. -->
+  <PropertyGroup>
+    <WindowsAppSdkVersion>2.7.0</WindowsAppSdkVersion>
+    <WindowsSdkBuildToolsVersion>10.0.26100.9457</WindowsSdkBuildToolsVersion>
+    <Win2DVersion>1.4.0</Win2DVersion>
+  </PropertyGroup>
+
+  <!-- Logging (ADR 0010): the layers log through the abstractions, and only the App writes the log, with Serilog. -->
+  <PropertyGroup>
+    <LoggingAbstractionsVersion>10.0.0</LoggingAbstractionsVersion>
+    <SerilogVersion>4.4.0</SerilogVersion>
+    <SerilogFileSinkVersion>7.0.0</SerilogFileSinkVersion>
+    <SerilogExtensionsLoggingVersion>10.0.0</SerilogExtensionsLoggingVersion>
+  </PropertyGroup>
+</Project>

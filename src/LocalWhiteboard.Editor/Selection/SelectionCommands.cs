@@ -1,0 +1,220 @@
+using LocalWhiteboard.Domain.Document;
+using LocalWhiteboard.Domain.Geometry;
+using LocalWhiteboard.Domain.Objects;
+using LocalWhiteboard.Domain.Transform;
+using LocalWhiteboard.Editor.Ports;
+using LocalWhiteboard.Editor.Session;
+using LocalWhiteboard.Editor.Tools;
+
+namespace LocalWhiteboard.Editor.Selection;
+
+/// <summary>
+/// The commands that act on the selection. The key map and the actions-panel buttons both call these, and each one that
+/// changes the board is one undo step.
+/// </summary>
+public sealed class SelectionCommands
+{
+    private const float CopyOffset = 24f;
+
+    private const string PastTheEdge = "That would put something past the edge of the workspace.";
+
+    private const string AtTheEdge = "That is the edge of the workspace.";
+
+    private const string NudgeRun = "nudge";
+
+    private readonly EditorSession _session;
+
+    /// <summary>Initializes a new instance of the <see cref="SelectionCommands"/> class.</summary>
+    /// <param name="session">The session the commands act on.</param>
+    internal SelectionCommands(EditorSession session) => _session = session;
+
+    private SelectionSet Selection => _session.Selection;
+
+    private Board Board => _session.Board;
+
+    /// <summary>Removes the selected objects.</summary>
+    public void Delete()
+    {
+        if (Selection.Count > 0)
+        {
+            Board.Commit([.. Unselected()]);
+        }
+    }
+
+    /// <summary>Copies the selection 24 units down and right, and selects the copies.</summary>
+    public void Duplicate() => AddAndSelect(OffsetCopies(_session.SelectedObjects()));
+
+    /// <summary>Puts the selection on top of everything else, keeping its own order.</summary>
+    public void BringToFront()
+    {
+        if (Selection.Count > 0)
+        {
+            Board.Commit([.. Unselected(), .. _session.SelectedObjects()]);
+        }
+    }
+
+    /// <summary>Puts the selection under everything else, keeping its own order.</summary>
+    public void SendToBack()
+    {
+        if (Selection.Count > 0)
+        {
+            Board.Commit([.. _session.SelectedObjects(), .. Unselected()]);
+        }
+    }
+
+    /// <summary>Moves each selected object up past the nearest object above it that is not selected.</summary>
+    public void BringForward() => StepThrough(Enumerable.Range(0, Math.Max(Board.Objects.Count - 1, 0)).Reverse(), 1);
+
+    /// <summary>Moves each selected object down past the nearest object below it that is not selected.</summary>
+    public void SendBackward() => StepThrough(Enumerable.Range(1, Math.Max(Board.Objects.Count - 1, 0)), -1);
+
+    /// <summary>
+    /// Moves the selection by an amount, unless that would put any of it past the workspace edge, which an informational notice
+    /// says. A run of nudges is one undo step.
+    /// </summary>
+    /// <param name="across">How far right to move, in board units.</param>
+    /// <param name="down">How far down to move, in board units.</param>
+    public void Nudge(float across, float down)
+    {
+        var shift = Affine.Translate(across, down);
+        var movedObjects = _session.SelectedObjects().Select(boardObject => boardObject.Transformed(shift)).ToList();
+        if (InsideWorkspaceOrSay(movedObjects, AtTheEdge, NoticeSeverity.Attention))
+        {
+            ReplaceSelected(movedObjects, NudgeRun);
+        }
+    }
+
+    /// <summary>Rotates the selection a quarter anticlockwise about the middle of its box (the Turn left button).</summary>
+    public void RotateLeft() => RotateSelection(-MathF.PI / 2);
+
+    /// <summary>Rotates the selection a quarter clockwise about the middle of its box (the Turn right button).</summary>
+    public void RotateRight() => RotateSelection(MathF.PI / 2);
+
+    /// <summary>Rotates the selection by 15° anticlockwise about the middle of its box (Ctrl+Shift+Left).</summary>
+    public void RotateStepLeft() => RotateSelection(-SelectionRotation.SnapStep);
+
+    /// <summary>Rotates the selection by 15° clockwise about the middle of its box (Ctrl+Shift+Right).</summary>
+    public void RotateStepRight() => RotateSelection(SelectionRotation.SnapStep);
+
+    /// <summary>
+    /// Ctrl+Up: stands each selected object upright about the middle of its own frame, and points each line and arrow right.
+    /// Nothing is committed when every one already is, and nothing changes when any would reach past the workspace edge.
+    /// </summary>
+    public void SetAngleToZero()
+    {
+        var uprightObjects = _session.SelectedObjects()
+            .Where(boardObject => SelectionRotation.Direction(boardObject) != 0f)
+            .Select(boardObject => boardObject.Upright())
+            .ToList();
+        if (InsideWorkspaceOrSay(uprightObjects, PastTheEdge, NoticeSeverity.Warning))
+        {
+            ReplaceSelected(uprightObjects);
+        }
+    }
+
+    /// <summary>Switches to the Select tool and selects everything on the board.</summary>
+    public void SelectAll()
+    {
+        _session.SetTool(SelectTool.Instance);
+        SelectOnly(Board.Objects);
+    }
+
+    /// <summary>Selects nothing.</summary>
+    public void ClearSelection() => SelectOnly([]);
+
+    /// <summary>New copies of the objects, with new ids, 24 units down and right: how a duplicate or a paste lands.</summary>
+    /// <param name="originals">The objects to copy.</param>
+    /// <returns>The copies.</returns>
+    internal static IReadOnlyList<BoardObject> OffsetCopies(IEnumerable<BoardObject> originals)
+    {
+        var offset = Affine.Translate(CopyOffset, CopyOffset);
+        return [.. originals.Select(original => original.Transformed(offset, Guid.NewGuid()))];
+    }
+
+    /// <summary>
+    /// Puts new objects on top of the board and selects only them. Nothing changes when any would reach past the workspace edge,
+    /// which a notice says, or when the board is full, which the board's own notice says.
+    /// </summary>
+    /// <param name="addedObjects">The new objects.</param>
+    /// <returns>True when they were added.</returns>
+    internal bool AddAndSelect(IReadOnlyList<BoardObject> addedObjects)
+    {
+        if (addedObjects.Count > 0
+            && InsideWorkspaceOrSay(addedObjects, PastTheEdge, NoticeSeverity.Warning)
+            && Board.Commit([.. Board.Objects, .. addedObjects]))
+        {
+            SelectOnly(addedObjects);
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Puts changed copies of the selected objects in their places, as one undo step or as part of a run.</summary>
+    /// <param name="changedObjects">The changed copies, which keep their ids.</param>
+    /// <param name="coalesceKey">The kind of change, to coalesce a run of them into one step, or null.</param>
+    internal void ReplaceSelected(IReadOnlyList<BoardObject> changedObjects, string? coalesceKey = null)
+    {
+        if (changedObjects.Count == 0)
+        {
+            return;
+        }
+
+        var changedById = changedObjects.ToDictionary(boardObject => boardObject.Id);
+        Board.Commit([.. Board.Objects.Select(boardObject => changedById.GetValueOrDefault(boardObject.Id, boardObject))], coalesceKey);
+    }
+
+    private void SelectOnly(IEnumerable<BoardObject> boardObjects)
+    {
+        Selection.Clear();
+        foreach (var boardObject in boardObjects)
+        {
+            Selection.Add(boardObject.Id);
+        }
+
+        _session.SelectionChanged();
+    }
+
+    /// <summary>Whether every object lies inside the workspace; when not, the person is told.</summary>
+    private bool InsideWorkspaceOrSay(IReadOnlyList<BoardObject> boardObjects, string notice, NoticeSeverity severity)
+    {
+        var inside = SelectionRotation.AllInsideWorkspace(boardObjects);
+        if (inside is false)
+        {
+            _session.Notifier.Notify(notice, severity);
+        }
+
+        return inside;
+    }
+
+    private void RotateSelection(float radians)
+    {
+        var rotatedObjects = SelectionRotation.Rotate(_session.SelectedObjects(), radians);
+        if (InsideWorkspaceOrSay(rotatedObjects, PastTheEdge, NoticeSeverity.Warning))
+        {
+            ReplaceSelected(rotatedObjects);
+        }
+    }
+
+    private IEnumerable<BoardObject> Unselected() => Board.Objects.Except(_session.SelectedObjects());
+
+    /// <summary>Swaps each selected object with its neighbour on one side when that neighbour is not selected, visiting from that side.</summary>
+    private void StepThrough(IEnumerable<int> indexes, int side)
+    {
+        var objects = Board.Objects.ToList();
+        var anySwapped = false;
+        foreach (var index in indexes)
+        {
+            if (Selection.Contains(objects[index].Id) && Selection.Contains(objects[index + side].Id) is false)
+            {
+                (objects[index], objects[index + side]) = (objects[index + side], objects[index]);
+                anySwapped = true;
+            }
+        }
+
+        if (anySwapped)
+        {
+            Board.Commit(objects);
+        }
+    }
+}

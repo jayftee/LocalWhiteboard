@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>LocalWhiteboard.Rendering</RootNamespace>
+    <Platforms>x64</Platforms>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <!-- The platform is decided for this project (Windows 10 1809 and later), so platform checks are back on. -->
+    <NoWarn>$(NoWarn.Replace(';CA1416', ''))</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="$(WindowsAppSdkVersion)" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="$(WindowsSdkBuildToolsVersion)" />
+    <PackageReference Include="Microsoft.Graphics.Win2D" Version="$(Win2DVersion)" />
+    <!-- A picture that fails to decode is logged (ADR 0010); a direct reference brings the [LoggerMessage] generator. -->
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="$(LoggingAbstractionsVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LocalWhiteboard.Domain\LocalWhiteboard.Domain.csproj" />
+    <ProjectReference Include="..\LocalWhiteboard.Editor\LocalWhiteboard.Editor.csproj" />
+  </ItemGroup>
+
+</Project>

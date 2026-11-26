@@ -1,0 +1,70 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>LocalWhiteboard.App</RootNamespace>
+    <!-- The exe's name is what Task Manager shows, so it is the product's name. -->
+    <AssemblyName>LocalWhiteboard</AssemblyName>
+    <AssemblyTitle>Local Whiteboard</AssemblyTitle>
+    <Product>Local Whiteboard</Product>
+    <Company>jayftee</Company>
+    <Authors>jayftee</Authors>
+    <Copyright>Copyright &#169; 2026 jayftee</Copyright>
+    <Description>A whiteboard for drawing, notes and pictures. Everything stays on your computer.</Description>
+    <Platforms>x64</Platforms>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <!-- The platform is decided for this project (Windows 10 1809 and later), so platform checks are back on. -->
+    <NoWarn>$(NoWarn.Replace(';CA1416', ''))</NoWarn>
+    <UseWinUI>true</UseWinUI>
+    <!-- Unpackaged and self-contained: no MSIX, no separate Windows App Runtime install. -->
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <!--
+      CA5392: P/Invokes should use DefaultDllImportSearchPaths.
+      Fires only on UndockedRegFreeWinRT-AutoInitializer.cs, which the Windows App SDK package compiles into every unpackaged
+      self-contained app from its own include folder. That file is not ours to change, and .editorconfig cannot reach a path
+      outside the repository, so the rule is silenced for this project alone.
+    -->
+    <NoWarn>$(NoWarn);CA5392</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The application class is WhiteboardApp (an "App" class would clash with this project's namespace, CA1724). -->
+    <Page Remove="WhiteboardApp.xaml" />
+    <ApplicationDefinition Include="WhiteboardApp.xaml" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- The version is in src\Directory.Build.props, shared with the launcher. -->
+    <!-- The single-file build script stamps this; a plain build uses today's date on this computer. -->
+    <BuildDate Condition="'$(BuildDate)' == ''">$([System.DateTime]::Now.ToString('yyyy-MM-dd'))</BuildDate>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="BuildDate" Value="$(BuildDate)" />
+    <Content Include="Assets\app.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\app-256.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="$(WindowsAppSdkVersion)" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="$(WindowsSdkBuildToolsVersion)" />
+    <PackageReference Include="Microsoft.Graphics.Win2D" Version="$(Win2DVersion)" />
+    <!-- The log (ADR 0010): only the App writes it; the layers below log through the abstractions. -->
+    <PackageReference Include="Serilog" Version="$(SerilogVersion)" />
+    <PackageReference Include="Serilog.Sinks.File" Version="$(SerilogFileSinkVersion)" />
+    <PackageReference Include="Serilog.Extensions.Logging" Version="$(SerilogExtensionsLoggingVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LocalWhiteboard.Domain\LocalWhiteboard.Domain.csproj" />
+    <ProjectReference Include="..\LocalWhiteboard.Persistence\LocalWhiteboard.Persistence.csproj" />
+    <ProjectReference Include="..\LocalWhiteboard.Editor\LocalWhiteboard.Editor.csproj" />
+    <ProjectReference Include="..\LocalWhiteboard.Rendering\LocalWhiteboard.Rendering.csproj" />
+  </ItemGroup>
+
+</Project>

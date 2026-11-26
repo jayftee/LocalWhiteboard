@@ -1,0 +1,124 @@
+using LocalWhiteboard.Domain.Geometry;
+using LocalWhiteboard.Domain.Objects;
+using LocalWhiteboard.Domain.Transform;
+using Microsoft.Graphics.Canvas;
+using Microsoft.Graphics.Canvas.Geometry;
+using Windows.UI;
+
+namespace LocalWhiteboard.Rendering.Scenes;
+
+/// <summary>Draws what is laid over the objects: the selection, its handles, the lasso, the marquee and the eraser ring.</summary>
+internal sealed class OverlayRenderer : IDisposable
+{
+    private const float HandlePixels = 10f;
+    private const float RotateHandleShare = 0.6f;
+    private const float LassoLinePixels = 1.5f;
+    private const float EraserRingPixels = 14f;
+    private const float EraserLinePixels = 1.5f;
+    private static readonly Color _selectionBlue = Color.FromArgb(255, 0x25, 0x63, 0xeb);
+    private static readonly Color _white = Color.FromArgb(255, 255, 255, 255);
+    private static readonly Color _lassoFill = Color.FromArgb(28, 37, 99, 235);
+    private static readonly Color _marqueeFill = Color.FromArgb(30, 37, 99, 235);
+    private static readonly Color _eraserRing = Color.FromArgb(200, 70, 70, 70);
+    private readonly CanvasStrokeStyle _dashed = new() { DashStyle = CanvasDashStyle.Dash };
+
+    /// <summary>Draws the marquee being dragged out, filled faintly.</summary>
+    /// <param name="session">The session, transformed from the board to the screen.</param>
+    /// <param name="marquee">The marquee, on the board.</param>
+    /// <param name="zoom">The view's zoom.</param>
+    public static void DrawMarquee(CanvasDrawingSession session, Bounds marquee, float zoom)
+    {
+        session.FillRectangle(marquee.X, marquee.Y, marquee.Width, marquee.Height, _marqueeFill);
+        session.DrawRectangle(marquee.X, marquee.Y, marquee.Width, marquee.Height, _selectionBlue, 1f / zoom);
+    }
+
+    /// <summary>Draws the eraser's ring, the same size on the screen at any zoom.</summary>
+    /// <param name="session">The session, drawing in screen pixels.</param>
+    /// <param name="middle">Where the pointer is, on the screen.</param>
+    public static void DrawEraserRing(CanvasDrawingSession session, (float X, float Y) middle) =>
+        session.DrawCircle(middle.X, middle.Y, EraserRingPixels, _eraserRing, EraserLinePixels);
+
+    /// <summary>
+    /// Outlines each selected object, dashed: a rotated one by its own rotated box. Then, when they show, the rotation handle on
+    /// its stem above the box, and a square on each visible resize handle.
+    /// </summary>
+    /// <param name="session">The session, transformed from the board to the screen.</param>
+    /// <param name="selectedObjects">The selected objects.</param>
+    /// <param name="handles">The box whose handles show, or null.</param>
+    /// <param name="zoom">The view's zoom.</param>
+    public void DrawSelection(CanvasDrawingSession session, IReadOnlyList<BoardObject> selectedObjects, SelectionBox? handles, float zoom)
+    {
+        var line = 1f / zoom;
+        foreach (var selected in selectedObjects)
+        {
+            DrawOutline(session, selected, line);
+        }
+
+        if (handles is { } box)
+        {
+            DrawHandles(session, box, zoom);
+        }
+    }
+
+    /// <summary>Draws the lasso loop being drawn, closed, filled faintly and dashed.</summary>
+    /// <param name="session">The session, transformed from the board to the screen.</param>
+    /// <param name="loop">The loop's points, on the board.</param>
+    /// <param name="zoom">The view's zoom.</param>
+    public void DrawLasso(CanvasDrawingSession session, IReadOnlyList<(float X, float Y)> loop, float zoom)
+    {
+        if (loop.Count < 2)
+        {
+            return;
+        }
+
+        using var builder = new CanvasPathBuilder(session);
+        builder.BeginFigure(loop[0].X, loop[0].Y);
+        foreach (var (across, down) in loop.Skip(1))
+        {
+            builder.AddLine(across, down);
+        }
+
+        builder.EndFigure(CanvasFigureLoop.Closed);
+        using var path = CanvasGeometry.CreatePath(builder);
+        session.FillGeometry(path, _lassoFill);
+        session.DrawGeometry(path, _selectionBlue, LassoLinePixels / zoom, _dashed);
+    }
+
+    /// <summary>Lets go of the dashed line style.</summary>
+    public void Dispose() => _dashed.Dispose();
+
+    private static void DrawHandles(CanvasDrawingSession session, SelectionBox box, float zoom)
+    {
+        var line = 1f / zoom;
+        var size = HandlePixels / zoom;
+        var (stemX, stemY) = box.RotateStemStart;
+        var (rotateX, rotateY) = box.RotateHandle(zoom);
+        session.DrawLine(stemX, stemY, rotateX, rotateY, _selectionBlue, line);
+        session.FillCircle(rotateX, rotateY, size * RotateHandleShare, _white);
+        session.DrawCircle(rotateX, rotateY, size * RotateHandleShare, _selectionBlue, line);
+        foreach (var handle in box.VisibleHandles(zoom))
+        {
+            var (across, down) = box.Point(handle);
+            session.FillRectangle(across - (size / 2), down - (size / 2), size, size, _white);
+            session.DrawRectangle(across - (size / 2), down - (size / 2), size, size, _selectionBlue, line);
+        }
+    }
+
+    private void DrawOutline(CanvasDrawingSession session, BoardObject selected, float line)
+    {
+        if (selected.Outline is { } corners)
+        {
+            for (var index = 0; index < corners.Count; index++)
+            {
+                var (fromX, fromY) = corners[index];
+                var (toX, toY) = corners[(index + 1) % corners.Count];
+                session.DrawLine(fromX, fromY, toX, toY, _selectionBlue, line, _dashed);
+            }
+
+            return;
+        }
+
+        var bounds = selected.Bounds;
+        session.DrawRectangle(bounds.X, bounds.Y, bounds.Width, bounds.Height, _selectionBlue, line, _dashed);
+    }
+}

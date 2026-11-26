@@ -1,0 +1,69 @@
+{
+    "format": "local-whiteboard",
+    "version": 1,
+    "objs": [
+        {
+            "id": "fba3b5a3-7539-45aa-89ee-5a927ff9c0ec",
+            "type": "text",
+            "x": 10,
+            "y": 20,
+            "text": "Plain text",
+            "size": 18,
+            "color": "#1b1b1b"
+        },
+        {
+            "id": "662707c0-ec82-45a9-8950-8790bb89481b",
+            "type": "text",
+            "x": 10,
+            "y": 80,
+            "text": "A wrapped text with a good deal of words in it",
+            "size": 22,
+            "color": "#e03131",
+            "w": 160
+        },
+        {
+            "id": "0f632272-e5a9-4d9c-bee3-82141a986969",
+            "type": "text",
+            "x": 10,
+            "y": 200,
+            "text": "Every style\non two lines",
+            "size": 20,
+            "color": "#1971c2",
+            "bold": true,
+            "italic": true,
+            "underline": true,
+            "align": "center",
+            "angle": 15
+        },
+        {
+            "id": "a9b728c6-37ef-4d12-853d-ed19a792cf52",
+            "type": "text",
+            "x": 300,
+            "y": 20,
+            "text": "Right aligned, accents éàü, \"quotes\", tab\there, emoji \uD83D\uDE00",
+            "size": 16,
+            "color": "#2f9e44",
+            "w": 220,
+            "align": "right",
+            "angle": -90
+        },
+        {
+            "id": "71b40af8-f7b1-4041-a047-f85fb61c8a56",
+            "type": "text",
+            "x": 300,
+            "y": 300,
+            "text": "bold only",
+            "size": 30,
+            "color": "#000000",
+            "bold": true
+        }
+    ],
+    "assets": {},
+    "view": {
+        "tx": 0,
+        "ty": 0,
+        "s": 1
+    },
+    "bg": "lines",
+    "dark": false
+}

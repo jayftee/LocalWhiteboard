@@ -1,0 +1,27 @@
+using LocalWhiteboard.Domain.Objects;
+
+namespace LocalWhiteboard.Persistence;
+
+/// <summary>
+/// Everything a board file holds: the objects, the pictures they show, the view and look the board was left with, and, in
+/// the autosave only, the file the board belongs to. Opening a file gives one; saving writes one.
+/// </summary>
+/// <param name="Objects">The objects, bottom first.</param>
+/// <param name="Assets">Picture bytes by asset id. Only the pictures that objects show are written.</param>
+public sealed record BoardDocument(IReadOnlyList<BoardObject> Objects, IReadOnlyDictionary<string, byte[]> Assets)
+{
+    /// <summary>Gets where the board was panned to and how far it was zoomed.</summary>
+    public BoardView View { get; init; } = BoardView.Default;
+
+    /// <summary>Gets the background, dark board and snap settings.</summary>
+    public BoardLook Look { get; init; } = BoardLook.Default;
+
+    /// <summary>Gets, in the autosave only, the file this board was opened from or saved to; null in a board file.</summary>
+    public string? SourceFile { get; init; }
+
+    /// <summary>Gets, in the autosave only, whether the board has changes that are not in <see cref="SourceFile"/>; null when unknown.</summary>
+    public bool? Unsaved { get; init; }
+
+    /// <summary>Gets how many objects in the file were damaged or unknown, and left out when it was opened.</summary>
+    public int SkippedObjects { get; init; }
+}

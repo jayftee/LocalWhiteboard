@@ -1,0 +1,15 @@
+# Line endings are decided here, not by each machine's core.autocrlf: text is stored with LF and checked out natively.
+* text=auto
+
+# Files that Windows tools expect with CRLF whatever the checkout platform.
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.sln text eol=crlf
+
+# Binary assets.
+*.png binary
+*.ico binary
+
+# The reference boards in Golden: kept byte for byte (CRLF), because tests compare re-saves with them.
+*.localwhiteboard -text

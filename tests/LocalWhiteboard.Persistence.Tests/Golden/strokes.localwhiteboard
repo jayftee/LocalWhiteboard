@@ -1,0 +1,85 @@
+{
+    "format": "local-whiteboard",
+    "version": 1,
+    "objs": [
+        {
+            "id": "ef65c59b-e9bc-46e6-8391-015b42e5e486",
+            "type": "stroke",
+            "tool": "pen",
+            "color": "#1b1b1b",
+            "width": 4,
+            "alpha": 1,
+            "pressure": true,
+            "pts": [
+                [10, 20, 0.3],
+                [15.5, 22.25, 0.45],
+                [30, 40, 0.9],
+                [52.125, 41, 0.7]
+            ]
+        },
+        {
+            "id": "0b5e761c-f49a-4466-9825-b896311fddd9",
+            "type": "stroke",
+            "tool": "pencil",
+            "color": "#e03131",
+            "width": 2.4,
+            "alpha": 0.85,
+            "pressure": false,
+            "pts": [
+                [100, 100, 0.5],
+                [140, 90, 0.5],
+                [180, 130, 0.5]
+            ]
+        },
+        {
+            "id": "fefe23c1-0cf7-462d-87f6-e413c6e12c00",
+            "type": "stroke",
+            "tool": "highlighter",
+            "color": "#ffe14d",
+            "width": 14,
+            "alpha": 0.35,
+            "pressure": false,
+            "angle": 30,
+            "pts": [
+                [0, 200, 0.5],
+                [120, 205, 0.5]
+            ]
+        },
+        {
+            "id": "7d108432-60b1-458f-893e-0036716b7b4d",
+            "type": "stroke",
+            "tool": "pen",
+            "color": "#2f9e44",
+            "width": 6,
+            "alpha": 1,
+            "pressure": false,
+            "pts": [
+                [300, 300, 0.5]
+            ]
+        },
+        {
+            "id": "ecbc3b59-7260-41da-af1c-e15f9efa769a",
+            "type": "stroke",
+            "tool": "pen",
+            "color": "#1971c2",
+            "width": 3,
+            "alpha": 1,
+            "pressure": true,
+            "angle": -12.3456,
+            "pts": [
+                [-50.75, -20.5, 0.1],
+                [-10, -60, 1],
+                [0.1, 0.2, 0.6]
+            ]
+        }
+    ],
+    "assets": {},
+    "view": {
+        "tx": 158.4,
+        "ty": 100.100006,
+        "s": 1
+    },
+    "bg": "grid",
+    "dark": true,
+    "snap": true
+}

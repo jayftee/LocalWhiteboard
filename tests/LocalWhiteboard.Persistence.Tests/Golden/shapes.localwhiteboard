@@ -1,0 +1,89 @@
+{
+    "format": "local-whiteboard",
+    "version": 1,
+    "objs": [
+        {
+            "id": "709b4b42-daab-41a9-8f18-ad7cf3146245",
+            "type": "shape",
+            "kind": "rect",
+            "x1": 0,
+            "y1": 0,
+            "x2": 100,
+            "y2": 50,
+            "color": "#e03131",
+            "width": 3,
+            "fill": true
+        },
+        {
+            "id": "8b7efbb9-c842-481d-a989-8b980010e5d2",
+            "type": "shape",
+            "kind": "ellipse",
+            "x1": 120,
+            "y1": 10,
+            "x2": 220,
+            "y2": 70,
+            "color": "#1971c2",
+            "width": 4,
+            "fill": false,
+            "angle": 45
+        },
+        {
+            "id": "02ce5d8c-3fa1-46ba-b599-677fd0724494",
+            "type": "shape",
+            "kind": "triangle",
+            "x1": 240,
+            "y1": 0,
+            "x2": 320,
+            "y2": 80,
+            "color": "#2f9e44",
+            "width": 2,
+            "fill": true,
+            "angle": 90
+        },
+        {
+            "id": "d36357a7-fda7-4910-a57c-a390dbbdd2d0",
+            "type": "shape",
+            "kind": "diamond",
+            "x1": -20,
+            "y1": -20,
+            "x2": 40,
+            "y2": 40,
+            "color": "#000000",
+            "width": 2,
+            "fill": false
+        },
+        {
+            "id": "3cfb395e-178f-4d6d-8ef7-86db3b33e435",
+            "type": "shape",
+            "kind": "line",
+            "x1": 0,
+            "y1": 100,
+            "x2": 150,
+            "y2": 100,
+            "color": "#1b1b1b",
+            "width": 5,
+            "fill": false,
+            "angle": -30
+        },
+        {
+            "id": "aa7591eb-cd81-4a44-9e41-5339b9a55a7d",
+            "type": "shape",
+            "kind": "arrow",
+            "x1": 200,
+            "y1": 150,
+            "x2": 80,
+            "y2": 220,
+            "color": "#7048e8",
+            "width": 2.5,
+            "fill": false
+        }
+    ],
+    "assets": {},
+    "view": {
+        "tx": 0,
+        "ty": 0,
+        "s": 1
+    },
+    "bg": "dots",
+    "dark": false
+}

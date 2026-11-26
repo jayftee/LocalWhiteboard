@@ -1,0 +1,46 @@
+<Window
+    x:Class="LocalWhiteboard.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:canvas="using:Microsoft.Graphics.Canvas.UI.Xaml"
+    xmlns:input="using:LocalWhiteboard.App.Input"
+    xmlns:panels="using:LocalWhiteboard.App.Panels"
+    Title="Local Whiteboard">
+    <Grid x:Name="RootGrid" Background="White" RequestedTheme="Light">
+        <!-- The board fills the whole window; every panel below floats on top of it. -->
+        <input:CursorHost x:Name="CanvasHost">
+            <canvas:CanvasControl x:Name="Canvas" IsTabStop="True" AllowDrop="True"
+                                  CreateResources="Canvas_CreateResources"
+                                  Draw="Canvas_Draw"
+                                  SizeChanged="Canvas_SizeChanged"
+                                  DragOver="Canvas_DragOver"
+                                  Drop="Canvas_Drop"
+                                  DoubleTapped="Canvas_DoubleTapped"
+                                  PointerPressed="Canvas_PointerPressed"
+                                  PointerMoved="Canvas_PointerMoved"
+                                  PointerReleased="Canvas_PointerReleased"
+                                  PointerCanceled="Canvas_PointerCanceled"
+                                  PointerExited="Canvas_PointerExited"
+                                  PointerWheelChanged="Canvas_PointerWheelChanged" />
+        </input:CursorHost>
+
+        <!-- Text and note editing happens in this box, laid over the object being edited. -->
+        <TextBox x:Name="EditBox" Visibility="Collapsed"
+                 HorizontalAlignment="Left" VerticalAlignment="Top"
+                 AcceptsReturn="True" IsSpellCheckEnabled="False"
+                 MinWidth="0" MinHeight="0" Padding="0" BorderThickness="1"
+                 FontFamily="Segoe UI" ScrollViewer.VerticalScrollBarVisibility="Hidden" />
+
+        <panels:TopBar x:Name="TopBar" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="10,10,10,0" />
+        <panels:ToolPanel x:Name="ToolPanel" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,70,0,10" />
+        <panels:ActionsPanel x:Name="ActionsPanel" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,70,10,70" Visibility="Collapsed" />
+        <panels:PropertiesPanel x:Name="PropertiesPanel" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="10,0,10,14" />
+
+        <TextBlock x:Name="Status" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="14,0,0,8"
+                   Opacity="0.5" FontSize="11" IsHitTestVisible="False" />
+
+        <!-- Things you need to notice (a full board, the edge of the workspace): a banner under the toolbar that closes itself. -->
+        <InfoBar x:Name="Notice" IsOpen="False" Severity="Warning" IsClosable="True"
+                 HorizontalAlignment="Center" VerticalAlignment="Top" Margin="12,100,12,0" MaxWidth="640" />
+    </Grid>
+</Window>

@@ -1,0 +1,370 @@
+# Local Whiteboard: product specification
+
+What the app does, feature by feature. Design decisions are in [`adr/`](adr/), the domain's words in
+[`GLOSSARY.md`](../GLOSSARY.md), and the tools and the quality gate in [`TOOLSET.md`](../TOOLSET.md).
+
+---
+
+## 1. What it is
+
+**Local Whiteboard** is a single-window, offline, infinite-canvas whiteboard for Windows: freehand ink (pen, pencil,
+highlighter) with pen pressure, shapes, free text, sticky notes and pictures, on a pannable, zoomable board. Everything
+stays on the computer. Boards are saved as `.localwhiteboard` files (indented JSON with pictures embedded).
+
+| | |
+|---|---|
+| Product / exe name | Local Whiteboard / `LocalWhiteboard.exe` |
+| Author / company | jayftee |
+| Version | 1.0.0 (`src/Directory.Build.props`); build date stamped by the build |
+| Stack | .NET 10, WinUI 3 (Windows App SDK 2.7, unpackaged, self-contained), Win2D 1.4 for all board drawing |
+| Target | `net10.0-windows10.0.19041.0`, min 10.0.17763, x64 only |
+| Distribution | One `LocalWhiteboard.exe`: a small native launcher with the zipped app inside, unpacked on first run to `%LOCALAPPDATA%\LocalWhiteboard\app\<id>\` (see [section 5](#5-build-packaging-and-launcher)) |
+
+## 2. Features
+
+### 2.1 Tools
+
+There are 11 tools. Exactly one is active, and its toolbar button is checked. The left panel holds the tools and the shape kinds.
+
+| Tool | Key | What a press/drag does |
+|---|---|---|
+| Select | V | Click picks the top-most object under the pointer (Shift adds or removes it). A drag on an object moves the selection; a drag on empty board draws a marquee that selects everything whose bounds it touches. A double-click on a text or note edits it. |
+| Lasso | Q | Draw a loop. On release, a stroke is selected if any of its points is inside the loop; any other object is selected if its centre or a corner is inside. If anything is selected, the tool switches to Select. |
+| Pan (Hand) | H | Drag pans. Space (held), the middle button and the Hand tool all pan. |
+| Pen | P | Freehand ink. With a real pen it records pressure (variable width); otherwise the width is constant and the line smoothed. |
+| Pencil | N | Ink at 0.6× width, 85% opacity. |
+| Highlighter | L | Ink at 3.5× width, 35% opacity, flat caps. Has its own colour (starts yellow) so it never hands a pale colour to the pen. |
+| Eraser | E | Removes every object the eraser ring (14 screen px) touches, as one undo step per drag. The pen's eraser end erases whatever tool is active. |
+| Shape | S | Drag from corner to corner (or end to end). Kinds: rectangle, ellipse, triangle, diamond, line, arrow. Shift: square or a 15° line. Shapes shorter than 4 screen px are dropped. |
+| Text | T | Click places a new text and opens the edit box; a click on an existing text or note edits it instead. |
+| Note | M | Click places a 180×180 sticky note centred on the click and opens the edit box; a click on an existing text or note edits it instead. |
+| Image | I | Click opens a file picker (multi-select); the pictures are placed at the click, each 30 units further down and right. |
+
+Shift while drawing ink gives a straight line from the start point. A single stroke stops growing at 50,000 points, and a
+banner says so.
+
+### 2.2 Objects
+
+Every object is **immutable**. An edit creates a new instance that keeps the same `Id`. Each object is stored in its own
+upright **frame** plus an **angle** (radians, clockwise on screen), and turns about the middle of its frame.
+
+| Kind | Stored data | Notes |
+|---|---|---|
+| Stroke | tool, colour, width, pressure flag, points `[x, y, pressure]` (in the stroke's own frame), angle | `WorldPoints()` gives the turned points. Hit test rejects by bounding box first (the fast path for erasing). |
+| Shape | kind, two corners `(x1,y1)-(x2,y2)`, colour, width, fill, angle | A turned line or arrow is stored "straight" (horizontal through its middle, angle = direction). The arrow head is `max(14, 4×width)`. Fill is the colour at 22% opacity. |
+| Text | text, top-left, font size, colour, wrap width (0 = single unwrapped block), style, angle | Its size is **measured**: the frame comes from Win2D text layout. Its height can't be set by a handle. A side handle sets the wrap width; a corner scales the font. |
+| Note | text, x, y, w, h, fill colour, font size, style, angle | Minimum 40×40, 12 units of padding, dark text, soft drop shadow, text clipped to the box. |
+| Image | asset id (SHA-256 of the bytes), x, y, w, h, angle | Minimum 20×20. The bytes live in the board's asset store. |
+
+Text style (`TextFormat`) applies to the whole object: bold, italic, underline, and alignment left, centre or right.
+
+### 2.3 Selection and transforms
+
+- **Selection box**: one object gets its own turned box; several get the upright box around all of them. A selected
+  turned object is outlined with its own dashed turned box.
+- **Eight resize handles** (corners and side midpoints, reach 11 screen px). Only handles that can do something are
+  shown:
+  - a side shorter than 24 screen px gets no middle handle;
+  - text has no top or bottom handle;
+  - a straight line shows only its two end handles;
+  - a single point shows none.
+- **Resizing**:
+  - One object resizes along its own sides at any angle, with the opposite corner or side fixed. Dragging past the
+    anchor grows the box on the other side.
+  - Pictures and text keep their proportions on a corner handle unless Shift is held. Other objects are free unless
+    Shift is held.
+  - A group scales along the screen's axes and never shrinks below 5% of its size.
+- **Turning**: a round handle sits 28 screen px above the top edge and turns the selection about the box's centre.
+  - With Shift, one object snaps to face a multiple of 15° (a line by its direction); several objects turn by a
+    multiple of 15° together.
+  - The quarter-turn buttons in the actions panel turn ±90°.
+- **Moving**: drag, or the arrow keys (1 unit, or 10 with Shift). A run of arrow-key presses is merged into one undo
+  step.
+- **Workspace**: the board runs from −50,000 to +50,000 on both axes.
+  - The pointer is clamped to it, and moves, turns, nudges and pastes stop at its edge, and so does a single object's
+    resize. A group resize has no edge check.
+  - The view can't pan the window's centre past the edge.
+  - Outside the edge is shaded, and the edge has a border.
+- **Arrange**: bring to front, bring forward one step, send backward one step, send to back.
+- **Duplicate** (Ctrl+D) and in-app **copy/paste**: copies are offset by 24 units each time. Ctrl+C puts a marker string
+  on the system clipboard so Ctrl+V can tell in-app objects from outside content.
+- **Delete**, **select all**, and **Escape** to clear the selection.
+
+### 2.4 Properties (bottom panel)
+
+The bottom panel shows only the groups that apply to the current tool or selection:
+
+| Group | Shown for | Effect |
+|---|---|---|
+| Colour (9 swatches) | ink tools, shape, text, or a selection that has a colour | Sets the ink colour (shared by pen, pencil, shape and text) or the highlighter's own colour. With Select, it recolours the selection; notes and pictures are skipped. |
+| Note colour (6 swatches) | Note tool, or a selection that includes a note | Sets the new-note colour, or recolours the selected notes. |
+| Size slider (1–40) | ink, shape, text, or a sizable selection | Line width (times the tool's multiplier). For text, the font size is `8 + 2.5 × value`; for a note, `10 + 2 × value`. Dragging it on a selection is one undo step. |
+| Fill | shape tool, or a selection that includes a shape | Sets fill for new shapes, or for the selected shapes. |
+| Text (B, I, U, align ×3) | Text or Note tool, a text being edited, or a selected text or note | Applies to the text being edited, else to every selected text and note. With the Text or Note tool it also becomes the style for new text. Ctrl+B, Ctrl+I and Ctrl+U work too. |
+
+The right-hand **actions panel** shows only when something is selected. It has Duplicate, the four arrange buttons,
+Turn left, Turn right and Delete.
+
+### 2.5 Text editing
+
+- **How editing starts**:
+  - double-click with Select;
+  - F2 with exactly one text or note selected;
+  - a click with the Text or Note tool on an existing text or note (only if it is the top-most object there);
+  - placing a new one.
+- **The edit box** is a XAML `TextBox` laid over the canvas at the object's place, zoom and angle. While it's open, the
+  object itself isn't drawn. The box shows bold, italic and alignment but **can't show underline**.
+- **Committing**: Escape, clicking elsewhere, switching tool, or any file action commits the edit as one undo step.
+  - An empty new text is discarded; emptying an existing text deletes it.
+  - A note is kept even when empty.
+  - A style change with no typing still counts as a change.
+- **Focus grace**: for 400 ms after an edit starts, losing focus re-focuses the box instead of committing. This works
+  around the canvas taking focus back on the click that started the edit.
+
+### 2.6 Pictures
+
+- **Ways in**: the Image tool's file picker, dropping files on the canvas, and Ctrl+V with a bitmap or picture files.
+- **Accepted files**: png, jpg, jpeg, bmp, gif, tif, tiff and webp.
+- **On adding a picture**:
+  - It is decoded with Win2D. If its longer side is over 2,400 px, it is shrunk and re-encoded as PNG.
+  - It is placed at no more than 500 units on its longer side, centred on the target point. With snap on, its top-left
+    is put on the grid. It is kept inside the workspace.
+  - The new picture is selected and the tool switches to Select.
+- **Duplicates**: identical bytes share one stored asset.
+- **Removed pictures** are kept in memory so undo can bring them back. When a new picture needs the room, they are
+  released, along with the history steps that showed them.
+
+### 2.7 Clipboard
+
+- **Ctrl+C / Ctrl+X / Ctrl+V** copy, cut and paste objects inside the app.
+- **Ctrl+V** with outside content pastes:
+  - a bitmap, as a picture;
+  - picture files, as pictures;
+  - plain text, as a new text at the view centre, made as the Text tool makes it: the size slider's text size, the
+    style for new text and the ink colour. Its top-left snaps to the grid when snap is on.
+- **Ctrl+Shift+C** (and a toolbar button) copies **as a picture**: the selection, or the whole board if nothing is
+  selected.
+  - The picture is a PNG with a 40-unit margin, drawn at 2× when that fits, at most 4,000 px on a side.
+  - It is flushed to the clipboard, so it survives the app closing.
+
+### 2.8 View and look
+
+- **Mouse wheel** zooms around the pointer. Shift+wheel scrolls sideways, Alt+wheel scrolls up and down, and the
+  horizontal wheel scrolls sideways.
+- **Touch**: a two-finger pinch zooms and pans.
+- **Zoom range** is 0.5% to 2,000%.
+  - Toolbar: zoom out, zoom in, a percentage label (click to reset to 100%; Ctrl+0 does the same), and fit (fits all
+    content with an 80 px margin, at most 400%).
+- **Background**: dots, grid, lines or none, every 40 units (the snap grid). The pattern thins out by doubling when
+  zoomed out.
+- **Dark board**:
+  - The board turns dark grey and the whole UI theme goes dark.
+  - The default near-black ink is *drawn* near-white; the stored colour doesn't change.
+- **Level of detail**:
+  - Strokes under 0.4 px on screen aren't drawn, under 2.5 px they are a dot, and under 14 px two segments.
+  - Crowded views (over 1,500 strokes in view) are drawn coarser while the view moves; over 6,000 they are always
+    somewhat coarse. A full-detail redraw follows about 310 ms after the view stops.
+- **Status line**: shows messages such as "Opened …", each until the next one replaces it.
+- **Notice banner** (`InfoBar`) for refusals, such as a full board or the workspace edge. It closes after 8 s.
+
+### 2.9 Ruler
+
+A drawing aid, toggled by R or a toolbar button. It is never saved or exported.
+
+- It is a 900×68-unit translucent bar with ticks every 10 units, taller every 50, and numbered every 100. It first
+  appears at the view centre.
+- **Interaction**:
+  - drag its body to move it;
+  - drag the round handle at its right end to turn it (Shift snaps to 15°);
+  - start an ink stroke within the edge strip (10 px inside to 18 px outside a long edge) to get a straight line along
+    that edge, limited to the ruler's length.
+- A tap on the ruler that never moves is discarded.
+- **Priority**: the ruler gets the first claim on any press, except while panning or erasing.
+
+### 2.10 Snap to grid
+
+Toggled by G or a toolbar button, and **saved with the board**.
+
+- **What snaps**:
+  - both ends of a shape while it is drawn (Shift's square or 15° constraint applies after snapping);
+  - the top-left of a new text;
+  - the corner of a new note;
+  - the top-left of a placed picture;
+  - moves, by the selection's frame edges (excluding line width);
+  - resizes, by the dragged handle: a corner both ways, a side across only, and never onto its own anchor.
+- **What doesn't snap**: ink, the ruler, the eraser, the lasso, the marquee, turning, and resizing a turned object.
+
+### 2.11 Files and sessions
+
+- **New** (Ctrl+N), **Open** (Ctrl+O), **Save** (Ctrl+S) and **Save as** (Ctrl+Shift+S).
+  - If the board has unsaved changes, New and Open ask "Discard and …" first.
+  - The pickers start next to the current file, else in `Documents\My Whiteboards` (created on first save). The picture
+    picker starts in the Pictures library.
+- **Export PNG**: the whole board, at most 8,000 px on a side. It uses the same renderer as copy-as-picture.
+- **Opening**:
+  - Files over 400 MB, or over any board limit, are refused with an explanation.
+  - Damaged objects are skipped and counted ("N damaged object(s) … were left out").
+  - Reading and parsing run on a worker thread.
+- **Saving** is atomic: it writes to `<file>.saving`, flushes to disk with write-through, then renames over the target.
+  It runs on a worker thread from an immutable snapshot.
+- **Autosave**:
+  - Written 900 ms after the last change, including view, look and snap changes, on a serial background chain.
+  - Saved to `%LOCALAPPDATA%\LocalWhiteboard\autosave.localwhiteboard`, or to the folder in `LOCAL_WHITEBOARD_DATA`.
+  - It also records `sourceFile` and `unsaved`, so the next launch reopens the same file with the right dirty state.
+  - A final autosave runs on close. It waits in line behind any write already running, so the two never collide. One
+    not written within 10 s, or that fails, is reported in a message box.
+- **Startup**:
+  - A board file named on the command line opens it, after backing up the current autosave to
+    `autosave-previous.localwhiteboard`.
+  - Otherwise the last autosave is restored, if it has any objects.
+- **Close**: with unsaved work (dirty and not empty), it asks Save / Don't save / Cancel.
+  - "Don't save" deletes the autosave and stops any further autosaving.
+  - A cancelled Save As keeps the window open.
+- **Title**: `• <name> — Local Whiteboard`. The dot means unsaved; the name is "Untitled" when there is no file.
+- **Single instance per data folder**:
+  - A named mutex marks the first copy, and a named pipe carries messages to it.
+  - A second launch forwards its file path (or nothing) to the first copy and exits. The first copy restores and
+    activates its window and opens the file.
+  - Copies with different data folders are separate.
+- **Shell identity**: the AppUserModelID is `jayftee.LocalWhiteboard`. When started through the launcher, the window's
+  relaunch command points at the launcher exe, so a taskbar pin survives updates.
+
+### 2.12 Board limits
+
+| Limit | Value |
+|---|---|
+| Workspace | −50,000 … +50,000 on both axes |
+| Pieces on the board | 50,000 |
+| Pen points over all strokes | 4,000,000 |
+| Points in one stroke | 50,000 |
+| Pictures in total (on the board) | 128 MB encoded |
+| One picture | 32 MB encoded |
+| Largest file Open will read | 400 MB |
+| Undo history | 200 steps |
+
+A commit that would grow the board past a limit is refused with a message. Removing things is always allowed.
+
+### 2.13 About box
+
+F1 or a toolbar button opens it. It shows the icon, "Local Whiteboard", "Built by jayftee", a link to
+`https://github.com/jayftee`, the version and build date, and a line saying boards stay on this computer. F1 works even
+while typing.
+
+### 2.14 Keyboard shortcuts
+
+| Keys | Action | | Keys | Action |
+|---|---|---|---|---|
+| Ctrl+Z / Ctrl+Shift+Z, Ctrl+Y | Undo / Redo | | V Q H P N L E S T M I | Tools (see 2.1) |
+| Ctrl+A | Select all (switches to Select) | | R | Ruler on/off |
+| Ctrl+C / Ctrl+X / Ctrl+V | Copy / Cut / Paste | | G | Snap to grid on/off |
+| Ctrl+Shift+C | Copy as picture | | Space (held) | Pan |
+| Ctrl+D | Duplicate | | Delete, Backspace | Delete selection |
+| Ctrl+B / I / U | Bold / Italic / Underline | | Escape | Clear selection; in the editor, commit and then clear the selection |
+| Ctrl+S / Ctrl+Shift+S | Save / Save as | | F2 | Edit the selected text or note |
+| Ctrl+O / Ctrl+N | Open / New | | Arrows (+Shift) | Nudge 1 (10) units |
+| Ctrl+0 | Zoom to 100% | | `]` / `[` | Bring to front / Send to back |
+| Ctrl+] / Ctrl+[ | Forward / Backward one step | | F1 | About (works everywhere) |
+| Ctrl+Left / Ctrl+Right | Rotate a quarter turn left / right | | Ctrl+Shift+Left / Right | Rotate 15° left / right |
+| Ctrl+Up | Set angle to 0° (lines and arrows point right) | | Ctrl+Down | Nothing |
+
+Shortcuts are ignored while a `Slider` or `TextBox` has focus, except F1 and Ctrl+B/I/U inside the editor.
+
+## 3. Document model and invariants
+
+- **`Board`** holds the undo history as a list of **snapshots**, each an immutable `IReadOnlyList<BoardObject>`.
+  - Undo and redo move an index. A commit truncates the redo tail and appends.
+  - The history holds at most 200 steps; the oldest is dropped.
+  - Each snapshot carries a cached `BoardUsage` (object count and point count) for the limit checks.
+- **Coalescing**: commits with the same key replace the current step instead of adding one. The keys in use are
+  `"width"` (slider drag) and `"nudge"` (arrow keys). Undo and redo break a run.
+- **Drags edit a working copy**: move, resize, turn and erase work on a private list that is shown while dragging and
+  committed once on release, as one undo step.
+- **Events**: `Changed` (after a commit, undo, redo, reset or picture release) and `LimitReached(message)`.
+- **Assets**: a dictionary from SHA-256 hex to bytes. Only assets referenced by the current snapshot count toward the
+  128 MB limit. Saving writes only the assets in use.
+- **Ids are regenerated on every load**, because nothing in the file refers to an object id.
+- **Coordinates** are 32-bit floats in world units. The view transform is `screen = world × scale + (tx, ty)`.
+
+## 4. File format (`.localwhiteboard`)
+
+UTF-8 JSON, indented with 4 spaces, with accents left unescaped. It is written as a stream (flushed every 64 KB) and read one
+object at a time, so huge boards don't need a full DOM. Each pen point is written as `[x, y, p]` on its own line.
+
+```jsonc
+{
+  "format": "local-whiteboard",          // required: anything else is refused
+  "version": 1,
+  "objs": [
+    { "id": "…", "type": "stroke", "tool": "pen|pencil|highlighter", "color": "#rrggbb", "width": 4, "alpha": 1,
+      "pressure": false, "angle": 30, "pts": [[x, y, p], …] },
+    { "id": "…", "type": "shape", "kind": "rect|ellipse|triangle|diamond|line|arrow",
+      "x1": 0, "y1": 0, "x2": 0, "y2": 0, "color": "#rrggbb", "width": 4, "fill": false, "angle": 0 },
+    { "id": "…", "type": "text", "x": 0, "y": 0, "text": "…", "size": 18, "color": "#rrggbb",
+      "w": 300, "bold": true, "italic": true, "underline": true, "align": "center|right", "angle": 0 },
+    { "id": "…", "type": "note", "x": 0, "y": 0, "w": 180, "h": 180, "color": "#rrggbb", "text": "…", "size": 18,
+      "bold": true, "align": "right", "angle": 0 },
+    { "id": "…", "type": "image", "aid": "<sha256 hex>", "x": 0, "y": 0, "w": 100, "h": 100, "angle": 0 }
+  ],
+  "assets": { "<sha256 hex>": "data:image/png;base64,…" },
+  "view": { "tx": 0, "ty": 0, "s": 1 },  // s is clamped to 0.05…20 on read
+  "bg": "dots|grid|lines|none",
+  "dark": false,
+  "snap": true,                          // only when on
+  "sourceFile": "C:\\…",                 // autosave only
+  "unsaved": true                        // autosave only
+}
+```
+
+Optional keys are written only when they differ from the default:
+
+| Key | Written when |
+|---|---|
+| `angle` | not 0 (degrees, rounded to 4 decimals) |
+| `w` on text | the text is wrapped |
+| `bold`, `italic`, `underline` | true |
+| `align` | not left |
+| `snap` | on |
+
+Reading is lenient:
+
+- unknown keys are skipped;
+- a missing or unreadable optional value takes its default;
+- NaN and infinity are written as 0;
+- colours accept `#rgb`;
+- an object that fails to parse is skipped and counted.
+
+The MIME type in a data URL is sniffed from magic bytes (JPEG, GIF, BMP, else PNG). It is ignored on read.
+
+## 5. Build, packaging and launcher
+
+- **Plain build**: `dotnet build src\LocalWhiteboard.App -c Release -p:Platform=x64`.
+- **Single-file build**: `toolsuild-single-exe.ps1` does four steps:
+  1. Publish the app self-contained as a folder.
+  2. Zip it and take an id from the zip's SHA-256.
+  3. Build the **launcher** (`src\LocalWhiteboard.Launcher`) with the zip embedded, as native AOT, falling back to a
+     trimmed self-contained single file.
+  4. Copy the result to `artifacts\single-exe\LocalWhiteboard.exe`.
+- **What the launcher does**: unpacks to `%LOCALAPPDATA%\LocalWhiteboard\app\<id>\` on first run, sets
+  `LOCAL_WHITEBOARD_LAUNCHER`, and starts the app. It also registers the `.localwhiteboard` file type per user (ProgId
+  `LocalWhiteboard.Board`, under HKCU), on each run and with `--register`; `--unregister` removes it. After starting
+  the app, it deletes the unpacked folders of other builds, except any that a running copy was started from.
+- **Icon**: `tools\make-icon.ps1` generates the app's icon files.
+- **Environment switches**:
+  - `LOCAL_WHITEBOARD_DATA` sets the data folder and single-instance scope (always set it for test copies);
+  - `LOCAL_WHITEBOARD_DIAG=1` adds the debug and trace lines to the log, `diagnostics.txt` in the data folder, which
+    always holds warnings and errors (ADR 0010). Every failure the app or the launcher carries on from is logged as a
+    warning, and the launcher adds its own steps;
+  - `LOCAL_WHITEBOARD_LAUNCHER` is set by the launcher.
+
+## 6. Known limitations
+
+1. **The lasso and marquee select by upright bounds**, so a turned object is a little easier to catch than it looks.
+2. **The underline isn't visible while editing**, a limitation of `TextBox`; `RichEditBox` would show it.
+
+## 7. Backlog (not built)
+
+- Remember window size and position, the last tool, the colours and the size. A custom colour picker.
+- Ink-to-shape, templates, several boards, one window per board with its own autosave.
+- A cap or least-recently-used eviction for the stroke geometry cache (a large part of the ~1 GB at the board limit).
+- A progress indicator when opening big boards; show decimals below 1% zoom.
+- Code signing, if the exe is shared (it triggers SmartScreen today).

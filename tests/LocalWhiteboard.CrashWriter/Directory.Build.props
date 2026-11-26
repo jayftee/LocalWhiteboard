@@ -1,0 +1,4 @@
+<Project>
+  <!-- A helper program, not a test project: it takes the repository's settings but not the test framework. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../../'))" />
+</Project>

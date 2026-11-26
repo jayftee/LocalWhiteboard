@@ -1,0 +1,81 @@
+<UserControl
+    x:Class="LocalWhiteboard.App.Panels.ToolPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Style="{StaticResource Panel}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" VerticalScrollMode="Auto"
+                      HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
+            <StackPanel Spacing="2">
+                <ToggleButton x:Name="BtnSelect" Style="{StaticResource ToolButton}" ToolTipService.ToolTip="Select (V)" Click="Tool_Click">
+                    <StackPanel>
+                        <Viewbox Width="14" Height="18" HorizontalAlignment="Center">
+                            <!-- a classic pointer arrow, drawn as vector so it stays crisp at any DPI -->
+                            <Path Data="M 2,1 L 2,19.5 L 6.6,15.2 L 9.8,22.4 L 13,21 L 9.9,14 L 16.5,13.8 Z"
+                                  Fill="{ThemeResource TextFillColorPrimaryBrush}"
+                                  Stroke="{ThemeResource ControlSolidFillColorDefaultBrush}"
+                                  StrokeThickness="1.2" StrokeLineJoin="Round" />
+                        </Viewbox>
+                        <TextBlock Text="Select" Style="{StaticResource ToolLabel}" />
+                    </StackPanel>
+                </ToggleButton>
+                <ToggleButton x:Name="BtnLasso" Style="{StaticResource ToolButton}" ToolTipService.ToolTip="Lasso: draw a loop around objects to select them (Q)" Click="Tool_Click">
+                    <StackPanel>
+                        <Viewbox Width="18" Height="18" HorizontalAlignment="Center"><Canvas Width="24" Height="24">
+                            <Path Data="M 12,3.5 C 5,3.5 2,7.5 4,11.5 C 6,15.5 14,16.5 19,13.5 C 23,11 20,3.5 12,3.5 Z"
+                                  Stroke="{ThemeResource TextFillColorPrimaryBrush}" StrokeThickness="1.8" StrokeDashArray="3 2" StrokeLineJoin="Round" />
+                            <Path Data="M 8.5,15.5 C 8,18.5 10,21 13,22"
+                                  Stroke="{ThemeResource TextFillColorPrimaryBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        </Canvas></Viewbox>
+                        <TextBlock Text="Lasso" Style="{StaticResource ToolLabel}" />
+                    </StackPanel>
+                </ToggleButton>
+                <ToggleButton x:Name="BtnHand" Style="{StaticResource ToolButton}" ToolTipService.ToolTip="Pan (H)" Click="Tool_Click">
+                    <StackPanel><TextBlock Text="&#x270B;" FontSize="18" HorizontalAlignment="Center" /><TextBlock Text="Pan" Style="{StaticResource ToolLabel}" /></StackPanel>
+                </ToggleButton>
+                <ToggleButton x:Name="BtnPen" Style="{StaticResource ToolButton}" ToolTipService.ToolTip="Pen (P)" Click="Tool_Click">
+                    <StackPanel><TextBlock Text="&#x2712;&#xFE0F;" FontSize="18" HorizontalAlignment="Center" /><TextBlock Text="Pen" Style="{StaticResource ToolLabel}" /></StackPanel>
+                </ToggleButton>
+                <ToggleButton x:Name="BtnPencil" Style="{StaticResource ToolButton}" ToolTipService.ToolTip="Pencil (N)" Click="Tool_Click">
+                    <StackPanel><TextBlock Text="&#x270F;&#xFE0F;" FontSize="18" HorizontalAlignment="Center" /><TextBlock Text="Pencil" Style="{StaticResource ToolLabel}" /></StackPanel>
+                </ToggleButton>
+                <ToggleButton x:Name="BtnHighlighter" Style="{StaticResource ToolButton}" ToolTipService.ToolTip="Highlighter (L)" Click="Tool_Click">
+                    <StackPanel><TextBlock Text="&#x1F58D;&#xFE0F;" FontSize="18" HorizontalAlignment="Center" /><TextBlock Text="Marker" Style="{StaticResource ToolLabel}" /></StackPanel>
+                </ToggleButton>
+                <ToggleButton x:Name="BtnEraser" Style="{StaticResource ToolButton}" ToolTipService.ToolTip="Eraser (E)" Click="Tool_Click">
+                    <StackPanel><TextBlock Text="&#x1F9FD;" FontSize="18" HorizontalAlignment="Center" /><TextBlock Text="Eraser" Style="{StaticResource ToolLabel}" /></StackPanel>
+                </ToggleButton>
+                <ToggleButton x:Name="BtnText" Style="{StaticResource ToolButton}" ToolTipService.ToolTip="Text (T)" Click="Tool_Click">
+                    <StackPanel><TextBlock Text="T" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" /><TextBlock Text="Text" Style="{StaticResource ToolLabel}" /></StackPanel>
+                </ToggleButton>
+                <ToggleButton x:Name="BtnNote" Style="{StaticResource ToolButton}" ToolTipService.ToolTip="Sticky note (M)" Click="Tool_Click">
+                    <StackPanel><TextBlock Text="&#x1F5D2;&#xFE0F;" FontSize="18" HorizontalAlignment="Center" /><TextBlock Text="Note" Style="{StaticResource ToolLabel}" /></StackPanel>
+                </ToggleButton>
+                <ToggleButton x:Name="BtnImage" Style="{StaticResource ToolButton}" ToolTipService.ToolTip="Insert image (I). You can also paste or drop pictures." Click="Tool_Click">
+                    <StackPanel><TextBlock Text="&#x1F5BC;&#xFE0F;" FontSize="18" HorizontalAlignment="Center" /><TextBlock Text="Image" Style="{StaticResource ToolLabel}" /></StackPanel>
+                </ToggleButton>
+
+                <ToggleButton x:Name="BtnRuler" Style="{StaticResource ToolButton}" ToolTipService.ToolTip="Ruler: drag it, turn it by its round handle, and draw along its edge for a straight line (R)" Click="Ruler_Click">
+                    <StackPanel>
+                        <Viewbox Width="20" Height="18" HorizontalAlignment="Center"><Canvas Width="26" Height="24">
+                            <Rectangle Canvas.Left="1.5" Canvas.Top="6.5" Width="23" Height="10" RadiusX="1.5" RadiusY="1.5"
+                                       Stroke="{ThemeResource TextFillColorPrimaryBrush}" StrokeThickness="1.6" />
+                            <Path Data="M 6,6.5 L 6,11 M 10.5,6.5 L 10.5,10 M 15,6.5 L 15,11 M 19.5,6.5 L 19.5,10"
+                                  Stroke="{ThemeResource TextFillColorPrimaryBrush}" StrokeThickness="1.4" />
+                        </Canvas></Viewbox>
+                        <TextBlock Text="Ruler" Style="{StaticResource ToolLabel}" />
+                    </StackPanel>
+                </ToggleButton>
+
+                <Rectangle Height="1" Fill="{ThemeResource PanelDividerBrush}" Margin="4,4" />
+
+                <ToggleButton x:Name="BtnShape" Style="{StaticResource ToolButton}" ToolTipService.ToolTip="Shapes (S)" Click="Tool_Click">
+                    <StackPanel><TextBlock Text="&#x25AD;" FontSize="18" HorizontalAlignment="Center" /><TextBlock Text="Shapes" Style="{StaticResource ToolLabel}" /></StackPanel>
+                </ToggleButton>
+
+                <!-- shape types: always visible; clicking one picks it and switches to the Shape tool -->
+                <VariableSizedWrapGrid x:Name="ShapeKinds" Orientation="Horizontal" MaximumRowsOrColumns="2"
+                                       ItemWidth="26" ItemHeight="30" HorizontalAlignment="Center" />
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>
