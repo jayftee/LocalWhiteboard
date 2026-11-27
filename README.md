@@ -130,6 +130,12 @@ Further reading:
 - [TOOLSET.md](TOOLSET.md): the analyzers, the tests and the quality gate;
 - [tests/ui-drivers/README.md](tests/ui-drivers/README.md): scripts that drive the real app.
 
+## Licence
+
+Local Whiteboard is released into the public domain under [The Unlicense](LICENSE): copy, change, sell or ship it, for
+any purpose, with no conditions. The libraries it builds on (.NET, the Windows App SDK, Win2D and Serilog) keep their
+own licences, which also apply to the exe that bundles them.
+
 ---
 
 Local Whiteboard is an independent project and is not affiliated with or endorsed by Microsoft.
