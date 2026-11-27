@@ -277,11 +277,15 @@ written, among them every failure the app or the launcher carries on from. Set `
 the app, or the single-file exe, to add the startup line, the open, save, autosave and export timings and the launcher's
 steps (Debug), and a frame summary a second (Verbose). See ADR 0010.
 
-### `tools/build-single-exe.ps1` and `tools/make-icon.ps1`
+### `tools/build-single-exe.ps1`, `tools/build-portable.ps1` and `tools/make-icon.ps1`
 
 - `build-single-exe.ps1 [-OutputFolder <folder>]` publishes the app, zips it, embeds the zip in the launcher (native
   AOT, or a trimmed single file when no C++ linker is found) and writes `LocalWhiteboard.exe` into the folder, by
   default `artifacts\single-exe`. Nothing is written outside that folder, and its scratch work is removed at the end.
+- `build-portable.ps1 [-OutputFolder <folder>]` publishes the app framework-dependent (it runs on the installed .NET 10
+  runtime and carries the Windows App SDK and Win2D) and zips it, inside one `LocalWhiteboard-<version>` folder with a
+  `README.txt`, as `LocalWhiteboard-<version>-portable-win-x64.zip`, by default in `artifacts\portable`. The same rules
+  hold: nothing outside the folder, and no scratch work left.
 - `make-icon.ps1` draws `src\LocalWhiteboard.App\Assets\app.ico` and `app-256.png`, and a contact sheet of every
   size to `artifacts\icon-preview.png`. The launcher takes the same icon.
 

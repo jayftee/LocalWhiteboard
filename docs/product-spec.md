@@ -338,12 +338,14 @@ The MIME type in a data URL is sniffed from magic bytes (JPEG, GIF, BMP, else PN
 ## 5. Build, packaging and launcher
 
 - **Plain build**: `dotnet build src\LocalWhiteboard.App -c Release -p:Platform=x64`.
-- **Single-file build**: `toolsuild-single-exe.ps1` does four steps:
+- **Single-file build**: `tools\build-single-exe.ps1` does four steps:
   1. Publish the app self-contained as a folder.
   2. Zip it and take an id from the zip's SHA-256.
   3. Build the **launcher** (`src\LocalWhiteboard.Launcher`) with the zip embedded, as native AOT, falling back to a
      trimmed self-contained single file.
   4. Copy the result to `artifacts\single-exe\LocalWhiteboard.exe`.
+- **Portable build**: `tools\build-portable.ps1` publishes the app framework-dependent and zips it, for machines that
+  have the .NET 10 runtime. It runs from its folder, without the launcher, so it registers no file type.
 - **What the launcher does**: unpacks to `%LOCALAPPDATA%\LocalWhiteboard\app\<id>\` on first run, sets
   `LOCAL_WHITEBOARD_LAUNCHER`, and starts the app. It also registers the `.localwhiteboard` file type per user (ProgId
   `LocalWhiteboard.Board`, under HKCU), on each run and with `--register`; `--unregister` removes it. After starting

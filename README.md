@@ -79,14 +79,30 @@ the About box, with the version and build date.
 
 ## Install
 
-Local Whiteboard is one file, `LocalWhiteboard.exe`, for Windows 10 (version 1809) or later on x64. Copy it anywhere and
-run it. On first run it unpacks the app into `%LOCALAPPDATA%\LocalWhiteboard\app` and registers the `.localwhiteboard`
-file type for your user only; later versions clean up after earlier ones. A taskbar pin keeps working across updates.
+Download from the [latest release](https://github.com/jayftee/LocalWhiteboard/releases/latest). Both downloads are for
+Windows 10 (version 1809) or later on x64.
 
-The exe is not code-signed yet, so Windows SmartScreen may ask before the first run.
+### `LocalWhiteboard.exe`: for everyone
 
-Your autosave and the app's log (`diagnostics.txt`) are in `%LOCALAPPDATA%\LocalWhiteboard`. Boards you save go where
-you choose.
+One file, about 100 MB, that needs nothing else installed. Copy it anywhere and run it. On first run it unpacks the app
+into `%LOCALAPPDATA%\LocalWhiteboard\app` and registers the `.localwhiteboard` file type for your user only, so
+double-clicking a board opens it. Later versions clean up after earlier ones, and a taskbar pin keeps working across
+updates.
+
+### `LocalWhiteboard-<version>-portable-win-x64.zip`: for developers
+
+A smaller download, about 60 MB, for machines that already have the
+[.NET 10 runtime](https://dotnet.microsoft.com/download/dotnet/10.0), which every .NET 10 SDK includes. Unzip it and run
+`LocalWhiteboard.exe` from its folder. It carries the Windows App SDK and Win2D itself, so nothing else is needed. It
+registers nothing and unpacks nothing elsewhere, so double-clicking a board file won't open it: use Open, or drag the
+file onto the window.
+
+### Either way
+
+Neither is code-signed yet, so Windows SmartScreen may ask before the first run.
+
+Your autosave and the app's log (`diagnostics.txt`) are in `%LOCALAPPDATA%\LocalWhiteboard`, shared by both downloads.
+Boards you save go where you choose.
 
 ## Build from source
 
@@ -104,6 +120,7 @@ You need:
 ```
 dotnet build src\LocalWhiteboard.App -c Release -p:Platform=x64   # the app
 pwsh tools\build-single-exe.ps1                                    # artifacts\single-exe\LocalWhiteboard.exe
+pwsh tools\build-portable.ps1                                      # artifacts\portable\LocalWhiteboard-<version>-portable-win-x64.zip
 pwsh tools\quality-gate.ps1                                        # build, tests, coverage and CRAP checks
 ```
 
