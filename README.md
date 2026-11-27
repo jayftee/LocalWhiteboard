@@ -132,8 +132,8 @@ Further reading:
 
 ## Licence
 
-Local Whiteboard is released into the public domain under [The Unlicense](LICENSE): copy, change, sell or ship it, for
-any purpose, with no conditions. The libraries it builds on (.NET, the Windows App SDK, Win2D and Serilog) keep their
+Local Whiteboard is released under the [MIT License](LICENSE): copy, change, sell or ship it, for any purpose, as long
+as the copyright notice and the licence text stay with it. The libraries it builds on (.NET, the Windows App SDK, Win2D and Serilog) keep their
 own licences, which also apply to the exe that bundles them.
 
 ---
