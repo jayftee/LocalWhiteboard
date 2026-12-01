@@ -307,7 +307,10 @@ Shortcuts are ignored while a `Slider` or `TextBox` has focus, except F1 and Ctr
 - **Events**: `Changed` (after a commit, undo, redo, reset or picture release) and `LimitReached(message)`.
 - **Assets**: a dictionary from SHA-256 hex to bytes. Only assets referenced by the current snapshot count toward the
   128 MB limit. Saving writes only the assets in use.
-- **Ids are regenerated on every load**, because nothing in the file refers to an object id.
+- **Ids are kept when a file is opened**, because groups name their members by id. An object whose id is missing,
+  unreadable or already taken by an earlier object gets a new one.
+- **Groups** are kept in each snapshot beside the objects, so undo and redo restore them. A group names its members
+  (objects or groups) by id; it has no geometry, angle or place in the stacking order of its own (ADR 0011).
 - **Coordinates** are 32-bit floats in world units. The view transform is `screen = world × scale + (tx, ty)`.
 
 ## 4. File format (`.localwhiteboard`)
@@ -329,6 +332,9 @@ object at a time, so huge boards don't need a full DOM. Each pen point is writte
     { "id": "…", "type": "note", "x": 0, "y": 0, "w": 180, "h": 180, "color": "#rrggbb", "text": "…", "size": 18,
       "bold": true, "align": "right", "angle": 0 },
     { "id": "…", "type": "image", "aid": "<sha256 hex>", "x": 0, "y": 0, "w": 100, "h": 100, "angle": 0 }
+  ],
+  "groups": [                           // only when the board has groups
+    { "id": "…", "members": ["<object or group id>", …] }
   ],
   "assets": { "<sha256 hex>": "data:image/png;base64,…" },
   "view": { "tx": 0, "ty": 0, "s": 1 },  // s is clamped to 0.05…20 on read
@@ -356,7 +362,11 @@ Reading is lenient:
 - a missing or unreadable optional value takes its default;
 - NaN and infinity are written as 0;
 - colours accept `#rgb`;
-- an object that fails to parse is skipped and counted.
+- an object that fails to parse is skipped and counted;
+- in `groups`, a member that isn't on the board, or is already a member of an earlier group, is dropped, and a group
+  left with fewer than two members, or inside itself, is dropped and counted as a skipped object is; so is a group whose
+  entry is damaged, whose id is an object's, or whose id an earlier group already has. A group that is dropped claims no
+  members, so a later group can still have them.
 
 The MIME type in a data URL is sniffed from magic bytes (JPEG, GIF, BMP, else PNG). It is ignored on read.
 

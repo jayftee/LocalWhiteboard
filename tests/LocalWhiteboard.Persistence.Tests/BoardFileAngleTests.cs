@@ -165,7 +165,7 @@ public sealed class BoardFileAngleTests
     }
 
     [Fact]
-    public void A_rotated_board_keeps_its_object_order_ids_are_new_and_nothing_is_skipped()
+    public void A_rotated_board_keeps_its_object_order_and_ids_and_nothing_is_skipped()
     {
         BoardObject[] objects = [Specimens.Make("rectangle", 0.4f), Specimens.Make("stroke", 1.1f), Specimens.Make("note", -0.9f)];
 
@@ -175,7 +175,7 @@ public sealed class BoardFileAngleTests
         Assert.Equal([typeof(ShapeObject), typeof(StrokeObject), typeof(NoteObject)], back.Objects.Select(boardObject => boardObject.GetType()));
         for (var index = 0; index < objects.Length; index++)
         {
-            Assert.NotEqual(objects[index].Id, back.Objects[index].Id);
+            Assert.Equal(objects[index].Id, back.Objects[index].Id);
             AssertSameOnBoard(objects[index], back.Objects[index]);
         }
     }

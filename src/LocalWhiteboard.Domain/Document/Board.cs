@@ -101,12 +101,21 @@ public sealed class Board
     /// <summary>Replaces the whole board (New, Open) and forgets all history.</summary>
     /// <param name="objects">The objects, which the board copies.</param>
     /// <param name="assets">The pictures' bytes by asset id.</param>
-    public void Reset(IReadOnlyList<BoardObject> objects, IReadOnlyDictionary<string, byte[]> assets)
+    public void Reset(IReadOnlyList<BoardObject> objects, IReadOnlyDictionary<string, byte[]> assets) => Reset(objects, Grouping.None, assets);
+
+    /// <summary>Replaces the whole board (Open, restoring the autosave), with the groups joining its objects, and forgets all history.</summary>
+    /// <param name="objects">The objects, which the board copies.</param>
+    /// <param name="grouping">The groups joining them.</param>
+    /// <param name="assets">The pictures' bytes by asset id.</param>
+    /// <exception cref="ArgumentException">The groups break one of the rules every grouping keeps.</exception>
+    public void Reset(IReadOnlyList<BoardObject> objects, Grouping grouping, IReadOnlyDictionary<string, byte[]> assets)
     {
+        ArgumentNullException.ThrowIfNull(grouping);
         ArgumentNullException.ThrowIfNull(assets);
-        _assets.Replace(assets);
         BoardObject[] ownObjects = [.. objects];
-        _history.Restart(new History.Step(ownObjects, Grouping.None, BoardUsage.Of(ownObjects)));
+        grouping.Check(ownObjects);
+        _assets.Replace(assets);
+        _history.Restart(new History.Step(ownObjects, grouping, BoardUsage.Of(ownObjects)));
         RaiseChanged();
     }
 

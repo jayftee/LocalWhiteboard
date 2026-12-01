@@ -7,12 +7,25 @@ using LocalWhiteboard.Persistence.Tests.Support;
 namespace LocalWhiteboard.Persistence.Tests;
 
 /// <summary>
-/// Reference boards, one per kind of object, kept in <c>Golden</c> byte for byte. Each opens to the objects
-/// it holds, and saving it again gives the same file apart from the ids, which are new every time a file is opened.
+/// Reference boards, one per kind of object and one with groups, kept in <c>Golden</c> byte for byte. Each opens to the
+/// objects it holds, and saving it again gives the same file.
 /// </summary>
 public sealed class GoldenFileTests
 {
-    public static TheoryData<string> Boards => ["strokes", "shapes", "texts", "notes", "pictures"];
+    public static TheoryData<string> Boards => ["strokes", "shapes", "texts", "notes", "pictures", "groups"];
+
+    [Fact]
+    public void The_groups_board_opens_with_a_group_nested_in_another()
+    {
+        var board = Open("groups");
+        var ids = board.Objects.Select(boardObject => boardObject.Id).ToArray();
+
+        var inner = board.Grouping.Groups[0];
+        var outer = board.Grouping.Groups[1];
+        Assert.Equal([ids[0], ids[1]], inner.MemberIds);
+        Assert.Equal([inner.Id, ids[2]], outer.MemberIds);
+        Assert.Equal(outer.Id, board.Grouping.OutermostOf(ids[0]));
+    }
 
     [Theory]
     [MemberData(nameof(Boards))]
@@ -24,8 +37,7 @@ public sealed class GoldenFileTests
         var saved = BoardFiles.Save(opened);
 
         Assert.Equal(0, opened.SkippedObjects);
-        Assert.Equal(BoardFiles.WithoutIds(referenceText), BoardFiles.WithoutIds(saved));
-        Assert.DoesNotContain("\"id\": \"", BoardFiles.WithoutIds(referenceText), StringComparison.Ordinal);
+        Assert.Equal(referenceText, saved);
     }
 
     [Fact]

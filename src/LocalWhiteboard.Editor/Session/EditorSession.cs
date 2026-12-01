@@ -418,15 +418,16 @@ public sealed class EditorSession : IDisposable
         TextEdit.Commit();
         DropGesture();
         Selection.Clear();
-        Board.Reset(board.Objects, board.Assets);
+        Board.Reset(board.Objects, board.Grouping, board.Assets);
         Viewport.Show(board.View);
         ShowLook(board.Look with { Background = Backgrounds.Named(board.Look.Background) });
     }
 
     /// <summary>The board as it is now, as an immutable snapshot that a worker can write while the person carries on.</summary>
-    /// <returns>The objects, the pictures they show, the view and the look.</returns>
+    /// <returns>The objects, the groups joining them, the pictures they show, the view and the look.</returns>
     internal BoardDocument Snapshot() => new(Board.Objects, new Dictionary<string, byte[]>(Board.Assets))
     {
+        Grouping = Board.Grouping,
         View = Viewport.View,
         Look = Look,
     };

@@ -20,7 +20,7 @@ internal static partial class BoardFiles
     /// <summary>A board's file text with one object inside a hand-written file.</summary>
     public static string HandWritten(string objectJson) => "{\"format\":\"local-whiteboard\",\"objs\":[" + objectJson + "]}";
 
-    /// <summary>Every object gets a new id when a file is read, so ids are left out when two saves are compared.</summary>
+    /// <summary>The file's text without its <c>id</c> lines, for comparing boards whose objects were made apart.</summary>
     public static string WithoutIds(string json) => IdLine().Replace(json, string.Empty);
 
     [GeneratedRegex("\"id\": \"[^\"]*\",?")]

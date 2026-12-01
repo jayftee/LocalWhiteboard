@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using LocalWhiteboard.Domain.Document;
 using LocalWhiteboard.Domain.Objects;
 using LocalWhiteboard.Domain.Text;
 
@@ -110,6 +111,7 @@ public sealed class BoardFileReader
             case "unsaved": parts.Unsaved = FlagValue(ref reader); break;
             case "objs" when reader.TokenType == JsonTokenType.StartArray: ReadObjects(ref reader, parts); break;
             case "assets" when reader.TokenType == JsonTokenType.StartObject: ReadAssets(ref reader, parts); break;
+            case "groups" when reader.TokenType == JsonTokenType.StartArray: parts.Groups.Read(ref reader); break;
             case "view" when reader.TokenType == JsonTokenType.StartObject: parts.View = ReadView(ref reader); break;
             default: reader.Skip(); break;
         }
@@ -127,7 +129,8 @@ public sealed class BoardFileReader
                 continue;
             }
 
-            var boardObject = ReadObject(ObjectEntry.Read(ref reader));
+            var entry = ObjectEntry.Read(ref reader);
+            var boardObject = ReadObject(entry, parts.ClaimId(entry.Id));
             if (boardObject is null)
             {
                 parts.SkipObject();
@@ -139,11 +142,11 @@ public sealed class BoardFileReader
         }
     }
 
-    private BoardObject? ReadObject(ObjectEntry entry)
+    private BoardObject? ReadObject(ObjectEntry entry, Guid? id)
     {
         try
         {
-            return _objectReader.Read(entry);
+            return _objectReader.Read(entry, id);
         }
         catch (Exception ex) when (ex is FormatException or ArgumentException)
         {
@@ -155,6 +158,7 @@ public sealed class BoardFileReader
     {
         private readonly List<BoardObject> _objects = [];
         private readonly Dictionary<string, byte[]> _assets = new(StringComparer.Ordinal);
+        private readonly HashSet<Guid> _claimedIds = [];
         private int _skippedObjects;
 
         public string? Format { get; set; }
@@ -171,19 +175,29 @@ public sealed class BoardFileReader
 
         public BoardView View { get; set; } = BoardView.Default;
 
+        public GroupEntries Groups { get; } = new();
+
+        /// <summary>The id an object keeps: the one in the file, unless it is missing or an earlier object has it.</summary>
+        public Guid? ClaimId(Guid? id) => id is { } wanted && _claimedIds.Add(wanted) ? wanted : null;
+
         public void AddObject(BoardObject boardObject) => _objects.Add(boardObject);
 
         public void SkipObject() => _skippedObjects++;
 
         public void AddAsset(string id, byte[] bytes) => _assets[id] = bytes;
 
-        public BoardDocument ToDocument() => new(_objects, _assets)
+        public BoardDocument ToDocument()
         {
-            View = View,
-            Look = new BoardLook(Background ?? BoardLook.DefaultBackground, Dark ?? false, Snap),
-            SourceFile = SourceFile,
-            Unsaved = Unsaved,
-            SkippedObjects = _skippedObjects,
-        };
+            var grouping = Groups.Resolve(_objects.Select(boardObject => boardObject.Id).ToHashSet(), out var skippedGroups);
+            return new(_objects, _assets)
+            {
+                Grouping = grouping,
+                View = View,
+                Look = new BoardLook(Background ?? BoardLook.DefaultBackground, Dark ?? false, Snap),
+                SourceFile = SourceFile,
+                Unsaved = Unsaved,
+                SkippedObjects = _skippedObjects + skippedGroups,
+            };
+        }
     }
 }
