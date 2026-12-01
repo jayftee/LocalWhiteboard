@@ -20,7 +20,7 @@ to it.
 _Avoid_: Piece, item, element
 
 **Snapshot**:
-The complete list of objects at one moment. The history is a sequence of snapshots, and undo and redo step between them.
+The complete list of objects, and the groups joining them, at one moment. The history is a sequence of snapshots, and undo and redo step between them.
 _Avoid_: State, version
 
 **Coalescing**:
@@ -65,6 +65,11 @@ _Avoid_: Sticky, sticky note, post-it, card
 A screenshot, photo or other raster graphic placed on the board.
 _Avoid_: Image, bitmap
 
+**Group**:
+Several objects or groups, or a mix of both, joined so they are picked and acted on as one. A group holds at least two
+members, and a group can be a member of another group. Its members are fixed: to change them, ungroup and group again.
+_Avoid_: Cluster, set, several selected objects
+
 **Asset**:
 The stored bytes of a picture, shared by every picture object that shows the same bytes.
 _Avoid_: Blob, attachment, resource
@@ -96,19 +101,26 @@ How far an object's drawing extends beyond its frame on every side: half its lin
 _Avoid_: Padding, margin, inflation
 
 **Bounds**:
-The smallest upright box around an object as it appears on the board: its rotated frame, grown by its reach.
-_Avoid_: Bounding box, extent
+The smallest upright box around an object as it appears on the board: its rotated frame, grown by its reach. A group's
+bounds are the smallest upright box around the bounds of all its members.
+_Avoid_: Bounding box, extent, MBR
 
 **Snap**:
 Putting what is placed, moved or resized on the board's grid: the grid the background pattern draws, which is still there
 when no pattern is shown.
-_Avoid_: Align, magnet
+_Avoid_: Magnet
 
 ## Selecting and changing
 
 **Selection**:
-The objects a person has picked to act on together.
+The objects and groups a person has picked to act on together, in the order they were picked. Everything a marquee,
+lasso or select all picks at once comes in stacking order, backmost first.
 _Avoid_: Highlight, focus
+
+**Reference**:
+The first object or group in the selection, which the others are aligned to. If it leaves the selection, the next one
+becomes the reference.
+_Avoid_: Anchor, primary, key object, first selected
 
 **Selection box**:
 The box drawn around the selection: an object's own rotated box when only one is selected, or the upright box around all
@@ -140,6 +152,12 @@ _Avoid_: Anchor, centre of rotation
 **Nudge**:
 Moving the selection a small, fixed distance with the arrow keys.
 _Avoid_: Jog
+
+**Align**:
+Moving objects and groups so their left, centre, right, top, middle or bottom lines up, by their bounds. With several
+selected, each lines up with the reference. With one selected, it lines up with the box around everything else on the
+board. Not to be confused with a text's alignment, which is part of its style.
+_Avoid_: Snap, justify, line up
 
 ## Working on the board
 
