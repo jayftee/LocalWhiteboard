@@ -77,7 +77,7 @@ Windows projects; see the known gaps above.)
 
 `src/Directory.Build.props` imports this file and adds two things kept in one place:
 - the product's `Version`, which the app and the launcher both take, and which the single-file build reads (the SDK
-  is told not to append the commit, so the product version reads plain "1.0.0");
+  is told not to append the commit, so the product version reads plain "1.1.0");
 - the versions of the Windows packages that Rendering and App share (Windows App SDK, Windows SDK build tools,
   Win2D), so a version bump is one edit.
 

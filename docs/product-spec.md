@@ -15,7 +15,7 @@ stays on the computer. Boards are saved as `.localwhiteboard` files (indented JS
 |---|---|
 | Product / exe name | Local Whiteboard / `LocalWhiteboard.exe` |
 | Author / company | jayftee |
-| Version | 1.0.0 (`src/Directory.Build.props`); build date stamped by the build |
+| Version | 1.1.0 (`src/Directory.Build.props`); build date stamped by the build |
 | Stack | .NET 10, WinUI 3 (Windows App SDK 2.7, unpackaged, self-contained), Win2D 1.4 for all board drawing |
 | Target | `net10.0-windows10.0.19041.0`, min 10.0.17763, x64 only |
 | Distribution | One `LocalWhiteboard.exe`: a small native launcher with the zipped app inside, unpacked on first run to `%LOCALAPPDATA%\LocalWhiteboard\app\<id>\` (see [section 5](#5-build-packaging-and-launcher)) |

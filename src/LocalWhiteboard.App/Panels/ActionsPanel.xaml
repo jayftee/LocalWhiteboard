@@ -79,13 +79,25 @@
                     </Canvas></Viewbox>
                     <Button.Flyout>
                         <MenuFlyout Placement="Left">
-                            <MenuFlyoutItem Text="Align Left" AutomationProperties.Name="Align Left" Click="AlignLeft_Click" />
-                            <MenuFlyoutItem Text="Align Center" AutomationProperties.Name="Align Center" Click="AlignCenter_Click" />
-                            <MenuFlyoutItem Text="Align Right" AutomationProperties.Name="Align Right" Click="AlignRight_Click" />
+                            <MenuFlyoutItem Text="Align Left" AutomationProperties.Name="Align Left" Click="AlignLeft_Click">
+                                <MenuFlyoutItem.Icon><PathIcon Data="M1,1 H2.5 V15 H1 Z M4,3 H15 V6.5 H4 Z M4,9.5 H11 V13 H4 Z" /></MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutItem Text="Align Center" AutomationProperties.Name="Align Center" Click="AlignCenter_Click">
+                                <MenuFlyoutItem.Icon><PathIcon Data="M7.25,1 H8.75 V15 H7.25 Z M2,3 H14 V6.5 H2 Z M4.5,9.5 H11.5 V13 H4.5 Z" /></MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutItem Text="Align Right" AutomationProperties.Name="Align Right" Click="AlignRight_Click">
+                                <MenuFlyoutItem.Icon><PathIcon Data="M13.5,1 H15 V15 H13.5 Z M1,3 H12 V6.5 H1 Z M5,9.5 H12 V13 H5 Z" /></MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
                             <MenuFlyoutSeparator />
-                            <MenuFlyoutItem Text="Align Top" AutomationProperties.Name="Align Top" Click="AlignTop_Click" />
-                            <MenuFlyoutItem Text="Align Middle" AutomationProperties.Name="Align Middle" Click="AlignMiddle_Click" />
-                            <MenuFlyoutItem Text="Align Bottom" AutomationProperties.Name="Align Bottom" Click="AlignBottom_Click" />
+                            <MenuFlyoutItem Text="Align Top" AutomationProperties.Name="Align Top" Click="AlignTop_Click">
+                                <MenuFlyoutItem.Icon><PathIcon Data="M1,1 H15 V2.5 H1 Z M3,4 H6.5 V15 H3 Z M9.5,4 H13 V11 H9.5 Z" /></MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutItem Text="Align Middle" AutomationProperties.Name="Align Middle" Click="AlignMiddle_Click">
+                                <MenuFlyoutItem.Icon><PathIcon Data="M1,7.25 H15 V8.75 H1 Z M3,2 H6.5 V14 H3 Z M9.5,4.5 H13 V11.5 H9.5 Z" /></MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutItem Text="Align Bottom" AutomationProperties.Name="Align Bottom" Click="AlignBottom_Click">
+                                <MenuFlyoutItem.Icon><PathIcon Data="M1,13.5 H15 V15 H1 Z M3,1 H6.5 V12 H3 Z M9.5,5 H13 V12 H9.5 Z" /></MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
                         </MenuFlyout>
                     </Button.Flyout>
                 </Button>
