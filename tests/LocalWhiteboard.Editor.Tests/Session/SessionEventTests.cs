@@ -36,7 +36,7 @@ public sealed class SessionEventTests : IDisposable
         _harness.Session.Board.Add(dot);
         _harness.Session.Selection.Add(dot.Id);
 
-        _harness.Session.SetTool(new RecordingTool(clearsSelection: true));
+        _harness.Session.SetTool(new RecordingTool(picks: false));
 
         Assert.Empty(_harness.Session.Selection);
     }
@@ -48,7 +48,7 @@ public sealed class SessionEventTests : IDisposable
         _harness.Session.Board.Add(dot);
         _harness.Session.Selection.Add(dot.Id);
 
-        _harness.Session.SetTool(new RecordingTool(clearsSelection: false));
+        _harness.Session.SetTool(new RecordingTool(picks: true));
 
         Assert.True(_harness.Session.Selection.Contains(dot.Id));
         Assert.Single(_harness.Session.Selection);

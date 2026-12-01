@@ -7,7 +7,7 @@ using LocalWhiteboard.Editor.Tools;
 namespace LocalWhiteboard.Editor.Properties;
 
 /// <summary>
-/// The commands the properties panel calls. With Select they change the selection, each as one undo step; otherwise they set
+/// The commands the properties panel calls. With Select or Lasso they change the selection, each as one undo step; otherwise they set
 /// what the next thing drawn gets.
 /// </summary>
 public sealed class PanelCommands
@@ -26,17 +26,17 @@ public sealed class PanelCommands
 
     private ToolSettings Settings => _session.Settings;
 
-    private bool SelectIsActive => _session.ActiveTool == SelectTool.Instance;
+    private bool ToolPicks => _session.ActiveTool.Picks;
 
     /// <summary>
-    /// A main-palette swatch: with Select it recolours the selected lines, shapes and text, and notes and pictures keep their
+    /// A main-palette swatch: with Select or Lasso it recolours the selected lines, shapes and text, and notes and pictures keep their
     /// own colour. Otherwise it sets the active tool's colour, if it has one.
     /// </summary>
     /// <param name="color">The swatch's colour.</param>
     public void SetColor(Rgb color)
     {
         var tool = _session.ActiveTool;
-        if (SelectIsActive)
+        if (ToolPicks)
         {
             ApplyToSelection(boardObject => boardObject is NoteObject or PictureObject ? boardObject : boardObject.WithColor(color));
         }
@@ -52,12 +52,12 @@ public sealed class PanelCommands
         _session.SettingsChanged();
     }
 
-    /// <summary>A note-palette swatch: it sets the next note's colour, and with Select it recolours the selected notes.</summary>
+    /// <summary>A note-palette swatch: it sets the next note's colour, and with Select or Lasso it recolours the selected notes.</summary>
     /// <param name="color">The swatch's colour.</param>
     public void SetNoteColor(Rgb color)
     {
         Settings.NoteColor = color;
-        if (SelectIsActive)
+        if (ToolPicks)
         {
             ApplyToSelection(boardObject => boardObject is NoteObject ? boardObject.WithColor(color) : boardObject);
         }
@@ -65,13 +65,13 @@ public sealed class PanelCommands
         _session.SettingsChanged();
     }
 
-    /// <summary>The width slider moved: it sets the width, and with Select resizes the selection. A drag is one undo step.</summary>
+    /// <summary>The width slider moved: it sets the width, and with Select or Lasso resizes the selection. A drag is one undo step.</summary>
     /// <param name="value">The slider's value, kept from 1 to 40.</param>
     public void SetWidth(float value)
     {
         value = Math.Clamp(value, MinWidth, MaxWidth);
         Settings.Width = value;
-        if (SelectIsActive)
+        if (ToolPicks)
         {
             ApplyToSelection(boardObject => boardObject.WithStrokeWidth(value), WidthRun);
         }
@@ -79,10 +79,10 @@ public sealed class PanelCommands
         _session.SettingsChanged();
     }
 
-    /// <summary>The fill box was checked: with Select it fills the selected shapes, and otherwise the next shape is filled.</summary>
+    /// <summary>The fill box was checked: with Select or Lasso it fills the selected shapes, and otherwise the next shape is filled.</summary>
     public void Fill() => ChangeFill(boardObject => boardObject.WithFill(), () => Settings.ShapeFill = true);
 
-    /// <summary>The fill box was cleared: with Select it empties the selected shapes, and otherwise the next shape is outlined.</summary>
+    /// <summary>The fill box was cleared: with Select or Lasso it empties the selected shapes, and otherwise the next shape is outlined.</summary>
     public void ClearFill() => ChangeFill(boardObject => boardObject.WithoutFill(), () => Settings.ShapeFill = false);
 
     /// <summary>A shape-kind button: it picks the kind and switches to the Shape tool.</summary>
@@ -108,7 +108,7 @@ public sealed class PanelCommands
 
     private void ChangeFill(Func<BoardObject, BoardObject> edit, Action setNextShape)
     {
-        if (SelectIsActive)
+        if (ToolPicks)
         {
             ApplyToSelection(edit);
         }

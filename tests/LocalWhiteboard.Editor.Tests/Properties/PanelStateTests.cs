@@ -8,7 +8,7 @@ using LocalWhiteboard.Editor.Tools;
 namespace LocalWhiteboard.Editor.Tests.Properties;
 
 /// <summary>
-/// The panels show only what applies to the tool, or with Select to the selection. The properties panel shows when any of its
+/// The panels show only what applies to the tool, or with Select or Lasso to the selection. The properties panel shows when any of its
 /// groups does, and the actions panel when Select has something selected.
 /// </summary>
 public sealed class PanelStateTests : IDisposable
@@ -65,6 +65,18 @@ public sealed class PanelStateTests : IDisposable
 
         Assert.Equal(groups, GroupsShown(state));
         Assert.Equal(string.IsNullOrEmpty(groups) == false, state.ShowsProperties);
+        Assert.True(state.ShowsActions);
+    }
+
+    [Fact]
+    public void With_Lasso_the_selection_shows_its_groups_and_the_actions_as_with_Select()
+    {
+        _harness.SelectOnNewBoard(Specimens.Make("note"));
+
+        _harness.Session.SetTool(LassoTool.Instance);
+        var state = _harness.Session.PanelState;
+
+        Assert.Equal("note width text", GroupsShown(state));
         Assert.True(state.ShowsActions);
     }
 

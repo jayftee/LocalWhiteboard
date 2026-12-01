@@ -159,7 +159,7 @@ public sealed class EditorSession : IDisposable
         ArgumentNullException.ThrowIfNull(tool);
         TextEdit.Commit();
         ActiveTool = tool;
-        if (tool.ClearsSelection)
+        if (tool.Picks == false)
         {
             Selection.Clear();
         }

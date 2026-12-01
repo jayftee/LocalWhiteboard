@@ -153,6 +153,38 @@ public sealed class SelectToolTests : IDisposable
         Assert.Equal([_below.Id, _above.Id], _harness.Session.Selection);
     }
 
+    [Theory]
+    [InlineData(Modifiers.Shift)]
+    [InlineData(Modifiers.Control)]
+    public void A_marquee_with_Shift_or_Ctrl_adds_what_it_picks_after_the_selection(Modifiers modifiers)
+    {
+        _harness.Click(420, 120);
+
+        _harness.Drag((50, 50), (300, 300), modifiers);
+
+        Assert.Equal([_apart.Id, _below.Id, _above.Id], _harness.Session.Selection);
+    }
+
+    [Fact]
+    public void A_marquee_with_Ctrl_keeps_the_place_of_what_was_already_selected()
+    {
+        _harness.Click(175, 175);
+
+        _harness.Drag((50, 50), (600, 600), Modifiers.Control);
+
+        Assert.Equal([_above.Id, _below.Id, _apart.Id], _harness.Session.Selection);
+    }
+
+    [Fact]
+    public void A_marquee_without_Shift_or_Ctrl_replaces_the_selection()
+    {
+        _harness.Click(420, 120);
+
+        _harness.Drag((50, 50), (300, 300));
+
+        Assert.Equal([_below.Id, _above.Id], _harness.Session.Selection);
+    }
+
     [Fact]
     public void A_marquee_picks_backmost_first()
     {

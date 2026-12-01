@@ -45,21 +45,21 @@ public sealed class TextEditSession
     public EditBox? Box => _target is { } target ? EditBoxLayout.For(target, _text, _session.Viewport.View.Scale) : null;
 
     /// <summary>
-    /// Gets a value indicating whether the text style buttons apply: while editing, with the Text or Note tool, or with Select
+    /// Gets a value indicating whether the text style buttons apply: while editing, with the Text or Note tool, or with Select or Lasso
     /// when a text or note is selected.
     /// </summary>
     internal bool StyleApplies =>
-        IsOpen || PlacesText || (SelectIsActive && _session.SelectedObjects().Any(boardObject => boardObject.TextStyle is not null));
+        IsOpen || PlacesText || (ToolPicks && _session.SelectedObjects().Any(boardObject => boardObject.TextStyle is not null));
 
     /// <summary>Gets the style the buttons show: the edited text's, else the first selected text's or note's, else the style for new text.</summary>
     internal TextStyle CurrentStyle =>
         _target?.TextStyle
-        ?? (SelectIsActive ? _session.SelectedObjects().Select(boardObject => boardObject.TextStyle).FirstOrDefault(style => style is not null) : null)
+        ?? (ToolPicks ? _session.SelectedObjects().Select(boardObject => boardObject.TextStyle).FirstOrDefault(style => style is not null) : null)
         ?? _session.Settings.NewTextStyle;
 
     private bool PlacesText => _session.ActiveTool is TextTool or NoteTool;
 
-    private bool SelectIsActive => _session.ActiveTool == SelectTool.Instance;
+    private bool ToolPicks => _session.ActiveTool.Picks;
 
     /// <summary>The words in the edit box changed.</summary>
     /// <param name="text">The words in it now.</param>
@@ -186,7 +186,7 @@ public sealed class TextEditSession
             _styleChanged = true;
             _session.RaiseEditBoxChanged();
         }
-        else if (SelectIsActive)
+        else if (ToolPicks)
         {
             _session.Commands.ReplaceSelected([.. _session.SelectedObjects().Select(boardObject => boardObject.TextStyle is null ? boardObject : boardObject.WithTextStyle(next))]);
         }

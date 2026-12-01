@@ -31,7 +31,7 @@ public sealed class SelectTool : ITool
     public CursorKind Cursor => CursorKind.Arrow;
 
     /// <inheritdoc/>
-    public bool ClearsSelection => false;
+    public bool Picks => true;
 
     /// <inheritdoc/>
     public IGesture? Press(EditorSession session, PointerInput input)
@@ -39,7 +39,7 @@ public sealed class SelectTool : ITool
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(input);
         var point = session.Viewport.ToBoard(input.Position);
-        var addsOrTakesOut = input.Modifiers.HasFlag(Modifiers.Shift) || input.Modifiers.HasFlag(Modifiers.Control);
+        var addsOrTakesOut = input.AddsToSelection;
         if (HandleGesture(session, point) is { } transform)
         {
             return transform;

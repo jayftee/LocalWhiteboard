@@ -9,7 +9,8 @@ namespace LocalWhiteboard.Editor.Gestures;
 
 /// <summary>
 /// Drawing a lasso loop. On release, a stroke is picked when any of its points is inside the loop, and any other object when
-/// its middle or a corner of its bounds is. When anything is picked, the tool switches to Select.
+/// its middle or a corner of its bounds is. What is picked is added to the selection. When anything is picked, the tool
+/// switches to Select.
 /// </summary>
 internal sealed class LassoGesture : IGesture
 {
@@ -60,13 +61,13 @@ internal sealed class LassoGesture : IGesture
         }
 
         var selection = _session.Selection;
-        selection.Clear();
-        foreach (var boardObject in _session.Board.Objects.Where(IsPicked))
+        var pickedObjects = _session.Board.Objects.Where(IsPicked).ToList();
+        foreach (var boardObject in pickedObjects)
         {
             selection.Add(boardObject.Id);
         }
 
-        if (selection.Count > 0)
+        if (pickedObjects.Count > 0)
         {
             _session.SetTool(SelectTool.Instance);
         }

@@ -27,7 +27,7 @@ public sealed class InkTool : ITool
     public CursorKind Cursor => CursorKind.Cross;
 
     /// <inheritdoc/>
-    public bool ClearsSelection => true;
+    public bool Picks => false;
 
     /// <inheritdoc/>
     public IGesture? Press(EditorSession session, PointerInput input)

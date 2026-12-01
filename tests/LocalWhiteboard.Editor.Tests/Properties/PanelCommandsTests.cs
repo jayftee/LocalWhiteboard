@@ -9,7 +9,7 @@ using LocalWhiteboard.Editor.Tools;
 namespace LocalWhiteboard.Editor.Tests.Properties;
 
 /// <summary>
-/// The palettes, the width slider, the fill box and the shape-kind buttons. With Select they change the selection, as one undo
+/// The palettes, the width slider, the fill box and the shape-kind buttons. With Select or Lasso they change the selection, as one undo
 /// step; otherwise they set what the next thing drawn gets.
 /// </summary>
 public sealed class PanelCommandsTests : IDisposable
@@ -77,6 +77,19 @@ public sealed class PanelCommandsTests : IDisposable
         Assert.Same(originals[4], objects[4]);
         Assert.Same(originals[5], objects[5]);
         Assert.Equal(Palettes.Main[0], Settings.InkColor);
+    }
+
+    [Fact]
+    public void With_Lasso_the_main_palette_recolours_the_selection_as_with_Select()
+    {
+        var originals = _harness.SelectOnNewBoard(Specimens.Make("rectangle"));
+        _harness.Session.SetTool(LassoTool.Instance);
+
+        Commands.SetColor(_blue);
+
+        Assert.Equal(_blue, _harness.Session.Board.Objects[0].PrimaryColor);
+        Assert.Equal(Palettes.Main[0], Settings.InkColor);
+        Assert.NotEqual(originals, _harness.Session.Board.Objects);
     }
 
     [Fact]

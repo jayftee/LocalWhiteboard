@@ -28,8 +28,8 @@ There are 11 tools. Exactly one is active, and its toolbar button is checked. Th
 
 | Tool | Key | What a press/drag does |
 |---|---|---|
-| Select | V | Click picks the top-most object under the pointer. Shift+click or Ctrl+click adds it, or takes it out when it is already selected and the click does not move. A drag on an object moves the selection, even with Shift or Ctrl; a drag on empty board draws a marquee that selects everything whose bounds it touches. A double-click on a text or note edits it. |
-| Lasso | Q | Draw a loop. On release, a stroke is selected if any of its points is inside the loop; any other object is selected if its centre or a corner is inside. If anything is selected, the tool switches to Select. |
+| Select | V | Click picks the top-most object under the pointer. Shift+click or Ctrl+click adds it, or takes it out when it is already selected and the click does not move. A drag on an object moves the selection, even with Shift or Ctrl; a drag on empty board draws a marquee that selects everything whose bounds it touches, in place of the selection, or added to it with Shift or Ctrl. A double-click on a text or note edits it. |
+| Lasso | Q | Draw a loop. On release, a stroke is selected if any of its points is inside the loop; any other object is selected if its centre or a corner is inside. What it picks replaces the selection, or is added to it with Shift or Ctrl; choosing the tool keeps the selection, and the panels show it as they do with Select, without handles. If anything is picked, the tool switches to Select. |
 | Pan (Hand) | H | Drag pans. Space (held), the middle button and the Hand tool all pan. |
 | Pen | P | Freehand ink. With a real pen it records pressure (variable width); otherwise the width is constant and the line smoothed. |
 | Pencil | N | Ink at 0.6× width, 85% opacity. |
@@ -89,18 +89,20 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
 - **Duplicate** (Ctrl+D) and in-app **copy/paste**: copies are offset by 24 units each time. Ctrl+C puts a marker string
   on the system clipboard so Ctrl+V can tell in-app objects from outside content.
 - **Delete**, **select all**, and **Escape** to clear the selection.
-- **Pick order**: the selection keeps the order its objects were picked in. A marquee, lasso or select all picks backmost
-  first, and Shift+click and Ctrl+click add to the end. Shift+click or Ctrl+click on a selected object takes it out; a
-  drag that starts with Shift or Ctrl held still moves the selection and takes nothing out. The first object is the **reference**; when it leaves the
-  selection, the next one becomes the reference.
+- **Pick order**: the selection keeps the order its objects were picked in. A marquee, lasso or select all picks
+  backmost first, after what was already selected when Shift or Ctrl adds, and Shift+click and Ctrl+click add to the
+  end. Shift+click or Ctrl+click on a selected object takes it out; a drag that starts with Shift or Ctrl held still
+  moves the selection and takes nothing out. The first object is the **reference**; when it leaves the selection, the
+  next one becomes the reference.
 
 ### 2.4 Properties (bottom panel)
 
-The bottom panel shows only the groups that apply to the current tool or selection:
+The bottom panel shows only the groups that apply to the current tool or selection. The selection counts while Select or
+Lasso is the tool, so both show and change it in the same way:
 
 | Group | Shown for | Effect |
 |---|---|---|
-| Colour (9 swatches) | ink tools, shape, text, or a selection that has a colour | Sets the ink colour (shared by pen, pencil, shape and text) or the highlighter's own colour. With Select, it recolours the selection; notes and pictures are skipped. |
+| Colour (9 swatches) | ink tools, shape, text, or a selection that has a colour | Sets the ink colour (shared by pen, pencil, shape and text) or the highlighter's own colour. With Select or Lasso, it recolours the selection; notes and pictures are skipped. |
 | Note colour (6 swatches) | Note tool, or a selection that includes a note | Sets the new-note colour, or recolours the selected notes. |
 | Size slider (1–40) | ink, shape, text, or a sizable selection | Line width (times the tool's multiplier). For text, the font size is `8 + 2.5 × value`; for a note, `10 + 2 × value`. Dragging it on a selection is one undo step. |
 | Fill | shape tool, or a selection that includes a shape | Sets fill for new shapes, or for the selected shapes. |

@@ -8,7 +8,7 @@ namespace LocalWhiteboard.Editor.Properties;
 
 /// <summary>
 /// Everything the panels and toolbar show, worked out from the session so that the window only applies it (ADR 0004). The
-/// groups show for the tool, or with Select for the selection.
+/// groups show for the tool, or with Select or Lasso for the selection.
 /// </summary>
 public sealed record PanelState
 {
@@ -42,7 +42,7 @@ public sealed record PanelState
     /// <summary>Gets a value indicating whether the properties panel shows: it does when it has any group to show.</summary>
     public bool ShowsProperties => ShowsColor || ShowsNoteColor || ShowsWidth || ShowsFill || ShowsText;
 
-    /// <summary>Gets a value indicating whether the actions panel shows: with Select, when something is selectedObjects.</summary>
+    /// <summary>Gets a value indicating whether the actions panel shows: with Select or Lasso, when something is selected.</summary>
     public required bool ShowsActions { get; init; }
 
     /// <summary>Gets a value indicating whether the fill check box is checked.</summary>
@@ -88,10 +88,9 @@ public sealed record PanelState
     {
         var tool = session.ActiveTool;
         var settings = session.Settings;
-        var selectIsActive = tool == SelectTool.Instance;
-        var selectedObjects = selectIsActive ? session.SelectedObjects() : [];
+        var selectedObjects = tool.Picks ? session.SelectedObjects() : [];
         var drawsInColor = settings.ColorFor(tool) is not null;
-        var activeColor = selectIsActive ? selectedObjects.Select(boardObject => boardObject.PrimaryColor).FirstOrDefault(color => color is not null) : settings.ColorFor(tool);
+        var activeColor = tool.Picks ? selectedObjects.Select(boardObject => boardObject.PrimaryColor).FirstOrDefault(color => color is not null) : settings.ColorFor(tool);
         return new PanelState
         {
             Tool = tool,
