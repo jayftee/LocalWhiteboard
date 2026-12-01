@@ -28,11 +28,15 @@ public sealed partial class ActionsPanel : UserControl
         _focusCanvas = focusCanvas;
     }
 
-    /// <summary>Enables the Align menu only when there is something to line the selection up with.</summary>
+    /// <summary>Enables Group, Ungroup and the Align menu only when each can act.</summary>
     /// <param name="state">The panel state.</param>
     public void Apply(PanelState state)
     {
         ArgumentNullException.ThrowIfNull(state);
+        BtnGroup.IsEnabled = state.CanGroup;
+        GroupIcon.Opacity = _iconOpacities[state.CanGroup];
+        BtnUngroup.IsEnabled = state.CanUngroup;
+        UngroupIcon.Opacity = _iconOpacities[state.CanUngroup];
         BtnAlign.IsEnabled = state.CanAlign;
         AlignIcon.Opacity = _iconOpacities[state.CanAlign];
     }
@@ -58,6 +62,10 @@ public sealed partial class ActionsPanel : UserControl
     private void Back_Click(object sender, RoutedEventArgs args) => Then(Commands.SendToBack);
 
     private void Delete_Click(object sender, RoutedEventArgs args) => Then(Commands.Delete);
+
+    private void Group_Click(object sender, RoutedEventArgs args) => Then(Commands.Group);
+
+    private void Ungroup_Click(object sender, RoutedEventArgs args) => Then(Commands.Ungroup);
 
     private void AlignLeft_Click(object sender, RoutedEventArgs args) => Then(() => Commands.Align(AlignEdge.Left));
 

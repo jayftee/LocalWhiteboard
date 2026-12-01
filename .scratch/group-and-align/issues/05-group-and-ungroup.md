@@ -22,20 +22,46 @@ Groups are not saved yet (ticket 06); Delete, copying and the eraser are ticket 
 
 **Blocked by:** 01 (ordered selection), 02 (marquee and lasso adding).
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Reference:** `.scratch/group-and-align/spec.md`, stories 1–6, 8, 10 and 11; ADR 0011; glossary "Group".
 
-- [ ] Group and ungroup through the key map and directly as a button calls them, with each refusal.
-- [ ] Nested groups: ungrouping removes one level.
-- [ ] Stacking order is unchanged by grouping and ungrouping, including when an outside object sits between members.
-- [ ] Undo and redo of grouping and ungrouping restore the groups and the objects.
-- [ ] Each group invariant is enforced by the board.
-- [ ] A click on any member selects the whole group; marquee and lasso pick whole groups.
-- [ ] Move, nudge, rotate, resize, arrange and property changes act on every member.
-- [ ] Ctrl+Shift+U no longer toggles underline; G and Shift+G still toggle snap.
-- [ ] `docs/product-spec.md` describes groups, and "a group" meaning several selected objects is reworded to "several
+- [x] Group and ungroup through the key map and directly as a button calls them, with each refusal.
+- [x] Nested groups: ungrouping removes one level.
+- [x] Stacking order is unchanged by grouping and ungrouping, including when an outside object sits between members.
+- [x] Undo and redo of grouping and ungrouping restore the groups and the objects.
+- [x] Each group invariant is enforced by the board.
+- [x] A click on any member selects the whole group; marquee and lasso pick whole groups.
+- [x] Move, nudge, rotate, resize, arrange and property changes act on every member.
+- [x] Ctrl+Shift+U no longer toggles underline; G and Shift+G still toggle snap.
+- [x] `docs/product-spec.md` describes groups, and "a group" meaning several selected objects is reworded to "several
       objects".
-- [ ] Meets the spec's Definition of Done.
+- [x] Meets the spec's Definition of Done.
 
 ## Comments
+
+**2026-11-30, closing:** the Domain has `Group` (an id and its member ids, objects or groups, in stacking order) and
+`Grouping`, the board's groups, which never changes in place: `With`, `Ungrouped` (one level; the members take the
+group's place in the group it was in), `OutermostOf`, `ObjectIdsIn`, `MembersOf`, `IsGroup`. Each history step holds the
+grouping beside the objects, so undo and redo restore groups.
+
+The board keeps the invariants two ways. `Board.Commit(objects, grouping)` checks the grouping and throws
+`ArgumentException` when a group has fewer than two members, a member not on the board, or is inside itself, or when an
+object or group is in two groups. `Board.Commit(objects)`, which every older command uses, keeps the groups of the objects
+that stay: members that are gone are dropped, and a group left with one member dissolves into it. So until ticket 07
+makes Delete, Cut and the eraser remove whole groups, removing one member of a group reshapes or dissolves it rather than
+breaking the board.
+
+In the Editor, the selection holds objects and groups as they are picked: a click, Shift/Ctrl+click, marquee or lasso
+that reaches an object picks its outermost group (`EditorSession.OutermostIdOf`), and an object counts as selected when
+its outermost group is (`IsSelected`), which is how moving, nudging, turning, resizing, arranging and the properties
+panel come to act on every member. After every board change the selection is retargeted (`SelectionSet.Retarget`): each
+id becomes its outermost group's, or is dropped. `SelectionCommands.Group` and `Ungroup` (Ctrl+Shift+G, Ctrl+Shift+U,
+and buttons beside the stacking buttons, greyed out through `PanelState.CanGroup` and `CanUngroup`) are one undo step
+each and leave the stacking order alone. The scene lists each selected group's bounds, which the overlay outlines dashed.
+
+Until ticket 08: Align is greyed out while any group is selected, and a group as the reference is not yet drawn heavier.
+Duplicate, paste and Ctrl+drag copy a group's members as loose objects until ticket 07.
+
+Tests: `GroupingTests` (Domain), `GroupCommandTests` (session), `SceneRendererTests` (the group outline). The quality gate
+passes.

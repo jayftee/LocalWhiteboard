@@ -28,6 +28,12 @@ public sealed class SelectionCommands
     /// <param name="session">The session the commands act on.</param>
     internal SelectionCommands(EditorSession session) => _session = session;
 
+    /// <summary>Gets a value indicating whether there is something to group: two or more objects or groups selected.</summary>
+    internal bool CanGroup => Selection.Count > 1;
+
+    /// <summary>Gets a value indicating whether there is something to ungroup: a selected group.</summary>
+    internal bool CanUngroup => Selection.Any(Board.Grouping.IsGroup);
+
     /// <summary>Gets a value indicating whether an align has something to line the selection up with.</summary>
     internal bool CanAlign => PlanAlign() is not null;
 
@@ -64,6 +70,48 @@ public sealed class SelectionCommands
         {
             ReplaceSelected(movedObjects);
         }
+    }
+
+    /// <summary>
+    /// Ctrl+Shift+G: joins the selected objects and groups into one group, which becomes the only thing selected, as one undo
+    /// step. Nothing happens with fewer than two selected. The stacking order does not change.
+    /// </summary>
+    public void Group()
+    {
+        if (CanGroup is false)
+        {
+            return;
+        }
+
+        var group = new Group(Guid.NewGuid(), InStackingOrder(Selection));
+        Board.Commit(Board.Objects, Board.Grouping.With(group));
+        Selection.ReplaceWith([group.Id]);
+        _session.SelectionChanged();
+    }
+
+    /// <summary>
+    /// Ctrl+Shift+U: takes every selected group apart by one level, as one undo step. Its members stay selected in its place,
+    /// in stacking order. The stacking order does not change.
+    /// </summary>
+    public void Ungroup()
+    {
+        var grouping = Board.Grouping;
+        if (CanUngroup is false)
+        {
+            return;
+        }
+
+        List<Guid> groupIds = [.. Selection.Where(grouping.IsGroup)];
+        List<Guid> selectedIds = [.. Selection.SelectMany(id => groupIds.Contains(id) ? InStackingOrder(grouping.MembersOf(id)) : [id])];
+        var ungrouped = grouping;
+        foreach (var groupId in groupIds)
+        {
+            ungrouped = ungrouped.Ungrouped(groupId);
+        }
+
+        Board.Commit(Board.Objects, ungrouped);
+        Selection.ReplaceWith(selectedIds);
+        _session.SelectionChanged();
     }
 
     /// <summary>Copies the selection 24 units down and right, and selects the copies.</summary>
@@ -194,7 +242,7 @@ public sealed class SelectionCommands
         Selection.Clear();
         foreach (var boardObject in boardObjects)
         {
-            Selection.Add(boardObject.Id);
+            Selection.Add(_session.OutermostIdOf(boardObject.Id));
         }
 
         _session.SelectionChanged();
@@ -224,14 +272,28 @@ public sealed class SelectionCommands
     /// <summary>What an align lines up with, and which objects move: null when there is nothing to line up with.</summary>
     private (Bounds Target, IReadOnlyList<BoardObject> MovingObjects)? PlanAlign()
     {
+        if (Selection.Any(Board.Grouping.IsGroup))
+        {
+            return null;
+        }
+
         var selectedObjects = _session.SelectedObjects();
         if (selectedObjects.Count > 1)
         {
-            var reference = selectedObjects.First(boardObject => boardObject.Id == Selection.ReferenceId);
-            return (reference.Bounds, [.. selectedObjects.Where(boardObject => boardObject != reference)]);
+            return selectedObjects.FirstOrDefault(boardObject => boardObject.Id == Selection.ReferenceId) is { } reference
+                ? (reference.Bounds, [.. selectedObjects.Where(boardObject => boardObject != reference)])
+                : null;
         }
 
         return selectedObjects.Count == 1 && Board.BoundsOf(Unselected()) is { } around ? (around, selectedObjects) : null;
+    }
+
+    /// <summary>Objects and groups in stacking order: each where its backmost object is.</summary>
+    private List<Guid> InStackingOrder(IEnumerable<Guid> pickedIds)
+    {
+        var grouping = Board.Grouping;
+        var indexesById = Board.Objects.Select((boardObject, index) => (boardObject.Id, index)).ToDictionary();
+        return [.. pickedIds.OrderBy(pickedId => grouping.ObjectIdsIn(pickedId).Min(objectId => indexesById[objectId]))];
     }
 
     private IEnumerable<BoardObject> Unselected() => Board.Objects.Except(_session.SelectedObjects());
@@ -243,7 +305,7 @@ public sealed class SelectionCommands
         var anySwapped = false;
         foreach (var index in indexes)
         {
-            if (Selection.Contains(objects[index].Id) && Selection.Contains(objects[index + side].Id) is false)
+            if (_session.IsSelected(objects[index]) && _session.IsSelected(objects[index + side]) is false)
             {
                 (objects[index], objects[index + side]) = (objects[index + side], objects[index]);
                 anySwapped = true;

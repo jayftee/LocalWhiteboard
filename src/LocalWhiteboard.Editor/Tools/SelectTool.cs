@@ -58,13 +58,14 @@ public sealed class SelectTool : ITool
             return new MarqueeGesture(session, point);
         }
 
-        Guid? takenOutUnlessMoved = addsOrTakesOut && selection.Contains(hit.Id) ? hit.Id : null;
-        if (addsOrTakesOut == false && selection.Contains(hit.Id) == false)
+        var pickedId = session.OutermostIdOf(hit.Id);
+        Guid? takenOutUnlessMoved = addsOrTakesOut && selection.Contains(pickedId) ? pickedId : null;
+        if (addsOrTakesOut == false && selection.Contains(pickedId) == false)
         {
             selection.Clear();
         }
 
-        selection.Add(hit.Id);
+        selection.Add(pickedId);
         session.SelectionChanged();
         return input.Modifiers.HasFlag(Modifiers.Control)
             ? new CopyDragGesture(session, point, takenOutUnlessMoved)

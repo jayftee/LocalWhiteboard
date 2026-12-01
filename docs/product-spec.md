@@ -73,7 +73,7 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
     anchor grows the box on the other side.
   - Pictures and text keep their proportions on a corner handle unless Shift is held. Other objects are free unless
     Shift is held.
-  - A group scales along the screen's axes and never shrinks below 5% of its size.
+  - Several objects, or a group, scale along the screen's axes and never shrink below 5% of their size.
 - **Turning**: a round handle sits 28 screen px above the top edge and turns the selection about the box's centre.
   - With Shift, one object snaps to face a multiple of 15° (a line by its direction); several objects turn by a
     multiple of 15° together.
@@ -82,9 +82,16 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
   step.
 - **Workspace**: the board runs from −50,000 to +50,000 on both axes.
   - The pointer is clamped to it, and moves, turns, nudges and pastes stop at its edge, and so does a single object's
-    resize. A group resize has no edge check.
+    resize. A resize of several objects has no edge check.
   - The view can't pan the window's centre past the edge.
   - Outside the edge is shaded, and the edge has a border.
+- **Groups**: Ctrl+Shift+G, or the Group button, joins two or more selected objects or groups into one group, which
+  becomes the selection; Ctrl+Shift+U, or the Ungroup button, takes each selected group apart by one level, leaving its
+  members selected. Each is one undo step, and neither changes the stacking order, so an object outside a group can sit
+  between its members. Groups can hold groups, and a group's members don't change until it is ungrouped. A click,
+  Shift/Ctrl+click, marquee or lasso that reaches any member picks the whole group, which is outlined by its bounds.
+  Moving, nudging, turning, resizing, arranging and the properties panel act on every member, as on several selected
+  objects; a group has no angle of its own, so its box is always upright. The buttons are greyed out when they can't act.
 - **Align**: the Align menu in the actions panel lines the selection up by its left, centre, right, top, middle or bottom,
   by bounds (a turned object by its upright box as drawn, a line by its painted edge). With several objects selected,
   every object but the reference moves to line up with the reference, which stays where it is; with one selected, it
@@ -107,10 +114,10 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
 
 ### 2.4 Properties (bottom panel)
 
-The bottom panel shows only the groups that apply to the current tool or selection. The selection counts while Select or
+The bottom panel shows only the sections that apply to the current tool or selection. The selection counts while Select or
 Lasso is the tool, so both show and change it in the same way:
 
-| Group | Shown for | Effect |
+| Section | Shown for | Effect |
 |---|---|---|
 | Colour (9 swatches) | ink tools, shape, text, or a selection that has a colour | Sets the ink colour (shared by pen, pencil, shape and text) or the highlighter's own colour. With Select or Lasso, it recolours the selection; notes and pictures are skipped. |
 | Note colour (6 swatches) | Note tool, or a selection that includes a note | Sets the new-note colour, or recolours the selected notes. |
@@ -119,7 +126,7 @@ Lasso is the tool, so both show and change it in the same way:
 | Text (B, I, U, align ×3) | Text or Note tool, a text being edited, or a selected text or note | Applies to the text being edited, else to every selected text and note. With the Text or Note tool it also becomes the style for new text. Ctrl+B, Ctrl+I and Ctrl+U work too. |
 
 The right-hand **actions panel** shows only when something is selected. It has Duplicate, the four arrange buttons,
-Turn left, Turn right, the Align menu and Delete.
+Turn left, Turn right, Group, Ungroup, the Align menu and Delete.
 
 ### 2.5 Text editing
 
@@ -283,6 +290,7 @@ while typing.
 | Ctrl+Left / Ctrl+Right | Rotate a quarter turn left / right | | Ctrl+Shift+Left / Right | Rotate 15° left / right |
 | Ctrl+Up | Set angle to 0° (lines and arrows point right) | | Ctrl+Down | Nothing |
 | Shift+click, Ctrl+click | Add an object to the selection, or take it out | | Ctrl+drag | Copy the selection |
+| Ctrl+Shift+G | Group | | Ctrl+Shift+U | Ungroup |
 
 Shortcuts are ignored while a `Slider` or `TextBox` has focus, except F1 and Ctrl+B/I/U inside the editor.
 

@@ -58,6 +58,8 @@ internal static class StandardKeys
         keys.OnPress(new KeyInput(Key.CloseBracket, Modifiers.Control), commands.BringForward);
         keys.OnPress(new KeyInput(Key.OpenBracket, Modifiers.Control), commands.SendBackward);
         keys.OnPress(new KeyInput(Key.A, Modifiers.Control), commands.SelectAll);
+        keys.OnPress(new KeyInput(Key.G, Modifiers.Control | Modifiers.Shift), commands.Group);
+        keys.OnPress(new KeyInput(Key.U, Modifiers.Control | Modifiers.Shift), commands.Ungroup);
         keys.OnPressPassingOn(new KeyInput(Key.Escape), session.CancelGestureAndClearSelection);
         keys.OnPress(new KeyInput(Key.Escape, Modifiers.Control), session.CancelGestureAndClearSelection);
         keys.OnPress(new KeyInput(Key.F2), session.TextEdit.EditSelected);

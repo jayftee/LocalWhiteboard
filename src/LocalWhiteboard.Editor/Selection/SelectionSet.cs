@@ -52,11 +52,22 @@ public sealed class SelectionSet : IReadOnlyCollection<Guid>
     /// <inheritdoc/>
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    /// <summary>Drops the ids of objects no longer on the board, keeping the order of the rest.</summary>
-    /// <param name="presentIds">The ids of the objects on the board now.</param>
-    internal void KeepOnly(IEnumerable<Guid> presentIds)
+    /// <summary>
+    /// Keeps the selection right after the board changed: each id becomes its outermost group's, or is dropped when it is no
+    /// longer on the board. The order is kept, and a group reached twice stays at its first place.
+    /// </summary>
+    /// <param name="outermostOf">The outermost group's id for an id, the id itself, or null when it is gone from the board.</param>
+    internal void Retarget(Func<Guid, Guid?> outermostOf) => ReplaceWith([.. _pickedIds.Select(outermostOf).OfType<Guid>()]);
+
+    /// <summary>Selects these and nothing else, in this order; an id given twice stays at its first place.</summary>
+    /// <param name="ids">The ids of the objects and groups to select.</param>
+    internal void ReplaceWith(IEnumerable<Guid> ids)
     {
-        _ids.IntersectWith(presentIds);
-        _pickedIds.RemoveAll(id => _ids.Contains(id) == false);
+        List<Guid> pickedIds = [.. ids];
+        Clear();
+        foreach (var id in pickedIds)
+        {
+            Add(id);
+        }
     }
 }

@@ -22,6 +22,9 @@ public sealed class Board
     /// <summary>Gets the objects on the board now.</summary>
     public IReadOnlyList<BoardObject> Objects => _history.Current.Objects;
 
+    /// <summary>Gets the groups joining the objects.</summary>
+    public Grouping Grouping => _history.Current.Grouping;
+
     /// <summary>Gets how much of the object and point limits the board uses now.</summary>
     public BoardUsage Usage => _history.Current.Usage;
 
@@ -68,17 +71,26 @@ public sealed class Board
     /// <returns>True when the change was recorded.</returns>
     public bool Commit(IReadOnlyList<BoardObject> next, string? coalesceKey = null)
     {
-        var usage = BoardUsage.Of(next);
-        var refusal = GrowthRefusal(Usage, usage);
-        if (refusal is not null)
-        {
-            LimitReached?.Invoke(this, new LimitReachedEventArgs(refusal));
-            return false;
-        }
+        ArgumentNullException.ThrowIfNull(next);
+        return Record(next, Grouping.PrunedTo(next.Select(boardObject => boardObject.Id).ToHashSet()), coalesceKey);
+    }
 
-        _history.Record(new History.Step(next, usage), coalesceKey);
-        RaiseChanged();
-        return true;
+    /// <summary>
+    /// Records the objects and the groups joining them as the new snapshot, refusing growth past a limit and coalescing as the
+    /// commit of objects alone does. Unlike that commit, which keeps the groups of the objects that stay, it takes the groups
+    /// as given, and checks them.
+    /// </summary>
+    /// <param name="next">The objects the board is to hold.</param>
+    /// <param name="grouping">The groups joining them.</param>
+    /// <param name="coalesceKey">The kind of change, to coalesce a run of them into one step, or null.</param>
+    /// <returns>True when the change was recorded.</returns>
+    /// <exception cref="ArgumentException">The groups break one of the rules every grouping keeps.</exception>
+    public bool Commit(IReadOnlyList<BoardObject> next, Grouping grouping, string? coalesceKey = null)
+    {
+        ArgumentNullException.ThrowIfNull(next);
+        ArgumentNullException.ThrowIfNull(grouping);
+        grouping.Check(next);
+        return Record(next, grouping, coalesceKey);
     }
 
     /// <summary>Adds one object on top of the others.</summary>
@@ -94,7 +106,7 @@ public sealed class Board
         ArgumentNullException.ThrowIfNull(assets);
         _assets.Replace(assets);
         BoardObject[] ownObjects = [.. objects];
-        _history.Restart(new History.Step(ownObjects, BoardUsage.Of(ownObjects)));
+        _history.Restart(new History.Step(ownObjects, Grouping.None, BoardUsage.Of(ownObjects)));
         RaiseChanged();
     }
 
@@ -175,6 +187,21 @@ public sealed class Board
     }
 
     private static HashSet<string> AssetIdsIn(IReadOnlyList<BoardObject> objects) => [.. objects.OfType<PictureObject>().Select(picture => picture.AssetId)];
+
+    private bool Record(IReadOnlyList<BoardObject> next, Grouping grouping, string? coalesceKey)
+    {
+        var usage = BoardUsage.Of(next);
+        var refusal = GrowthRefusal(Usage, usage);
+        if (refusal is not null)
+        {
+            LimitReached?.Invoke(this, new LimitReachedEventArgs(refusal));
+            return false;
+        }
+
+        _history.Record(new History.Step(next, grouping, usage), coalesceKey);
+        RaiseChanged();
+        return true;
+    }
 
     private HashSet<string> AssetIdsOnBoard() => AssetIdsIn(Objects);
 

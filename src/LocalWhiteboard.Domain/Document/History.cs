@@ -7,7 +7,7 @@ internal sealed class History
 {
     private const int MaxSteps = 200;
 
-    private readonly List<Step> _steps = [new Step([], default)];
+    private readonly List<Step> _steps = [new Step([], Grouping.None, default)];
     private int _index;
     private string? _lastCoalesceKey;
 
@@ -82,11 +82,15 @@ internal sealed class History
 
     /// <summary>One snapshot and its cost. Each step is its own entry, even when two hold the same objects.</summary>
     /// <param name="objects">The objects.</param>
+    /// <param name="grouping">The groups joining them.</param>
     /// <param name="usage">What they cost against the limits.</param>
-    internal sealed class Step(IReadOnlyList<BoardObject> objects, BoardUsage usage)
+    internal sealed class Step(IReadOnlyList<BoardObject> objects, Grouping grouping, BoardUsage usage)
     {
         /// <summary>Gets the objects.</summary>
         public IReadOnlyList<BoardObject> Objects { get; } = objects;
+
+        /// <summary>Gets the groups joining the objects.</summary>
+        public Grouping Grouping { get; } = grouping;
 
         /// <summary>Gets what the objects cost against the limits.</summary>
         public BoardUsage Usage { get; } = usage;

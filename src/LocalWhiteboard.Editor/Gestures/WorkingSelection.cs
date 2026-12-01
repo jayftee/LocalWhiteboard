@@ -17,7 +17,7 @@ internal sealed class WorkingSelection
     {
         _board = session.Board;
         _objects = [.. _board.Objects];
-        _indexes = [.. Enumerable.Range(0, _objects.Length).Where(index => session.Selection.Contains(_objects[index].Id))];
+        _indexes = [.. Enumerable.Range(0, _objects.Length).Where(index => session.IsSelected(_objects[index]))];
         Originals = [.. _indexes.Select(index => _objects[index])];
     }
 

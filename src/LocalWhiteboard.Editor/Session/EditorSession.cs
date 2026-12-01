@@ -372,9 +372,19 @@ public sealed class EditorSession : IDisposable
         Document.Dispose();
     }
 
-    /// <summary>The selected objects, in board order.</summary>
+    /// <summary>The selected objects, in board order: every object whose outermost group, or which itself, is selected.</summary>
     /// <returns>The selected objects.</returns>
-    internal IReadOnlyList<BoardObject> SelectedObjects() => [.. Board.Objects.Where(boardObject => Selection.Contains(boardObject.Id))];
+    internal IReadOnlyList<BoardObject> SelectedObjects() => [.. Board.Objects.Where(IsSelected)];
+
+    /// <summary>Whether an object is selected: whether the group at the top of its groups, or it itself when it is in none, is.</summary>
+    /// <param name="boardObject">The object.</param>
+    /// <returns>True when it is selected.</returns>
+    internal bool IsSelected(BoardObject boardObject) => Selection.Contains(OutermostIdOf(boardObject.Id));
+
+    /// <summary>The id of the group at the top of an object's or a group's groups, or its own id when it is in none.</summary>
+    /// <param name="id">An object's or a group's id.</param>
+    /// <returns>The outermost group's id, or the id itself.</returns>
+    internal Guid OutermostIdOf(Guid id) => Board.Grouping.OutermostOf(id);
 
     /// <summary>Escape: drops the gesture in progress when Escape cancels it, and then clears the selection.</summary>
     internal void CancelGestureAndClearSelection()
@@ -496,7 +506,9 @@ public sealed class EditorSession : IDisposable
 
     private void OnBoardChanged()
     {
-        Selection.KeepOnly(Board.Objects.Select(boardObject => boardObject.Id));
+        var grouping = Board.Grouping;
+        var presentIds = Board.Objects.Select(boardObject => boardObject.Id).Concat(grouping.Groups.Select(group => group.Id)).ToHashSet();
+        Selection.Retarget(id => presentIds.Contains(id) ? grouping.OutermostOf(id) : null);
         Document.BoardChanged();
         RaisePanelStateChanged();
         Redraw();

@@ -1,3 +1,5 @@
+using LocalWhiteboard.Domain.Document;
+using LocalWhiteboard.Domain.Geometry;
 using LocalWhiteboard.Domain.Objects;
 using LocalWhiteboard.Domain.Transform;
 using LocalWhiteboard.Editor.Ruling;
@@ -17,7 +19,7 @@ internal static class SceneBuilder
         var boardObjects = session.Gesture?.ShownObjects ?? session.Board.Objects;
         var viewport = session.Viewport;
         var visibleArea = viewport.VisibleArea;
-        IReadOnlyList<BoardObject> selectedObjects = [.. boardObjects.Where(boardObject => session.Selection.Contains(boardObject.Id))];
+        IReadOnlyList<BoardObject> selectedObjects = [.. boardObjects.Where(session.IsSelected)];
         var crowding = LevelOfDetail.Crowding(boardObjects, visibleArea);
         return new Scene
         {
@@ -28,6 +30,10 @@ internal static class SceneBuilder
             ShownCount = boardObjects.Count,
             Detail = viewport.IsMoving ? LevelOfDetail.WhileMoving(crowding) : LevelOfDetail.WhileStill(crowding),
             SelectedObjects = selectedObjects,
+            SelectedGroupBounds = [.. session.Selection
+                .Where(session.Board.Grouping.IsGroup)
+                .Select(groupId => Board.BoundsOf(selectedObjects.Where(boardObject => session.Board.Grouping.ObjectIdsIn(groupId).Contains(boardObject.Id))))
+                .OfType<Bounds>()],
             Reference = selectedObjects.Count > 1 ? selectedObjects.FirstOrDefault(boardObject => boardObject.Id == session.Selection.ReferenceId) : null,
             SelectionBox = session.ActiveTool == SelectTool.Instance && session.TextEdit.IsOpen == false ? SelectionBox.Of(selectedObjects) : null,
             LiveObject = session.LiveObject,

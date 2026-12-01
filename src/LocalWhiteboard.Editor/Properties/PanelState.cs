@@ -45,6 +45,12 @@ public sealed record PanelState
     /// <summary>Gets a value indicating whether the actions panel shows: with Select or Lasso, when something is selected.</summary>
     public required bool ShowsActions { get; init; }
 
+    /// <summary>Gets a value indicating whether the Group button is enabled: two or more objects or groups are selected.</summary>
+    public required bool CanGroup { get; init; }
+
+    /// <summary>Gets a value indicating whether the Ungroup button is enabled: a group is selected.</summary>
+    public required bool CanUngroup { get; init; }
+
     /// <summary>Gets a value indicating whether the Align menu is enabled: there is something to line the selection up with.</summary>
     public required bool CanAlign { get; init; }
 
@@ -107,6 +113,8 @@ public sealed record PanelState
             ShowsText = session.TextEdit.StyleApplies,
             ShowsActions = selectedObjects.Count > 0,
             CanAlign = tool.Picks && session.Commands.CanAlign,
+            CanGroup = tool.Picks && session.Commands.CanGroup,
+            CanUngroup = tool.Picks && session.Commands.CanUngroup,
             FillChecked = selectedObjects.OfType<ShapeObject>().FirstOrDefault()?.Fill ?? settings.ShapeFill,
             Width = settings.Width,
             TextStyle = session.TextEdit.CurrentStyle,

@@ -112,6 +112,22 @@ public sealed class SceneRendererTests
     }
 
     [GraphicsFact]
+    public void A_selected_group_is_outlined_by_its_bounds()
+    {
+        using var renderer = NewRenderer();
+        using var canvas = new Offscreen();
+        var scene = Plain(new BoardView(0, 0, 1f), new BoardLook(Backgrounds.None)) with
+        {
+            SelectedGroupBounds = new[] { new Bounds(30.5f, 30.5f, 100, 100) },
+        };
+
+        canvas.Draw(session => renderer.Draw(session, scene), Offscreen.White);
+
+        Assert.Contains(Enumerable.Range(31, 10), down => canvas.PixelAt(30, down) != Offscreen.White);
+        Assert.Equal(Offscreen.White, canvas.PixelAt(80, 80));
+    }
+
+    [GraphicsFact]
     public void The_reference_is_outlined_more_heavily_than_the_rest_of_the_selection()
     {
         Assert.NotEqual(Offscreen.White, PixelJustOutsideTheOutline(reference: _box));

@@ -67,7 +67,7 @@ internal sealed class LassoGesture : IGesture
         var pickedObjects = _session.Board.Objects.Where(IsPicked).ToList();
         foreach (var boardObject in pickedObjects)
         {
-            selection.Add(boardObject.Id);
+            selection.Add(_session.OutermostIdOf(boardObject.Id));
         }
 
         if (pickedObjects.Count > 0)

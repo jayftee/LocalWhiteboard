@@ -42,8 +42,8 @@ internal sealed class OverlayRenderer : IDisposable
         session.DrawCircle(middle.X, middle.Y, EraserRingPixels, _eraserRing, EraserLinePixels);
 
     /// <summary>
-    /// Outlines each selected object, dashed, and the reference solid and heavier: a rotated one by its own rotated box. Then,
-    /// when they show, the rotation handle on its stem above the box, and a square on each visible resize handle.
+    /// Outlines each selected object, dashed, and the reference solid and heavier: a rotated one by its own rotated box. Each
+    /// selected group is outlined by its bounds, dashed. Then, when they show, the rotation handle on its stem above the box, and a square on each visible resize handle.
     /// </summary>
     /// <param name="session">The session, transformed from the board to the screen.</param>
     /// <param name="scene">The scene, with its selected objects, reference, handles and zoom.</param>
@@ -60,6 +60,11 @@ internal sealed class OverlayRenderer : IDisposable
             {
                 DrawOutline(session, selected, 1f / zoom, _dashed);
             }
+        }
+
+        foreach (var groupBounds in scene.SelectedGroupBounds)
+        {
+            session.DrawRectangle(groupBounds.X, groupBounds.Y, groupBounds.Width, groupBounds.Height, _selectionBlue, 1f / zoom, _dashed);
         }
 
         if (scene.SelectionBox is { } box)

@@ -30,6 +30,9 @@ public sealed record Scene
     /// <summary>Gets the selected objects, as they are shown now, each outlined.</summary>
     public required IReadOnlyList<BoardObject> SelectedObjects { get; init; }
 
+    /// <summary>Gets the bounds of each selected group, as it is shown now, outlined around its members.</summary>
+    public IReadOnlyList<Bounds> SelectedGroupBounds { get; init; } = [];
+
     /// <summary>Gets the reference, as it is shown now, outlined more heavily: null unless several objects are selected.</summary>
     public BoardObject? Reference { get; init; }
 
