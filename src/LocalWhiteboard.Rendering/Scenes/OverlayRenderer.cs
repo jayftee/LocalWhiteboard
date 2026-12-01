@@ -67,6 +67,11 @@ internal sealed class OverlayRenderer : IDisposable
             session.DrawRectangle(groupBounds.X, groupBounds.Y, groupBounds.Width, groupBounds.Height, _selectionBlue, 1f / zoom, _dashed);
         }
 
+        if (scene.ReferenceGroupBounds is { } reference)
+        {
+            session.DrawRectangle(reference.X, reference.Y, reference.Width, reference.Height, _selectionBlue, ReferenceLinePixels / zoom, _solid);
+        }
+
         if (scene.SelectionBox is { } box)
         {
             DrawHandles(session, box, zoom);

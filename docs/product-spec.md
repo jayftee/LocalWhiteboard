@@ -96,11 +96,13 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
   group. Duplicate, Copy and Paste, and Ctrl+drag make a new group, with new members, for every group they copy. A
   double-click on a text or note inside a group edits its words.
 - **Align**: the Align menu in the actions panel lines the selection up by its left, centre, right, top, middle or bottom,
-  by bounds (a turned object by its upright box as drawn, a line by its painted edge). With several objects selected,
-  every object but the reference moves to line up with the reference, which stays where it is; with one selected, it
-  lines up with the box around every other object on the board. The menu is greyed out when there is nothing to line up
-  with. Snap doesn't apply. Each align is one undo step, and is refused with a warning if anything would go past the
-  workspace edge. With several objects selected, the reference is outlined solid and heavier than the others.
+  by bounds (a turned object by its upright box as drawn, a line by its painted edge, a group by the box around all its
+  members). With several objects or groups selected, every one but the reference moves to line up with the reference,
+  which stays where it is; with one selected, it lines up with the box around everything else on the board. A group moves
+  as a whole, its members all by the same amount. The menu is greyed out when there is nothing to line up with. Snap
+  doesn't apply. Each align is one undo step, and is refused with a warning if anything would go past the workspace edge.
+  With several selected, the reference is outlined solid and heavier than the others: an object by its own outline, a
+  group by the box around its members.
 - **Arrange**: bring to front, bring forward one step, send backward one step, send to back.
 - **Copy by dragging**: Ctrl+drag on an object copies the selection, adding the object first if it isn't selected. The
   copies follow the pointer, snapped and stopped at the workspace edge as a move is, and the originals stay. On release

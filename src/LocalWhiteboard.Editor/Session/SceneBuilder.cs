@@ -21,6 +21,7 @@ internal static class SceneBuilder
         var visibleArea = viewport.VisibleArea;
         IReadOnlyList<BoardObject> selectedObjects = [.. boardObjects.Where(session.IsSelected)];
         var crowding = LevelOfDetail.Crowding(boardObjects, visibleArea);
+        var referenceId = session.Selection.Count > 1 ? session.Selection.ReferenceId : null;
         return new Scene
         {
             View = viewport.View,
@@ -34,7 +35,10 @@ internal static class SceneBuilder
                 .Where(session.Board.Grouping.IsGroup)
                 .Select(groupId => Board.BoundsOf(selectedObjects.Where(boardObject => session.Board.Grouping.ObjectIdsIn(groupId).Contains(boardObject.Id))))
                 .OfType<Bounds>()],
-            Reference = selectedObjects.Count > 1 ? selectedObjects.FirstOrDefault(boardObject => boardObject.Id == session.Selection.ReferenceId) : null,
+            Reference = selectedObjects.FirstOrDefault(boardObject => boardObject.Id == referenceId),
+            ReferenceGroupBounds = referenceId is { } groupId && session.Board.Grouping.IsGroup(groupId)
+                ? Board.BoundsOf(selectedObjects.Where(boardObject => session.Board.Grouping.ObjectIdsIn(groupId).Contains(boardObject.Id)))
+                : null,
             SelectionBox = session.ActiveTool == SelectTool.Instance && session.TextEdit.IsOpen == false ? SelectionBox.Of(selectedObjects) : null,
             LiveObject = session.LiveObject,
             Marquee = session.Marquee,

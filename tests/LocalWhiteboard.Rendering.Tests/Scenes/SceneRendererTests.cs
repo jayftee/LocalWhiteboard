@@ -128,6 +128,13 @@ public sealed class SceneRendererTests
     }
 
     [GraphicsFact]
+    public void A_group_as_reference_is_outlined_more_heavily_than_another_selected_group()
+    {
+        Assert.NotEqual(Offscreen.White, PixelJustOutsideTheGroupOutline(new Bounds(30.5f, 30.5f, 100, 100)));
+        Assert.Equal(Offscreen.White, PixelJustOutsideTheGroupOutline(null));
+    }
+
+    [GraphicsFact]
     public void The_reference_is_outlined_more_heavily_than_the_rest_of_the_selection()
     {
         Assert.NotEqual(Offscreen.White, PixelJustOutsideTheOutline(reference: _box));
@@ -160,6 +167,20 @@ public sealed class SceneRendererTests
         Assert.Equal(2, timings.Count);
         Assert.Equal((1, 3, 0.5f), (timings[0].Drawn, timings[0].Total, timings[0].Zoom));
         Assert.True(timings[0].Milliseconds >= 0);
+    }
+
+    private static Color PixelJustOutsideTheGroupOutline(Bounds? referenceGroupBounds)
+    {
+        using var renderer = NewRenderer();
+        using var canvas = new Offscreen();
+        var scene = Plain(new BoardView(0, 0, 1f), new BoardLook(Backgrounds.None)) with
+        {
+            SelectedGroupBounds = new[] { new Bounds(30.5f, 30.5f, 100, 100) },
+            ReferenceGroupBounds = referenceGroupBounds,
+        };
+
+        canvas.Draw(session => renderer.Draw(session, scene), Offscreen.White);
+        return canvas.PixelAt(29, 60);
     }
 
     private static Color PixelJustOutsideTheOutline(BoardObject? reference)

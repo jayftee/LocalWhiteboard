@@ -58,14 +58,21 @@ public sealed class SelectionCommands
     /// <param name="edge">Which edge or middle lines up.</param>
     public void Align(AlignEdge edge)
     {
-        if (PlanAlign() is not var (target, movingObjects))
+        if (PlanAlign() is not var (target, movingPicks))
         {
             return;
         }
 
-        List<BoardObject> movedObjects = [.. movingObjects
-            .Select(boardObject => Alignment.Aligned(boardObject, target, edge))
-            .Where((aligned, index) => aligned.Bounds != movingObjects[index].Bounds)];
+        List<BoardObject> movedObjects = [];
+        foreach (var pickObjects in movingPicks)
+        {
+            var (across, down) = Board.BoundsOf(pickObjects) is { } pickBounds ? Alignment.ShiftFor(pickBounds, target, edge) : (0f, 0f);
+            if (across != 0f || down != 0f)
+            {
+                movedObjects.AddRange(pickObjects.Select(boardObject => boardObject.Transformed(Affine.Translate(across, down))));
+            }
+        }
+
         if (movedObjects.Count > 0 && InsideWorkspaceOrSay(movedObjects, PastTheEdge, NoticeSeverity.Warning))
         {
             ReplaceSelected(movedObjects);
@@ -271,24 +278,24 @@ public sealed class SelectionCommands
         }
     }
 
-    /// <summary>What an align lines up with, and which objects move: null when there is nothing to line up with.</summary>
-    private (Bounds Target, IReadOnlyList<BoardObject> MovingObjects)? PlanAlign()
+    /// <summary>
+    /// What an align lines up with, and the objects of each pick that moves (a selected object, or a selected group with all
+    /// its objects): null when there is nothing to line up with.
+    /// </summary>
+    private (Bounds Target, IReadOnlyList<IReadOnlyList<BoardObject>> MovingPicks)? PlanAlign()
     {
-        if (Selection.Any(Board.Grouping.IsGroup))
+        var grouping = Board.Grouping;
+        if (Selection.Count > 1 && Selection.ReferenceId is { } referenceId)
         {
-            return null;
-        }
-
-        var selectedObjects = _session.SelectedObjects();
-        if (selectedObjects.Count > 1)
-        {
-            return selectedObjects.FirstOrDefault(boardObject => boardObject.Id == Selection.ReferenceId) is { } reference
-                ? (reference.Bounds, [.. selectedObjects.Where(boardObject => boardObject != reference)])
+            return Board.BoundsOf(ObjectsIn(grouping.ObjectIdsIn(referenceId))) is { } target
+                ? (target, [.. Selection.Where(id => id != referenceId).Select(id => ObjectsIn(grouping.ObjectIdsIn(id)))])
                 : null;
         }
 
-        return selectedObjects.Count == 1 && Board.BoundsOf(Unselected()) is { } around ? (around, selectedObjects) : null;
+        return Selection.Count == 1 && Board.BoundsOf(Unselected()) is { } around ? (around, [_session.SelectedObjects()]) : null;
     }
+
+    private IReadOnlyList<BoardObject> ObjectsIn(IReadOnlyList<Guid> objectIds) => [.. Board.Objects.Where(boardObject => objectIds.Contains(boardObject.Id))];
 
     /// <summary>Objects and groups in stacking order: each where its backmost object is.</summary>
     private List<Guid> InStackingOrder(IEnumerable<Guid> pickedIds)

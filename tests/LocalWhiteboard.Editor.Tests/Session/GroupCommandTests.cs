@@ -165,12 +165,12 @@ public sealed class GroupCommandTests : IDisposable
     }
 
     [Fact]
-    public void Align_is_not_offered_while_a_group_is_selected()
+    public void Align_is_offered_with_a_group_and_an_object_selected()
     {
         GroupOf(_left, _right);
         _harness.Click(620, 120, Modifiers.Control);
 
-        Assert.False(_harness.Session.PanelState.CanAlign);
+        Assert.True(_harness.Session.PanelState.CanAlign);
     }
 
     [Fact]
