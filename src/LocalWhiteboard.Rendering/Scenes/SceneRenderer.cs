@@ -92,7 +92,7 @@ public sealed class SceneRenderer : IDisposable
             _ruler.Draw(session, ruler, scene.Look, zoom);
         }
 
-        _overlays.DrawSelection(session, scene.SelectedObjects, scene.SelectionBox, zoom);
+        _overlays.DrawSelection(session, scene);
         DrawDraggedOut(session, scene, zoom);
     }
 

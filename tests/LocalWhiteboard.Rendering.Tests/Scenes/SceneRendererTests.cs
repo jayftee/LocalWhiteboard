@@ -112,6 +112,13 @@ public sealed class SceneRendererTests
     }
 
     [GraphicsFact]
+    public void The_reference_is_outlined_more_heavily_than_the_rest_of_the_selection()
+    {
+        Assert.NotEqual(Offscreen.White, PixelJustOutsideTheOutline(reference: _box));
+        Assert.Equal(Offscreen.White, PixelJustOutsideTheOutline(reference: null));
+    }
+
+    [GraphicsFact]
     public void The_object_being_edited_is_not_in_the_scene_so_only_the_shown_objects_are_drawn()
     {
         using var renderer = NewRenderer();
@@ -137,6 +144,20 @@ public sealed class SceneRendererTests
         Assert.Equal(2, timings.Count);
         Assert.Equal((1, 3, 0.5f), (timings[0].Drawn, timings[0].Total, timings[0].Zoom));
         Assert.True(timings[0].Milliseconds >= 0);
+    }
+
+    private static Color PixelJustOutsideTheOutline(BoardObject? reference)
+    {
+        using var renderer = NewRenderer();
+        using var canvas = new Offscreen();
+        var scene = Plain(new BoardView(0, 0, 1f), new BoardLook(Backgrounds.None)) with
+        {
+            SelectedObjects = new BoardObject[] { _box },
+            Reference = reference,
+        };
+
+        canvas.Draw(session => renderer.Draw(session, scene), Offscreen.White);
+        return canvas.PixelAt(17, 40);
     }
 
     private static SceneRenderer NewRenderer() => new(NewBoardRenderer());

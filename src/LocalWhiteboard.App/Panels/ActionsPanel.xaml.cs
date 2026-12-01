@@ -1,3 +1,5 @@
+using LocalWhiteboard.Domain.Transform;
+using LocalWhiteboard.Editor.Properties;
 using LocalWhiteboard.Editor.Selection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -7,6 +9,8 @@ namespace LocalWhiteboard.App.Panels;
 /// <summary>The right panel: what can be done to the selection. It shows only while something is selected.</summary>
 public sealed partial class ActionsPanel : UserControl
 {
+    private static readonly Dictionary<bool, double> _iconOpacities = new() { [true] = 1, [false] = 0.3 };
+
     private SelectionCommands? _commands;
     private Action _focusCanvas = () => { };
 
@@ -22,6 +26,15 @@ public sealed partial class ActionsPanel : UserControl
     {
         _commands = commands;
         _focusCanvas = focusCanvas;
+    }
+
+    /// <summary>Enables the Align menu only when there is something to line the selection up with.</summary>
+    /// <param name="state">The panel state.</param>
+    public void Apply(PanelState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        BtnAlign.IsEnabled = state.CanAlign;
+        AlignIcon.Opacity = _iconOpacities[state.CanAlign];
     }
 
     private void Then(Action command)
@@ -45,4 +58,16 @@ public sealed partial class ActionsPanel : UserControl
     private void Back_Click(object sender, RoutedEventArgs args) => Then(Commands.SendToBack);
 
     private void Delete_Click(object sender, RoutedEventArgs args) => Then(Commands.Delete);
+
+    private void AlignLeft_Click(object sender, RoutedEventArgs args) => Then(() => Commands.Align(AlignEdge.Left));
+
+    private void AlignCenter_Click(object sender, RoutedEventArgs args) => Then(() => Commands.Align(AlignEdge.Center));
+
+    private void AlignRight_Click(object sender, RoutedEventArgs args) => Then(() => Commands.Align(AlignEdge.Right));
+
+    private void AlignTop_Click(object sender, RoutedEventArgs args) => Then(() => Commands.Align(AlignEdge.Top));
+
+    private void AlignMiddle_Click(object sender, RoutedEventArgs args) => Then(() => Commands.Align(AlignEdge.Middle));
+
+    private void AlignBottom_Click(object sender, RoutedEventArgs args) => Then(() => Commands.Align(AlignEdge.Bottom));
 }

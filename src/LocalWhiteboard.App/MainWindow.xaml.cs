@@ -141,6 +141,7 @@ public sealed partial class MainWindow : Window, IDisposable
         TopBar.Apply(state);
         ToolPanel.Apply(state);
         ActionsPanel.Visibility = Panels.Shown.Visibilities[state.ShowsActions];
+        ActionsPanel.Apply(state);
         PropertiesPanel.Visibility = Panels.Shown.Visibilities[state.ShowsProperties];
         PropertiesPanel.Apply(state);
     }

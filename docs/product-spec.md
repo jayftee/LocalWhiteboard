@@ -85,6 +85,12 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
     resize. A group resize has no edge check.
   - The view can't pan the window's centre past the edge.
   - Outside the edge is shaded, and the edge has a border.
+- **Align**: the Align menu in the actions panel lines the selection up by its left, centre, right, top, middle or bottom,
+  by bounds (a turned object by its upright box as drawn, a line by its painted edge). With several objects selected,
+  every object but the reference moves to line up with the reference, which stays where it is; with one selected, it
+  lines up with the box around every other object on the board. The menu is greyed out when there is nothing to line up
+  with. Snap doesn't apply. Each align is one undo step, and is refused with a warning if anything would go past the
+  workspace edge. With several objects selected, the reference is outlined solid and heavier than the others.
 - **Arrange**: bring to front, bring forward one step, send backward one step, send to back.
 - **Copy by dragging**: Ctrl+drag on an object copies the selection, adding the object first if it isn't selected. The
   copies follow the pointer, snapped and stopped at the workspace edge as a move is, and the originals stay. On release
@@ -113,7 +119,7 @@ Lasso is the tool, so both show and change it in the same way:
 | Text (B, I, U, align ×3) | Text or Note tool, a text being edited, or a selected text or note | Applies to the text being edited, else to every selected text and note. With the Text or Note tool it also becomes the style for new text. Ctrl+B, Ctrl+I and Ctrl+U work too. |
 
 The right-hand **actions panel** shows only when something is selected. It has Duplicate, the four arrange buttons,
-Turn left, Turn right and Delete.
+Turn left, Turn right, the Align menu and Delete.
 
 ### 2.5 Text editing
 

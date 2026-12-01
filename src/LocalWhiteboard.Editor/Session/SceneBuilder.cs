@@ -28,6 +28,7 @@ internal static class SceneBuilder
             ShownCount = boardObjects.Count,
             Detail = viewport.IsMoving ? LevelOfDetail.WhileMoving(crowding) : LevelOfDetail.WhileStill(crowding),
             SelectedObjects = selectedObjects,
+            Reference = selectedObjects.Count > 1 ? selectedObjects.FirstOrDefault(boardObject => boardObject.Id == session.Selection.ReferenceId) : null,
             SelectionBox = session.ActiveTool == SelectTool.Instance && session.TextEdit.IsOpen == false ? SelectionBox.Of(selectedObjects) : null,
             LiveObject = session.LiveObject,
             Marquee = session.Marquee,

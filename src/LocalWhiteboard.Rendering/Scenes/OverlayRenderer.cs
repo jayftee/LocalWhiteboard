@@ -1,6 +1,7 @@
 using LocalWhiteboard.Domain.Geometry;
 using LocalWhiteboard.Domain.Objects;
 using LocalWhiteboard.Domain.Transform;
+using LocalWhiteboard.Editor.Viewing;
 using Microsoft.Graphics.Canvas;
 using Microsoft.Graphics.Canvas.Geometry;
 using Windows.UI;
@@ -15,12 +16,14 @@ internal sealed class OverlayRenderer : IDisposable
     private const float LassoLinePixels = 1.5f;
     private const float EraserRingPixels = 14f;
     private const float EraserLinePixels = 1.5f;
+    private const float ReferenceLinePixels = 3f;
     private static readonly Color _selectionBlue = Color.FromArgb(255, 0x25, 0x63, 0xeb);
     private static readonly Color _white = Color.FromArgb(255, 255, 255, 255);
     private static readonly Color _lassoFill = Color.FromArgb(28, 37, 99, 235);
     private static readonly Color _marqueeFill = Color.FromArgb(30, 37, 99, 235);
     private static readonly Color _eraserRing = Color.FromArgb(200, 70, 70, 70);
     private readonly CanvasStrokeStyle _dashed = new() { DashStyle = CanvasDashStyle.Dash };
+    private readonly CanvasStrokeStyle _solid = new();
 
     /// <summary>Draws the marquee being dragged out, filled faintly.</summary>
     /// <param name="session">The session, transformed from the board to the screen.</param>
@@ -39,22 +42,27 @@ internal sealed class OverlayRenderer : IDisposable
         session.DrawCircle(middle.X, middle.Y, EraserRingPixels, _eraserRing, EraserLinePixels);
 
     /// <summary>
-    /// Outlines each selected object, dashed: a rotated one by its own rotated box. Then, when they show, the rotation handle on
-    /// its stem above the box, and a square on each visible resize handle.
+    /// Outlines each selected object, dashed, and the reference solid and heavier: a rotated one by its own rotated box. Then,
+    /// when they show, the rotation handle on its stem above the box, and a square on each visible resize handle.
     /// </summary>
     /// <param name="session">The session, transformed from the board to the screen.</param>
-    /// <param name="selectedObjects">The selected objects.</param>
-    /// <param name="handles">The box whose handles show, or null.</param>
-    /// <param name="zoom">The view's zoom.</param>
-    public void DrawSelection(CanvasDrawingSession session, IReadOnlyList<BoardObject> selectedObjects, SelectionBox? handles, float zoom)
+    /// <param name="scene">The scene, with its selected objects, reference, handles and zoom.</param>
+    public void DrawSelection(CanvasDrawingSession session, Scene scene)
     {
-        var line = 1f / zoom;
-        foreach (var selected in selectedObjects)
+        var zoom = scene.View.Scale;
+        foreach (var selected in scene.SelectedObjects)
         {
-            DrawOutline(session, selected, line);
+            if (selected == scene.Reference)
+            {
+                DrawOutline(session, selected, ReferenceLinePixels / zoom, _solid);
+            }
+            else
+            {
+                DrawOutline(session, selected, 1f / zoom, _dashed);
+            }
         }
 
-        if (handles is { } box)
+        if (scene.SelectionBox is { } box)
         {
             DrawHandles(session, box, zoom);
         }
@@ -85,7 +93,11 @@ internal sealed class OverlayRenderer : IDisposable
     }
 
     /// <summary>Lets go of the dashed line style.</summary>
-    public void Dispose() => _dashed.Dispose();
+    public void Dispose()
+    {
+        _dashed.Dispose();
+        _solid.Dispose();
+    }
 
     private static void DrawHandles(CanvasDrawingSession session, SelectionBox box, float zoom)
     {
@@ -104,7 +116,7 @@ internal sealed class OverlayRenderer : IDisposable
         }
     }
 
-    private void DrawOutline(CanvasDrawingSession session, BoardObject selected, float line)
+    private static void DrawOutline(CanvasDrawingSession session, BoardObject selected, float line, CanvasStrokeStyle style)
     {
         if (selected.Outline is { } corners)
         {
@@ -112,13 +124,13 @@ internal sealed class OverlayRenderer : IDisposable
             {
                 var (fromX, fromY) = corners[index];
                 var (toX, toY) = corners[(index + 1) % corners.Count];
-                session.DrawLine(fromX, fromY, toX, toY, _selectionBlue, line, _dashed);
+                session.DrawLine(fromX, fromY, toX, toY, _selectionBlue, line, style);
             }
 
             return;
         }
 
         var bounds = selected.Bounds;
-        session.DrawRectangle(bounds.X, bounds.Y, bounds.Width, bounds.Height, _selectionBlue, line, _dashed);
+        session.DrawRectangle(bounds.X, bounds.Y, bounds.Width, bounds.Height, _selectionBlue, line, style);
     }
 }

@@ -28,6 +28,9 @@ public sealed class SelectionCommands
     /// <param name="session">The session the commands act on.</param>
     internal SelectionCommands(EditorSession session) => _session = session;
 
+    /// <summary>Gets a value indicating whether an align has something to line the selection up with.</summary>
+    internal bool CanAlign => PlanAlign() is not null;
+
     private SelectionSet Selection => _session.Selection;
 
     private Board Board => _session.Board;
@@ -38,6 +41,28 @@ public sealed class SelectionCommands
         if (Selection.Count > 0)
         {
             Board.Commit([.. Unselected()]);
+        }
+    }
+
+    /// <summary>
+    /// Lines the selection up by one edge or middle of its bounds, as one undo step: with several selected, every object but
+    /// the reference lines up with the reference; with one, it lines up with the box around everything else. Snap does not
+    /// apply. Refused with a notice when anything would reach past the workspace edge.
+    /// </summary>
+    /// <param name="edge">Which edge or middle lines up.</param>
+    public void Align(AlignEdge edge)
+    {
+        if (PlanAlign() is not var (target, movingObjects))
+        {
+            return;
+        }
+
+        List<BoardObject> movedObjects = [.. movingObjects
+            .Select(boardObject => Alignment.Aligned(boardObject, target, edge))
+            .Where((aligned, index) => aligned.Bounds != movingObjects[index].Bounds)];
+        if (movedObjects.Count > 0 && InsideWorkspaceOrSay(movedObjects, PastTheEdge, NoticeSeverity.Warning))
+        {
+            ReplaceSelected(movedObjects);
         }
     }
 
@@ -194,6 +219,19 @@ public sealed class SelectionCommands
         {
             ReplaceSelected(rotatedObjects);
         }
+    }
+
+    /// <summary>What an align lines up with, and which objects move: null when there is nothing to line up with.</summary>
+    private (Bounds Target, IReadOnlyList<BoardObject> MovingObjects)? PlanAlign()
+    {
+        var selectedObjects = _session.SelectedObjects();
+        if (selectedObjects.Count > 1)
+        {
+            var reference = selectedObjects.First(boardObject => boardObject.Id == Selection.ReferenceId);
+            return (reference.Bounds, [.. selectedObjects.Where(boardObject => boardObject != reference)]);
+        }
+
+        return selectedObjects.Count == 1 && Board.BoundsOf(Unselected()) is { } around ? (around, selectedObjects) : null;
     }
 
     private IEnumerable<BoardObject> Unselected() => Board.Objects.Except(_session.SelectedObjects());

@@ -30,6 +30,9 @@ public sealed record Scene
     /// <summary>Gets the selected objects, as they are shown now, each outlined.</summary>
     public required IReadOnlyList<BoardObject> SelectedObjects { get; init; }
 
+    /// <summary>Gets the reference, as it is shown now, outlined more heavily: null unless several objects are selected.</summary>
+    public BoardObject? Reference { get; init; }
+
     /// <summary>Gets the selection box whose rotation and resize handles show, or null when none show.</summary>
     public required SelectionBox? SelectionBox { get; init; }
 

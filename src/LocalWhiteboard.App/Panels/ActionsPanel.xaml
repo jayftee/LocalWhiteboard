@@ -56,6 +56,25 @@
                     </Canvas></Viewbox>
                 </Button>
                 <Rectangle Style="{StaticResource HorizontalDivider}" />
+                <Button x:Name="BtnAlign" Style="{StaticResource IconButton}" ToolTipService.ToolTip="Align the selection with its reference, the object picked first, or a single object with everything else" AutomationProperties.Name="Align">
+                    <Viewbox x:Name="AlignIcon" Width="20" Height="20"><Canvas Width="24" Height="24">
+                        <Path Data="M 3.5,2.5 L 3.5,21.5" Stroke="#2563EB" StrokeThickness="1.8" />
+                        <Rectangle Canvas.Left="5.5" Canvas.Top="5" Width="14" Height="5" Fill="White" Stroke="#6B7280" StrokeThickness="1.6" />
+                        <Rectangle Canvas.Left="5.5" Canvas.Top="14" Width="9" Height="5" Fill="White" Stroke="#2563EB" StrokeThickness="1.6" />
+                    </Canvas></Viewbox>
+                    <Button.Flyout>
+                        <MenuFlyout Placement="Left">
+                            <MenuFlyoutItem Text="Align Left" AutomationProperties.Name="Align Left" Click="AlignLeft_Click" />
+                            <MenuFlyoutItem Text="Align Center" AutomationProperties.Name="Align Center" Click="AlignCenter_Click" />
+                            <MenuFlyoutItem Text="Align Right" AutomationProperties.Name="Align Right" Click="AlignRight_Click" />
+                            <MenuFlyoutSeparator />
+                            <MenuFlyoutItem Text="Align Top" AutomationProperties.Name="Align Top" Click="AlignTop_Click" />
+                            <MenuFlyoutItem Text="Align Middle" AutomationProperties.Name="Align Middle" Click="AlignMiddle_Click" />
+                            <MenuFlyoutItem Text="Align Bottom" AutomationProperties.Name="Align Bottom" Click="AlignBottom_Click" />
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+                <Rectangle Style="{StaticResource HorizontalDivider}" />
                 <Button Style="{StaticResource IconButton}" ToolTipService.ToolTip="Delete (Del)" AutomationProperties.Name="Delete" Click="Delete_Click">
                     <Viewbox Width="20" Height="20"><Canvas Width="24" Height="24">
                         <Path Data="M 3.5,6.5 L 20.5,6.5 M 9,6.5 L 9,3.5 L 15,3.5 L 15,6.5 M 5.5,6.5 L 6.7,20.5 L 17.3,20.5 L 18.5,6.5 M 10,10.5 L 10,17 M 14,10.5 L 14,17"

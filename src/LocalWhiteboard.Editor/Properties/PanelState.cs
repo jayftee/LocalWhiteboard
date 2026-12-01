@@ -45,6 +45,9 @@ public sealed record PanelState
     /// <summary>Gets a value indicating whether the actions panel shows: with Select or Lasso, when something is selected.</summary>
     public required bool ShowsActions { get; init; }
 
+    /// <summary>Gets a value indicating whether the Align menu is enabled: there is something to line the selection up with.</summary>
+    public required bool CanAlign { get; init; }
+
     /// <summary>Gets a value indicating whether the fill check box is checked.</summary>
     public required bool FillChecked { get; init; }
 
@@ -103,6 +106,7 @@ public sealed record PanelState
             ShowsFill = tool == ShapeTool.Instance || selectedObjects.Any(boardObject => boardObject is ShapeObject),
             ShowsText = session.TextEdit.StyleApplies,
             ShowsActions = selectedObjects.Count > 0,
+            CanAlign = tool.Picks && session.Commands.CanAlign,
             FillChecked = selectedObjects.OfType<ShapeObject>().FirstOrDefault()?.Fill ?? settings.ShapeFill,
             Width = settings.Width,
             TextStyle = session.TextEdit.CurrentStyle,
