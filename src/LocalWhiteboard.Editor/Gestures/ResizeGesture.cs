@@ -44,6 +44,9 @@ internal sealed class ResizeGesture : IGesture
     public CursorDrag Drag => CursorDrag.Resize;
 
     /// <inheritdoc/>
+    public bool EscapeCancels => true;
+
+    /// <inheritdoc/>
     public BoardObject? LiveObject => null;
 
     /// <inheritdoc/>

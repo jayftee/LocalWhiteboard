@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using LocalWhiteboard.Domain.Document;
 using LocalWhiteboard.Domain.Objects;
 
 namespace LocalWhiteboard.Persistence;
@@ -45,6 +46,7 @@ public static class BoardFileWriter
         writer.WriteString("format", BoardFile.FormatName);
         writer.WriteNumber("version", 1);
         var assetIds = WriteObjects(writer, document.Objects);
+        WriteGroups(writer, document.Grouping);
         WriteAssets(writer, assetIds, document.Assets);
         WriteSettings(writer, document);
         writer.WriteEndObject();
@@ -79,6 +81,31 @@ public static class BoardFileWriter
 
         writer.WriteEndArray();
         return assetIds;
+    }
+
+    private static void WriteGroups(Utf8JsonWriter writer, Grouping grouping)
+    {
+        if (grouping.Groups.Count == 0)
+        {
+            return;
+        }
+
+        writer.WriteStartArray("groups");
+        foreach (var group in grouping.Groups)
+        {
+            writer.WriteStartObject();
+            writer.WriteString("id", group.Id.ToString());
+            writer.WriteStartArray("members");
+            foreach (var memberId in group.MemberIds)
+            {
+                writer.WriteStringValue(memberId.ToString());
+            }
+
+            writer.WriteEndArray();
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndArray();
     }
 
     private static void WriteAssets(Utf8JsonWriter writer, List<string> assetIds, IReadOnlyDictionary<string, byte[]> assets)

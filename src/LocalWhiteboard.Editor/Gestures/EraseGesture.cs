@@ -5,7 +5,10 @@ using LocalWhiteboard.Editor.Session;
 
 namespace LocalWhiteboard.Editor.Gestures;
 
-/// <summary>Erasing: a working copy of the board loses whatever the ring touches, and is committed on release.</summary>
+/// <summary>
+/// Erasing: a working copy of the board loses whatever the ring touches, and every object in the same outermost group, and
+/// is committed on release.
+/// </summary>
 internal sealed class EraseGesture : IGesture
 {
     private const float RingRadiusPixels = 14f;
@@ -54,7 +57,12 @@ internal sealed class EraseGesture : IGesture
     {
         var point = _session.Viewport.ToBoard(screen);
         var radius = RingRadiusPixels / _session.Viewport.View.Scale;
-        if (_keptObjects.RemoveAll(boardObject => boardObject.HitTest(point, radius)) > 0)
+        var grouping = _session.Board.Grouping;
+        var erasedIds = _keptObjects
+            .Where(boardObject => boardObject.HitTest(point, radius))
+            .SelectMany(boardObject => grouping.ObjectIdsIn(grouping.OutermostOf(boardObject.Id)))
+            .ToHashSet();
+        if (_keptObjects.RemoveAll(boardObject => erasedIds.Contains(boardObject.Id)) > 0)
         {
             _erasedAny = true;
         }

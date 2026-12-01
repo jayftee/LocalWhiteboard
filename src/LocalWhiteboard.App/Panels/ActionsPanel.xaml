@@ -56,6 +56,52 @@
                     </Canvas></Viewbox>
                 </Button>
                 <Rectangle Style="{StaticResource HorizontalDivider}" />
+                <Button x:Name="BtnGroup" Style="{StaticResource IconButton}" ToolTipService.ToolTip="Group (Ctrl+Shift+G): join the selected objects so they are picked and moved as one" AutomationProperties.Name="Group" Click="Group_Click">
+                    <Viewbox x:Name="GroupIcon" Width="20" Height="20"><Canvas Width="24" Height="24">
+                        <Rectangle Canvas.Left="2" Canvas.Top="2" Width="20" Height="20" Stroke="#2563EB" StrokeThickness="1.4" StrokeDashArray="2,1.5" />
+                        <Rectangle Canvas.Left="5" Canvas.Top="5" Width="8" Height="8" Fill="White" Stroke="#6B7280" StrokeThickness="1.6" />
+                        <Rectangle Canvas.Left="11" Canvas.Top="11" Width="8" Height="8" Fill="White" Stroke="#6B7280" StrokeThickness="1.6" />
+                    </Canvas></Viewbox>
+                </Button>
+                <Button x:Name="BtnUngroup" Style="{StaticResource IconButton}" ToolTipService.ToolTip="Ungroup (Ctrl+Shift+U): take the selected groups apart, one level" AutomationProperties.Name="Ungroup" Click="Ungroup_Click">
+                    <Viewbox x:Name="UngroupIcon" Width="20" Height="20"><Canvas Width="24" Height="24">
+                        <Rectangle Canvas.Left="2" Canvas.Top="2" Width="10" Height="10" Stroke="#2563EB" StrokeThickness="1.4" StrokeDashArray="2,1.5" />
+                        <Rectangle Canvas.Left="12" Canvas.Top="12" Width="10" Height="10" Stroke="#2563EB" StrokeThickness="1.4" StrokeDashArray="2,1.5" />
+                        <Rectangle Canvas.Left="4" Canvas.Top="4" Width="6" Height="6" Fill="White" Stroke="#6B7280" StrokeThickness="1.6" />
+                        <Rectangle Canvas.Left="14" Canvas.Top="14" Width="6" Height="6" Fill="White" Stroke="#6B7280" StrokeThickness="1.6" />
+                    </Canvas></Viewbox>
+                </Button>
+                <Button x:Name="BtnAlign" Style="{StaticResource IconButton}" ToolTipService.ToolTip="Align the selection with its reference, the object picked first, or a single object with everything else" AutomationProperties.Name="Align">
+                    <Viewbox x:Name="AlignIcon" Width="20" Height="20"><Canvas Width="24" Height="24">
+                        <Path Data="M 3.5,2.5 L 3.5,21.5" Stroke="#2563EB" StrokeThickness="1.8" />
+                        <Rectangle Canvas.Left="5.5" Canvas.Top="5" Width="14" Height="5" Fill="White" Stroke="#6B7280" StrokeThickness="1.6" />
+                        <Rectangle Canvas.Left="5.5" Canvas.Top="14" Width="9" Height="5" Fill="White" Stroke="#2563EB" StrokeThickness="1.6" />
+                    </Canvas></Viewbox>
+                    <Button.Flyout>
+                        <MenuFlyout Placement="Left">
+                            <MenuFlyoutItem Text="Align Left" AutomationProperties.Name="Align Left" Click="AlignLeft_Click">
+                                <MenuFlyoutItem.Icon><PathIcon Data="M1,1 H2.5 V15 H1 Z M4,3 H15 V6.5 H4 Z M4,9.5 H11 V13 H4 Z" /></MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutItem Text="Align Center" AutomationProperties.Name="Align Center" Click="AlignCenter_Click">
+                                <MenuFlyoutItem.Icon><PathIcon Data="M7.25,1 H8.75 V15 H7.25 Z M2,3 H14 V6.5 H2 Z M4.5,9.5 H11.5 V13 H4.5 Z" /></MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutItem Text="Align Right" AutomationProperties.Name="Align Right" Click="AlignRight_Click">
+                                <MenuFlyoutItem.Icon><PathIcon Data="M13.5,1 H15 V15 H13.5 Z M1,3 H12 V6.5 H1 Z M5,9.5 H12 V13 H5 Z" /></MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutSeparator />
+                            <MenuFlyoutItem Text="Align Top" AutomationProperties.Name="Align Top" Click="AlignTop_Click">
+                                <MenuFlyoutItem.Icon><PathIcon Data="M1,1 H15 V2.5 H1 Z M3,4 H6.5 V15 H3 Z M9.5,4 H13 V11 H9.5 Z" /></MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutItem Text="Align Middle" AutomationProperties.Name="Align Middle" Click="AlignMiddle_Click">
+                                <MenuFlyoutItem.Icon><PathIcon Data="M1,7.25 H15 V8.75 H1 Z M3,2 H6.5 V14 H3 Z M9.5,4.5 H13 V11.5 H9.5 Z" /></MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutItem Text="Align Bottom" AutomationProperties.Name="Align Bottom" Click="AlignBottom_Click">
+                                <MenuFlyoutItem.Icon><PathIcon Data="M1,13.5 H15 V15 H1 Z M3,1 H6.5 V12 H3 Z M9.5,5 H13 V12 H9.5 Z" /></MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+                <Rectangle Style="{StaticResource HorizontalDivider}" />
                 <Button Style="{StaticResource IconButton}" ToolTipService.ToolTip="Delete (Del)" AutomationProperties.Name="Delete" Click="Delete_Click">
                     <Viewbox Width="20" Height="20"><Canvas Width="24" Height="24">
                         <Path Data="M 3.5,6.5 L 20.5,6.5 M 9,6.5 L 9,3.5 L 15,3.5 L 15,6.5 M 5.5,6.5 L 6.7,20.5 L 17.3,20.5 L 18.5,6.5 M 10,10.5 L 10,17 M 14,10.5 L 14,17"

@@ -9,8 +9,9 @@ namespace LocalWhiteboard.Editor.Tools;
 
 /// <summary>
 /// The Select tool: a drag on the selection's rotation handle rotates it and one on a resize handle resizes it. Otherwise a
-/// click picks the top-most object (Shift adds or removes it), a drag on an object moves the selection, and a drag on empty
-/// board draws a marquee.
+/// click picks the top-most object, a drag on an object moves the selection, and a drag on empty board draws a marquee.
+/// With Shift or Ctrl, a click adds the object, or takes it out when it is already selected. A drag with Ctrl copies the
+/// selection.
 /// </summary>
 public sealed class SelectTool : ITool
 {
@@ -31,7 +32,7 @@ public sealed class SelectTool : ITool
     public CursorKind Cursor => CursorKind.Arrow;
 
     /// <inheritdoc/>
-    public bool ClearsSelection => false;
+    public bool Picks => true;
 
     /// <inheritdoc/>
     public IGesture? Press(EditorSession session, PointerInput input)
@@ -39,7 +40,7 @@ public sealed class SelectTool : ITool
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(input);
         var point = session.Viewport.ToBoard(input.Position);
-        var shift = input.Modifiers.HasFlag(Modifiers.Shift);
+        var addsOrTakesOut = input.AddsToSelection;
         if (HandleGesture(session, point) is { } transform)
         {
             return transform;
@@ -48,7 +49,7 @@ public sealed class SelectTool : ITool
         var selection = session.Selection;
         if (TopMostAt(session, point) is not { } hit)
         {
-            if (shift == false)
+            if (addsOrTakesOut == false)
             {
                 selection.Clear();
                 session.SelectionChanged();
@@ -57,21 +58,18 @@ public sealed class SelectTool : ITool
             return new MarqueeGesture(session, point);
         }
 
-        if (shift && selection.Contains(hit.Id))
-        {
-            selection.Remove(hit.Id);
-            session.SelectionChanged();
-            return null;
-        }
-
-        if (shift == false && selection.Contains(hit.Id) == false)
+        var pickedId = session.OutermostIdOf(hit.Id);
+        Guid? takenOutUnlessMoved = addsOrTakesOut && selection.Contains(pickedId) ? pickedId : null;
+        if (addsOrTakesOut == false && selection.Contains(pickedId) == false)
         {
             selection.Clear();
         }
 
-        selection.Add(hit.Id);
+        selection.Add(pickedId);
         session.SelectionChanged();
-        return new MoveGesture(session, point);
+        return input.Modifiers.HasFlag(Modifiers.Control)
+            ? new CopyDragGesture(session, point, takenOutUnlessMoved)
+            : new MoveGesture(session, point, takenOutUnlessMoved);
     }
 
     private static IGesture? HandleGesture(EditorSession session, (float X, float Y) point)

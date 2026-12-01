@@ -28,6 +28,15 @@ public sealed class SelectionCommands
     /// <param name="session">The session the commands act on.</param>
     internal SelectionCommands(EditorSession session) => _session = session;
 
+    /// <summary>Gets a value indicating whether there is something to group: two or more objects or groups selected.</summary>
+    internal bool CanGroup => Selection.Count > 1;
+
+    /// <summary>Gets a value indicating whether there is something to ungroup: a selected group.</summary>
+    internal bool CanUngroup => Selection.Any(Board.Grouping.IsGroup);
+
+    /// <summary>Gets a value indicating whether an align has something to line the selection up with.</summary>
+    internal bool CanAlign => PlanAlign() is not null;
+
     private SelectionSet Selection => _session.Selection;
 
     private Board Board => _session.Board;
@@ -41,8 +50,79 @@ public sealed class SelectionCommands
         }
     }
 
+    /// <summary>
+    /// Lines the selection up by one edge or middle of its bounds, as one undo step: with several selected, every object but
+    /// the reference lines up with the reference; with one, it lines up with the box around everything else. Snap does not
+    /// apply. Refused with a notice when anything would reach past the workspace edge.
+    /// </summary>
+    /// <param name="edge">Which edge or middle lines up.</param>
+    public void Align(AlignEdge edge)
+    {
+        if (PlanAlign() is not var (target, movingPicks))
+        {
+            return;
+        }
+
+        List<BoardObject> movedObjects = [];
+        foreach (var pickObjects in movingPicks)
+        {
+            var (across, down) = Board.BoundsOf(pickObjects) is { } pickBounds ? Alignment.ShiftFor(pickBounds, target, edge) : (0f, 0f);
+            if (across != 0f || down != 0f)
+            {
+                movedObjects.AddRange(pickObjects.Select(boardObject => boardObject.Transformed(Affine.Translate(across, down))));
+            }
+        }
+
+        if (movedObjects.Count > 0 && InsideWorkspaceOrSay(movedObjects, PastTheEdge, NoticeSeverity.Warning))
+        {
+            ReplaceSelected(movedObjects);
+        }
+    }
+
+    /// <summary>
+    /// Ctrl+Shift+G: joins the selected objects and groups into one group, which becomes the only thing selected, as one undo
+    /// step. Nothing happens with fewer than two selected. The stacking order does not change.
+    /// </summary>
+    public void Group()
+    {
+        if (CanGroup is false)
+        {
+            return;
+        }
+
+        var group = new Group(Guid.NewGuid(), InStackingOrder(Selection));
+        Board.Commit(Board.Objects, Board.Grouping.With(group));
+        Selection.ReplaceWith([group.Id]);
+        _session.SelectionChanged();
+    }
+
+    /// <summary>
+    /// Ctrl+Shift+U: takes every selected group apart by one level, as one undo step. Its members stay selected in its place,
+    /// in stacking order. The stacking order does not change.
+    /// </summary>
+    public void Ungroup()
+    {
+        var grouping = Board.Grouping;
+        if (CanUngroup is false)
+        {
+            return;
+        }
+
+        List<Guid> groupIds = [.. Selection.Where(grouping.IsGroup)];
+        List<Guid> selectedIds = [.. Selection.SelectMany(id => groupIds.Contains(id) ? InStackingOrder(grouping.MembersOf(id)) : [id])];
+        var ungrouped = grouping;
+        foreach (var groupId in groupIds)
+        {
+            ungrouped = ungrouped.Ungrouped(groupId);
+        }
+
+        Board.Commit(Board.Objects, ungrouped);
+        Selection.ReplaceWith(selectedIds);
+        _session.SelectionChanged();
+    }
+
     /// <summary>Copies the selection 24 units down and right, and selects the copies.</summary>
-    public void Duplicate() => AddAndSelect(OffsetCopies(_session.SelectedObjects()));
+    public void Duplicate() => AddAndSelect(OffsetCopies(Copies.Of(_session.SelectedObjects(), Board.Grouping)));
 
     /// <summary>Puts the selection on top of everything else, keeping its own order.</summary>
     public void BringToFront()
@@ -122,14 +202,10 @@ public sealed class SelectionCommands
     /// <summary>Selects nothing.</summary>
     public void ClearSelection() => SelectOnly([]);
 
-    /// <summary>New copies of the objects, with new ids, 24 units down and right: how a duplicate or a paste lands.</summary>
-    /// <param name="originals">The objects to copy.</param>
+    /// <summary>New copies, with new ids, 24 units down and right: how a duplicate or a paste lands.</summary>
+    /// <param name="originals">The objects and groups to copy.</param>
     /// <returns>The copies.</returns>
-    internal static IReadOnlyList<BoardObject> OffsetCopies(IEnumerable<BoardObject> originals)
-    {
-        var offset = Affine.Translate(CopyOffset, CopyOffset);
-        return [.. originals.Select(original => original.Transformed(offset, Guid.NewGuid()))];
-    }
+    internal static Copies OffsetCopies(Copies originals) => originals.Renewed(Affine.Translate(CopyOffset, CopyOffset));
 
     /// <summary>
     /// Puts new objects on top of the board and selects only them. Nothing changes when any would reach past the workspace edge,
@@ -137,11 +213,17 @@ public sealed class SelectionCommands
     /// </summary>
     /// <param name="addedObjects">The new objects.</param>
     /// <returns>True when they were added.</returns>
-    internal bool AddAndSelect(IReadOnlyList<BoardObject> addedObjects)
+    internal bool AddAndSelect(IReadOnlyList<BoardObject> addedObjects) => AddAndSelect(new Copies(addedObjects, []));
+
+    /// <summary>Puts new objects on top of the board, with the new groups joining them, and selects only them, as the other does.</summary>
+    /// <param name="added">The new objects and groups.</param>
+    /// <returns>True when they were added.</returns>
+    internal bool AddAndSelect(Copies added)
     {
+        var addedObjects = added.Objects;
         if (addedObjects.Count > 0
             && InsideWorkspaceOrSay(addedObjects, PastTheEdge, NoticeSeverity.Warning)
-            && Board.Commit([.. Board.Objects, .. addedObjects]))
+            && Board.Commit([.. Board.Objects, .. addedObjects], added.Groups.Aggregate(Board.Grouping, (grouping, group) => grouping.With(group))))
         {
             SelectOnly(addedObjects);
             return true;
@@ -169,7 +251,7 @@ public sealed class SelectionCommands
         Selection.Clear();
         foreach (var boardObject in boardObjects)
         {
-            Selection.Add(boardObject.Id);
+            Selection.Add(_session.OutermostIdOf(boardObject.Id));
         }
 
         _session.SelectionChanged();
@@ -196,6 +278,33 @@ public sealed class SelectionCommands
         }
     }
 
+    /// <summary>
+    /// What an align lines up with, and the objects of each pick that moves (a selected object, or a selected group with all
+    /// its objects): null when there is nothing to line up with.
+    /// </summary>
+    private (Bounds Target, IReadOnlyList<IReadOnlyList<BoardObject>> MovingPicks)? PlanAlign()
+    {
+        var grouping = Board.Grouping;
+        if (Selection.Count > 1 && Selection.ReferenceId is { } referenceId)
+        {
+            return Board.BoundsOf(ObjectsIn(grouping.ObjectIdsIn(referenceId))) is { } target
+                ? (target, [.. Selection.Where(id => id != referenceId).Select(id => ObjectsIn(grouping.ObjectIdsIn(id)))])
+                : null;
+        }
+
+        return Selection.Count == 1 && Board.BoundsOf(Unselected()) is { } around ? (around, [_session.SelectedObjects()]) : null;
+    }
+
+    private IReadOnlyList<BoardObject> ObjectsIn(IReadOnlyList<Guid> objectIds) => [.. Board.Objects.Where(boardObject => objectIds.Contains(boardObject.Id))];
+
+    /// <summary>Objects and groups in stacking order: each where its backmost object is.</summary>
+    private List<Guid> InStackingOrder(IEnumerable<Guid> pickedIds)
+    {
+        var grouping = Board.Grouping;
+        var indexesById = Board.Objects.Select((boardObject, index) => (boardObject.Id, index)).ToDictionary();
+        return [.. pickedIds.OrderBy(pickedId => grouping.ObjectIdsIn(pickedId).Min(objectId => indexesById[objectId]))];
+    }
+
     private IEnumerable<BoardObject> Unselected() => Board.Objects.Except(_session.SelectedObjects());
 
     /// <summary>Swaps each selected object with its neighbour on one side when that neighbour is not selected, visiting from that side.</summary>
@@ -205,7 +314,7 @@ public sealed class SelectionCommands
         var anySwapped = false;
         foreach (var index in indexes)
         {
-            if (Selection.Contains(objects[index].Id) && Selection.Contains(objects[index + side].Id) is false)
+            if (_session.IsSelected(objects[index]) && _session.IsSelected(objects[index + side]) is false)
             {
                 (objects[index], objects[index + side]) = (objects[index + side], objects[index]);
                 anySwapped = true;

@@ -31,6 +31,9 @@ internal sealed class MarqueeGesture : IGesture
     public CursorDrag Drag => CursorDrag.Marquee;
 
     /// <inheritdoc/>
+    public bool EscapeCancels => true;
+
+    /// <inheritdoc/>
     public BoardObject? LiveObject => null;
 
     /// <inheritdoc/>
@@ -50,7 +53,7 @@ internal sealed class MarqueeGesture : IGesture
         {
             foreach (var boardObject in _session.Board.Objects.Where(boardObject => boardObject.Bounds.Intersects(Box)))
             {
-                _session.Selection.Add(boardObject.Id);
+                _session.Selection.Add(_session.OutermostIdOf(boardObject.Id));
             }
         }
 

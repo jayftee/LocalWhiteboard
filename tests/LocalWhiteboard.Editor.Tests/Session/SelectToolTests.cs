@@ -1,3 +1,4 @@
+using LocalWhiteboard.Domain.Geometry;
 using LocalWhiteboard.Domain.Objects;
 using LocalWhiteboard.Domain.Tests.Support;
 using LocalWhiteboard.Editor.Input;
@@ -76,17 +77,116 @@ public sealed class SelectToolTests : IDisposable
     }
 
     [Fact]
-    public void Shift_click_removes_a_selected_object_and_starts_no_move()
+    public void Ctrl_click_adds_an_object_to_the_end_of_the_selection()
+    {
+        _harness.Click(120, 120);
+
+        _harness.Click(420, 120, Modifiers.Control);
+
+        Assert.Equal([_below.Id, _apart.Id], _harness.Session.Selection);
+    }
+
+    [Fact]
+    public void Taking_out_the_reference_and_adding_it_back_puts_it_last()
+    {
+        _harness.Click(120, 120);
+        _harness.Click(175, 175, Modifiers.Control);
+        _harness.Click(420, 120, Modifiers.Control);
+
+        _harness.Click(120, 120, Modifiers.Control);
+        Assert.Equal([_above.Id, _apart.Id], _harness.Session.Selection);
+
+        _harness.Click(120, 120, Modifiers.Control);
+        Assert.Equal([_above.Id, _apart.Id, _below.Id], _harness.Session.Selection);
+    }
+
+    [Fact]
+    public void Shift_click_takes_a_selected_object_out()
     {
         _harness.Click(120, 120);
         _harness.Click(420, 120, Modifiers.Shift);
 
-        _harness.Session.PointerPressed(Press.Mouse(420, 120) with { Modifiers = Modifiers.Shift });
-        _harness.Session.PointerMoved(Press.Mouse(500, 200));
-        _harness.Session.PointerReleased(Press.Mouse(500, 200));
+        _harness.Click(420, 120, Modifiers.Shift);
 
         Assert.Equal([_below.Id], _harness.Session.Selection);
         Assert.Equal([_below, _above, _apart], _harness.Session.Board.Objects);
+    }
+
+    [Fact]
+    public void A_drag_from_a_selected_object_with_Shift_moves_the_selection_and_takes_nothing_out()
+    {
+        _harness.Click(120, 120);
+        _harness.Click(420, 120, Modifiers.Control);
+
+        _harness.Drag((420, 120), (500, 200), Modifiers.Shift);
+
+        Assert.Equal([_below.Id, _apart.Id], _harness.Session.Selection);
+        Assert.Equal(new Bounds(180, 180, 100, 100), _harness.Session.Board.Objects[0].Bounds);
+        Assert.Equal(new Bounds(480, 180, 50, 50), _harness.Session.Board.Objects[2].Bounds);
+    }
+
+    [Fact]
+    public void A_drag_from_an_unselected_object_with_Shift_adds_it_and_moves_the_whole_selection()
+    {
+        _harness.Click(120, 120);
+
+        _harness.Drag((420, 120), (500, 200), Modifiers.Shift);
+
+        Assert.Equal([_below.Id, _apart.Id], _harness.Session.Selection);
+        Assert.Equal(new Bounds(180, 180, 100, 100), _harness.Session.Board.Objects[0].Bounds);
+        Assert.Equal(new Bounds(480, 180, 50, 50), _harness.Session.Board.Objects[2].Bounds);
+    }
+
+    [Fact]
+    public void When_the_reference_leaves_the_board_the_next_object_becomes_the_reference()
+    {
+        _harness.Click(420, 120);
+        _harness.Click(120, 120, Modifiers.Control);
+        _harness.Click(175, 175, Modifiers.Control);
+
+        _harness.Session.Board.Commit([_below, _above]);
+
+        Assert.Equal([_below.Id, _above.Id], _harness.Session.Selection);
+    }
+
+    [Theory]
+    [InlineData(Modifiers.Shift)]
+    [InlineData(Modifiers.Control)]
+    public void A_marquee_with_Shift_or_Ctrl_adds_what_it_picks_after_the_selection(Modifiers modifiers)
+    {
+        _harness.Click(420, 120);
+
+        _harness.Drag((50, 50), (300, 300), modifiers);
+
+        Assert.Equal([_apart.Id, _below.Id, _above.Id], _harness.Session.Selection);
+    }
+
+    [Fact]
+    public void A_marquee_with_Ctrl_keeps_the_place_of_what_was_already_selected()
+    {
+        _harness.Click(175, 175);
+
+        _harness.Drag((50, 50), (600, 600), Modifiers.Control);
+
+        Assert.Equal([_above.Id, _below.Id, _apart.Id], _harness.Session.Selection);
+    }
+
+    [Fact]
+    public void A_marquee_without_Shift_or_Ctrl_replaces_the_selection()
+    {
+        _harness.Click(420, 120);
+
+        _harness.Drag((50, 50), (300, 300));
+
+        Assert.Equal([_below.Id, _above.Id], _harness.Session.Selection);
+    }
+
+    [Fact]
+    public void A_marquee_picks_backmost_first()
+    {
+        _harness.Drag((50, 50), (600, 600));
+
+        Assert.Equal([_below.Id, _above.Id, _apart.Id], _harness.Session.Selection);
     }
 
     [Fact]

@@ -43,6 +43,67 @@ public sealed class LassoToolTests : IDisposable
         Assert.Empty(_harness.Session.Selection);
     }
 
+    [Theory]
+    [InlineData(Modifiers.Shift)]
+    [InlineData(Modifiers.Control)]
+    public void A_lasso_with_Shift_or_Ctrl_adds_what_it_picks_after_the_selection(Modifiers modifiers)
+    {
+        var (outside, inside) = SelectOutsideThenChooseLasso();
+
+        DrawLoop(_squareCorners, modifiers);
+
+        Assert.Equal([outside.Id, inside.Id], _harness.Session.Selection);
+        Assert.Same(SelectTool.Instance, _harness.Session.ActiveTool);
+    }
+
+    [Fact]
+    public void A_lasso_with_Ctrl_keeps_the_place_of_what_was_already_selected()
+    {
+        var back = Boxes.Filled(150, 150, 20, 20);
+        var front = Boxes.Filled(200, 200, 20, 20);
+        Put(back, front);
+        _harness.Session.SetTool(SelectTool.Instance);
+        _harness.Click(210, 210);
+        _harness.Session.SetTool(LassoTool.Instance);
+
+        DrawLoop(_squareCorners, Modifiers.Control);
+
+        Assert.Equal([front.Id, back.Id], _harness.Session.Selection);
+    }
+
+    [Fact]
+    public void A_lasso_without_Shift_or_Ctrl_replaces_the_selection()
+    {
+        var (_, inside) = SelectOutsideThenChooseLasso();
+
+        DrawLoop(_squareCorners);
+
+        Assert.Equal([inside.Id], _harness.Session.Selection);
+    }
+
+    [Fact]
+    public void A_lasso_with_Ctrl_that_picks_nothing_keeps_the_selection_and_the_tool()
+    {
+        var (outside, _) = SelectOutsideThenChooseLasso();
+
+        DrawLoop([(700, 100), (800, 100), (800, 200), (700, 200)], Modifiers.Control);
+
+        Assert.Equal([outside.Id], _harness.Session.Selection);
+        Assert.Same(LassoTool.Instance, _harness.Session.ActiveTool);
+    }
+
+    [Fact]
+    public void The_lasso_picks_backmost_first()
+    {
+        var back = Boxes.Filled(150, 150, 20, 20);
+        var front = Boxes.Filled(200, 200, 20, 20);
+        Put(back, front);
+
+        DrawLoop(_squareCorners);
+
+        Assert.Equal([back.Id, front.Id], _harness.Session.Selection);
+    }
+
     [Fact]
     public void A_rotated_stroke_is_picked_by_where_its_points_appear()
     {
@@ -196,14 +257,25 @@ public sealed class LassoToolTests : IDisposable
 
     private void Put(params BoardObject[] objects) => _harness.Session.Board.Reset(objects, TestBoards.NoAssets);
 
-    private void DrawLoop((float X, float Y)[] points)
+    private void DrawLoop((float X, float Y)[] points, Modifiers modifiers = Modifiers.None)
     {
-        _harness.Session.PointerPressed(Press.Mouse(points[0].X, points[0].Y));
+        _harness.Session.PointerPressed(Press.Mouse(points[0].X, points[0].Y) with { Modifiers = modifiers });
         foreach (var point in points.Skip(1))
         {
-            _harness.Session.PointerMoved(Press.Mouse(point.X, point.Y));
+            _harness.Session.PointerMoved(Press.Mouse(point.X, point.Y) with { Modifiers = modifiers });
         }
 
-        _harness.Session.PointerReleased(Press.Mouse(points[^1].X, points[^1].Y));
+        _harness.Session.PointerReleased(Press.Mouse(points[^1].X, points[^1].Y) with { Modifiers = modifiers });
+    }
+
+    private (BoardObject Outside, BoardObject Inside) SelectOutsideThenChooseLasso()
+    {
+        var outside = Boxes.Filled(500, 500, 20, 20);
+        var inside = Boxes.Filled(150, 150, 20, 20);
+        Put(outside, inside);
+        _harness.Session.SetTool(SelectTool.Instance);
+        _harness.Click(510, 510);
+        _harness.Session.SetTool(LassoTool.Instance);
+        return (outside, inside);
     }
 }

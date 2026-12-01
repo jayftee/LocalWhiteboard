@@ -7,7 +7,7 @@ using LocalWhiteboard.Editor.Tools;
 namespace LocalWhiteboard.Editor.Tests.Support;
 
 /// <summary>A tool that notes every press, and starts a gesture that notes what reaches it.</summary>
-internal sealed class RecordingTool(bool clearsSelection = true, bool startsGesture = true) : ITool
+internal sealed class RecordingTool(bool picks = false, bool startsGesture = true) : ITool
 {
     public List<PointerInput> Presses { get; } = [];
 
@@ -15,7 +15,7 @@ internal sealed class RecordingTool(bool clearsSelection = true, bool startsGest
 
     public CursorKind Cursor => CursorKind.Cross;
 
-    public bool ClearsSelection => clearsSelection;
+    public bool Picks => picks;
 
     public IGesture? Press(EditorSession session, PointerInput input)
     {

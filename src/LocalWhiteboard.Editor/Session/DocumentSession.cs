@@ -329,7 +329,7 @@ public sealed class DocumentSession : IDisposable
     }
 
     private string OpenedMessage(int skippedObjects) => skippedObjects > 0
-        ? $"Opened {BoardName}. {skippedObjects} damaged object(s) could not be read and were left out."
+        ? $"Opened {BoardName}. {skippedObjects} damaged object(s) or group(s) could not be read and were left out."
         : $"Opened {BoardName}";
 
     /// <summary>Carries on with the autosave's file if it still exists, so Save goes on going to it, and with its unsaved state.</summary>

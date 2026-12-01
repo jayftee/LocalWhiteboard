@@ -15,7 +15,7 @@ stays on the computer. Boards are saved as `.localwhiteboard` files (indented JS
 |---|---|
 | Product / exe name | Local Whiteboard / `LocalWhiteboard.exe` |
 | Author / company | jayftee |
-| Version | 1.0.0 (`src/Directory.Build.props`); build date stamped by the build |
+| Version | 1.1.0 (`src/Directory.Build.props`); build date stamped by the build |
 | Stack | .NET 10, WinUI 3 (Windows App SDK 2.7, unpackaged, self-contained), Win2D 1.4 for all board drawing |
 | Target | `net10.0-windows10.0.19041.0`, min 10.0.17763, x64 only |
 | Distribution | One `LocalWhiteboard.exe`: a small native launcher with the zipped app inside, unpacked on first run to `%LOCALAPPDATA%\LocalWhiteboard\app\<id>\` (see [section 5](#5-build-packaging-and-launcher)) |
@@ -28,8 +28,8 @@ There are 11 tools. Exactly one is active, and its toolbar button is checked. Th
 
 | Tool | Key | What a press/drag does |
 |---|---|---|
-| Select | V | Click picks the top-most object under the pointer (Shift adds or removes it). A drag on an object moves the selection; a drag on empty board draws a marquee that selects everything whose bounds it touches. A double-click on a text or note edits it. |
-| Lasso | Q | Draw a loop. On release, a stroke is selected if any of its points is inside the loop; any other object is selected if its centre or a corner is inside. If anything is selected, the tool switches to Select. |
+| Select | V | Click picks the top-most object under the pointer. Shift+click or Ctrl+click adds it, or takes it out when it is already selected and the click does not move. A drag on an object moves the selection, even with Shift; with Ctrl it copies the selection instead (see 2.3); a drag on empty board draws a marquee that selects everything whose bounds it touches, in place of the selection, or added to it with Shift or Ctrl. A double-click on a text or note edits it. |
+| Lasso | Q | Draw a loop. On release, a stroke is selected if any of its points is inside the loop; any other object is selected if its centre or a corner is inside. What it picks replaces the selection, or is added to it with Shift or Ctrl; choosing the tool keeps the selection, and the panels show it as they do with Select, without handles. If anything is picked, the tool switches to Select. |
 | Pan (Hand) | H | Drag pans. Space (held), the middle button and the Hand tool all pan. |
 | Pen | P | Freehand ink. With a real pen it records pressure (variable width); otherwise the width is constant and the line smoothed. |
 | Pencil | N | Ink at 0.6× width, 85% opacity. |
@@ -73,7 +73,7 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
     anchor grows the box on the other side.
   - Pictures and text keep their proportions on a corner handle unless Shift is held. Other objects are free unless
     Shift is held.
-  - A group scales along the screen's axes and never shrinks below 5% of its size.
+  - Several objects, or a group, scale along the screen's axes and never shrink below 5% of their size.
 - **Turning**: a round handle sits 28 screen px above the top edge and turns the selection about the box's centre.
   - With Shift, one object snaps to face a multiple of 15° (a line by its direction); several objects turn by a
     multiple of 15° together.
@@ -82,28 +82,56 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
   step.
 - **Workspace**: the board runs from −50,000 to +50,000 on both axes.
   - The pointer is clamped to it, and moves, turns, nudges and pastes stop at its edge, and so does a single object's
-    resize. A group resize has no edge check.
+    resize. A resize of several objects has no edge check.
   - The view can't pan the window's centre past the edge.
   - Outside the edge is shaded, and the edge has a border.
+- **Groups**: Ctrl+Shift+G, or the Group button, joins two or more selected objects or groups into one group, which
+  becomes the selection; Ctrl+Shift+U, or the Ungroup button, takes each selected group apart by one level, leaving its
+  members selected. Each is one undo step, and neither changes the stacking order, so an object outside a group can sit
+  between its members. Groups can hold groups, and a group's members don't change until it is ungrouped. A click,
+  Shift/Ctrl+click, marquee or lasso that reaches any member picks the whole group, which is outlined by its bounds.
+  Moving, nudging, turning, resizing, arranging and the properties panel act on every member, as on several selected
+  objects; a group has no angle of its own, so its box is always upright. The buttons are greyed out when they can't act.
+  Delete, Cut and the eraser remove a whole group: the eraser touching any member erases everything in its outermost
+  group. Duplicate, Copy and Paste, and Ctrl+drag make a new group, with new members, for every group they copy. A
+  double-click on a text or note inside a group edits its words.
+- **Align**: the Align menu in the actions panel lines the selection up by its left, centre, right, top, middle or bottom,
+  by bounds (a turned object by its upright box as drawn, a line by its painted edge, a group by the box around all its
+  members). With several objects or groups selected, every one but the reference moves to line up with the reference,
+  which stays where it is; with one selected, it lines up with the box around everything else on the board. A group moves
+  as a whole, its members all by the same amount. The menu is greyed out when there is nothing to line up with. Snap
+  doesn't apply. Each align is one undo step, and is refused with a warning if anything would go past the workspace edge.
+  With several selected, the reference is outlined solid and heavier than the others: an object by its own outline, a
+  group by the box around its members.
 - **Arrange**: bring to front, bring forward one step, send backward one step, send to back.
+- **Copy by dragging**: Ctrl+drag on an object copies the selection, adding the object first if it isn't selected. The
+  copies follow the pointer, snapped and stopped at the workspace edge as a move is, and the originals stay. On release
+  the copies go in front and are selected, as one undo step; a full board refuses them with its notice. Whether a drag
+  copies is decided at the press. A Ctrl+click that doesn't move copies nothing.
 - **Duplicate** (Ctrl+D) and in-app **copy/paste**: copies are offset by 24 units each time. Ctrl+C puts a marker string
   on the system clipboard so Ctrl+V can tell in-app objects from outside content.
 - **Delete**, **select all**, and **Escape** to clear the selection.
+- **Pick order**: the selection keeps the order its objects were picked in. A marquee, lasso or select all picks
+  backmost first, after what was already selected when Shift or Ctrl adds, and Shift+click and Ctrl+click add to the
+  end. Shift+click or Ctrl+click on a selected object takes it out; a drag that starts with Shift or Ctrl held still
+  moves the selection and takes nothing out. The first object is the **reference**; when it leaves the selection, the
+  next one becomes the reference.
 
 ### 2.4 Properties (bottom panel)
 
-The bottom panel shows only the groups that apply to the current tool or selection:
+The bottom panel shows only the sections that apply to the current tool or selection. The selection counts while Select or
+Lasso is the tool, so both show and change it in the same way:
 
-| Group | Shown for | Effect |
+| Section | Shown for | Effect |
 |---|---|---|
-| Colour (9 swatches) | ink tools, shape, text, or a selection that has a colour | Sets the ink colour (shared by pen, pencil, shape and text) or the highlighter's own colour. With Select, it recolours the selection; notes and pictures are skipped. |
+| Colour (9 swatches) | ink tools, shape, text, or a selection that has a colour | Sets the ink colour (shared by pen, pencil, shape and text) or the highlighter's own colour. With Select or Lasso, it recolours the selection; notes and pictures are skipped. |
 | Note colour (6 swatches) | Note tool, or a selection that includes a note | Sets the new-note colour, or recolours the selected notes. |
 | Size slider (1–40) | ink, shape, text, or a sizable selection | Line width (times the tool's multiplier). For text, the font size is `8 + 2.5 × value`; for a note, `10 + 2 × value`. Dragging it on a selection is one undo step. |
 | Fill | shape tool, or a selection that includes a shape | Sets fill for new shapes, or for the selected shapes. |
 | Text (B, I, U, align ×3) | Text or Note tool, a text being edited, or a selected text or note | Applies to the text being edited, else to every selected text and note. With the Text or Note tool it also becomes the style for new text. Ctrl+B, Ctrl+I and Ctrl+U work too. |
 
 The right-hand **actions panel** shows only when something is selected. It has Duplicate, the four arrange buttons,
-Turn left, Turn right and Delete.
+Turn left, Turn right, Group, Ungroup, the Align menu and Delete.
 
 ### 2.5 Text editing
 
@@ -259,13 +287,15 @@ while typing.
 | Ctrl+C / Ctrl+X / Ctrl+V | Copy / Cut / Paste | | G | Snap to grid on/off |
 | Ctrl+Shift+C | Copy as picture | | Space (held) | Pan |
 | Ctrl+D | Duplicate | | Delete, Backspace | Delete selection |
-| Ctrl+B / I / U | Bold / Italic / Underline | | Escape | Clear selection; in the editor, commit and then clear the selection |
+| Ctrl+B / I / U | Bold / Italic / Underline | | Escape (also with Ctrl) | Cancel a move, copy, resize, turn, marquee or lasso in progress, and clear selection; in the editor, commit and then clear the selection |
 | Ctrl+S / Ctrl+Shift+S | Save / Save as | | F2 | Edit the selected text or note |
 | Ctrl+O / Ctrl+N | Open / New | | Arrows (+Shift) | Nudge 1 (10) units |
 | Ctrl+0 | Zoom to 100% | | `]` / `[` | Bring to front / Send to back |
 | Ctrl+] / Ctrl+[ | Forward / Backward one step | | F1 | About (works everywhere) |
 | Ctrl+Left / Ctrl+Right | Rotate a quarter turn left / right | | Ctrl+Shift+Left / Right | Rotate 15° left / right |
 | Ctrl+Up | Set angle to 0° (lines and arrows point right) | | Ctrl+Down | Nothing |
+| Shift+click, Ctrl+click | Add an object to the selection, or take it out | | Ctrl+drag | Copy the selection |
+| Ctrl+Shift+G | Group | | Ctrl+Shift+U | Ungroup |
 
 Shortcuts are ignored while a `Slider` or `TextBox` has focus, except F1 and Ctrl+B/I/U inside the editor.
 
@@ -282,7 +312,10 @@ Shortcuts are ignored while a `Slider` or `TextBox` has focus, except F1 and Ctr
 - **Events**: `Changed` (after a commit, undo, redo, reset or picture release) and `LimitReached(message)`.
 - **Assets**: a dictionary from SHA-256 hex to bytes. Only assets referenced by the current snapshot count toward the
   128 MB limit. Saving writes only the assets in use.
-- **Ids are regenerated on every load**, because nothing in the file refers to an object id.
+- **Ids are kept when a file is opened**, because groups name their members by id. An object whose id is missing,
+  unreadable or already taken by an earlier object gets a new one.
+- **Groups** are kept in each snapshot beside the objects, so undo and redo restore them. A group names its members
+  (objects or groups) by id; it has no geometry, angle or place in the stacking order of its own (ADR 0011).
 - **Coordinates** are 32-bit floats in world units. The view transform is `screen = world × scale + (tx, ty)`.
 
 ## 4. File format (`.localwhiteboard`)
@@ -304,6 +337,9 @@ object at a time, so huge boards don't need a full DOM. Each pen point is writte
     { "id": "…", "type": "note", "x": 0, "y": 0, "w": 180, "h": 180, "color": "#rrggbb", "text": "…", "size": 18,
       "bold": true, "align": "right", "angle": 0 },
     { "id": "…", "type": "image", "aid": "<sha256 hex>", "x": 0, "y": 0, "w": 100, "h": 100, "angle": 0 }
+  ],
+  "groups": [                           // only when the board has groups
+    { "id": "…", "members": ["<object or group id>", …] }
   ],
   "assets": { "<sha256 hex>": "data:image/png;base64,…" },
   "view": { "tx": 0, "ty": 0, "s": 1 },  // s is clamped to 0.05…20 on read
@@ -331,7 +367,11 @@ Reading is lenient:
 - a missing or unreadable optional value takes its default;
 - NaN and infinity are written as 0;
 - colours accept `#rgb`;
-- an object that fails to parse is skipped and counted.
+- an object that fails to parse is skipped and counted;
+- in `groups`, a member that isn't on the board, or is already a member of an earlier group, is dropped, and a group
+  left with fewer than two members, or inside itself, is dropped and counted as a skipped object is; so is a group whose
+  entry is damaged, whose id is an object's, or whose id an earlier group already has. A group that is dropped claims no
+  members, so a later group can still have them.
 
 The MIME type in a data URL is sniffed from magic bytes (JPEG, GIF, BMP, else PNG). It is ignored on read.
 

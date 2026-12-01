@@ -19,7 +19,7 @@ public sealed class PanTool : ITool
     public CursorKind Cursor => CursorKind.Hand;
 
     /// <inheritdoc/>
-    public bool ClearsSelection => true;
+    public bool Picks => false;
 
     /// <inheritdoc/>
     public IGesture? Press(EditorSession session, PointerInput input)

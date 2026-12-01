@@ -24,6 +24,9 @@ public sealed record PointerInput
     /// <summary>Gets the modifier keys held down.</summary>
     public Modifiers Modifiers { get; init; }
 
+    /// <summary>Gets a value indicating whether Shift or Ctrl is held, which makes a pick add to the selection.</summary>
+    public bool AddsToSelection => Modifiers.HasFlag(Modifiers.Shift) || Modifiers.HasFlag(Modifiers.Control);
+
     /// <summary>Gets every digitizer reading since the last input, oldest first, ending with this one.</summary>
     public IReadOnlyList<PointerSample> Samples { get; init; } = [];
 }

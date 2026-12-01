@@ -1,0 +1,66 @@
+{
+    "format": "local-whiteboard",
+    "version": 1,
+    "objs": [
+        {
+            "id": "5c1f4e1a-0b7d-4c55-9a51-3f8e2a6d1c01",
+            "type": "shape",
+            "kind": "rect",
+            "x1": 0,
+            "y1": 0,
+            "x2": 100,
+            "y2": 50,
+            "color": "#e03131",
+            "width": 3,
+            "fill": true
+        },
+        {
+            "id": "5c1f4e1a-0b7d-4c55-9a51-3f8e2a6d1c02",
+            "type": "shape",
+            "kind": "rect",
+            "x1": 120,
+            "y1": 0,
+            "x2": 220,
+            "y2": 50,
+            "color": "#1971c2",
+            "width": 3,
+            "fill": true
+        },
+        {
+            "id": "5c1f4e1a-0b7d-4c55-9a51-3f8e2a6d1c03",
+            "type": "shape",
+            "kind": "rect",
+            "x1": 0,
+            "y1": 80,
+            "x2": 220,
+            "y2": 130,
+            "color": "#2f9e44",
+            "width": 3,
+            "fill": true
+        }
+    ],
+    "groups": [
+        {
+            "id": "7a0e9d32-6b4f-4f1e-8c2d-1e5b7a9c4d01",
+            "members": [
+                "5c1f4e1a-0b7d-4c55-9a51-3f8e2a6d1c01",
+                "5c1f4e1a-0b7d-4c55-9a51-3f8e2a6d1c02"
+            ]
+        },
+        {
+            "id": "7a0e9d32-6b4f-4f1e-8c2d-1e5b7a9c4d02",
+            "members": [
+                "7a0e9d32-6b4f-4f1e-8c2d-1e5b7a9c4d01",
+                "5c1f4e1a-0b7d-4c55-9a51-3f8e2a6d1c03"
+            ]
+        }
+    ],
+    "assets": {},
+    "view": {
+        "tx": 0,
+        "ty": 0,
+        "s": 1
+    },
+    "bg": "dots",
+    "dark": false
+}

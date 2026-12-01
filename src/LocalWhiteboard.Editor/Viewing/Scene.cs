@@ -30,6 +30,15 @@ public sealed record Scene
     /// <summary>Gets the selected objects, as they are shown now, each outlined.</summary>
     public required IReadOnlyList<BoardObject> SelectedObjects { get; init; }
 
+    /// <summary>Gets the bounds of each selected group, as it is shown now, outlined around its members.</summary>
+    public IReadOnlyList<Bounds> SelectedGroupBounds { get; init; } = [];
+
+    /// <summary>Gets the bounds of the reference when it is a group, outlined more heavily as a whole: null otherwise.</summary>
+    public Bounds? ReferenceGroupBounds { get; init; }
+
+    /// <summary>Gets the reference when it is an object, as it is shown now, outlined more heavily: null unless several objects or groups are selected.</summary>
+    public BoardObject? Reference { get; init; }
+
     /// <summary>Gets the selection box whose rotation and resize handles show, or null when none show.</summary>
     public required SelectionBox? SelectionBox { get; init; }
 

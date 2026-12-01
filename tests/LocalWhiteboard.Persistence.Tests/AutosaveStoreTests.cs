@@ -1,4 +1,5 @@
-﻿using LocalWhiteboard.Domain.Objects;
+﻿using LocalWhiteboard.Domain.Document;
+using LocalWhiteboard.Domain.Objects;
 using LocalWhiteboard.Domain.Tests.Support;
 using LocalWhiteboard.Persistence.Tests.Support;
 using Microsoft.Extensions.Logging;
@@ -37,6 +38,18 @@ public sealed class AutosaveStoreTests : IDisposable
         Assert.Single(restored.Objects);
         Assert.Equal(PlanFile, restored.SourceFile);
         Assert.True(restored.Unsaved);
+    }
+
+    [Fact]
+    public void A_restored_autosave_has_the_boards_groups()
+    {
+        var first = TestBoards.Dot(1);
+        var second = TestBoards.Dot(2);
+        var group = new Group(Guid.NewGuid(), [first.Id, second.Id]);
+
+        Store.Write(Board(first, second) with { Grouping = Grouping.None.With(group) });
+
+        Assert.Equal([(group.Id, group.MemberIds)], Store.TryRestore()!.Grouping.Groups.Select(restored => (restored.Id, restored.MemberIds)));
     }
 
     [Fact]

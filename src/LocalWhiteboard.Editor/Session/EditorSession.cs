@@ -159,7 +159,7 @@ public sealed class EditorSession : IDisposable
         ArgumentNullException.ThrowIfNull(tool);
         TextEdit.Commit();
         ActiveTool = tool;
-        if (tool.ClearsSelection)
+        if (tool.Picks == false)
         {
             Selection.Clear();
         }
@@ -372,9 +372,30 @@ public sealed class EditorSession : IDisposable
         Document.Dispose();
     }
 
-    /// <summary>The selected objects, in board order.</summary>
+    /// <summary>The selected objects, in board order: every object whose outermost group, or which itself, is selected.</summary>
     /// <returns>The selected objects.</returns>
-    internal IReadOnlyList<BoardObject> SelectedObjects() => [.. Board.Objects.Where(boardObject => Selection.Contains(boardObject.Id))];
+    internal IReadOnlyList<BoardObject> SelectedObjects() => [.. Board.Objects.Where(IsSelected)];
+
+    /// <summary>Whether an object is selected: whether the group at the top of its groups, or it itself when it is in none, is.</summary>
+    /// <param name="boardObject">The object.</param>
+    /// <returns>True when it is selected.</returns>
+    internal bool IsSelected(BoardObject boardObject) => Selection.Contains(OutermostIdOf(boardObject.Id));
+
+    /// <summary>The id of the group at the top of an object's or a group's groups, or its own id when it is in none.</summary>
+    /// <param name="id">An object's or a group's id.</param>
+    /// <returns>The outermost group's id, or the id itself.</returns>
+    internal Guid OutermostIdOf(Guid id) => Board.Grouping.OutermostOf(id);
+
+    /// <summary>Escape: drops the gesture in progress when Escape cancels it, and then clears the selection.</summary>
+    internal void CancelGestureAndClearSelection()
+    {
+        if (_gesture?.EscapeCancels == true)
+        {
+            DropGesture();
+        }
+
+        Commands.ClearSelection();
+    }
 
     /// <summary>The tools and gestures changed the selection: the panels, the cursor and the canvas show it.</summary>
     internal void SelectionChanged()
@@ -397,15 +418,16 @@ public sealed class EditorSession : IDisposable
         TextEdit.Commit();
         DropGesture();
         Selection.Clear();
-        Board.Reset(board.Objects, board.Assets);
+        Board.Reset(board.Objects, board.Grouping, board.Assets);
         Viewport.Show(board.View);
         ShowLook(board.Look with { Background = Backgrounds.Named(board.Look.Background) });
     }
 
     /// <summary>The board as it is now, as an immutable snapshot that a worker can write while the person carries on.</summary>
-    /// <returns>The objects, the pictures they show, the view and the look.</returns>
+    /// <returns>The objects, the groups joining them, the pictures they show, the view and the look.</returns>
     internal BoardDocument Snapshot() => new(Board.Objects, new Dictionary<string, byte[]>(Board.Assets))
     {
+        Grouping = Board.Grouping,
         View = Viewport.View,
         Look = Look,
     };
@@ -485,7 +507,9 @@ public sealed class EditorSession : IDisposable
 
     private void OnBoardChanged()
     {
-        Selection.KeepOnly(Board.Objects.Select(boardObject => boardObject.Id));
+        var grouping = Board.Grouping;
+        var presentIds = Board.Objects.Select(boardObject => boardObject.Id).Concat(grouping.Groups.Select(group => group.Id)).ToHashSet();
+        Selection.Retarget(id => presentIds.Contains(id) ? grouping.OutermostOf(id) : null);
         Document.BoardChanged();
         RaisePanelStateChanged();
         Redraw();

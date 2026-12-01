@@ -22,7 +22,7 @@ try {
 
     "--- with nothing selected the panel is not there ---"
     Press $UI.Delete
-    Expect 'a click where Delete would be does nothing (the panel is hidden)' ((Order) -eq 'note rect ellipse text') "'$(Order)'"
+    Expect 'a click where the panel buttons would be does nothing (the panel is hidden)' ((Order) -eq 'note rect ellipse text') "'$(Order)'"
     Save-Capture "$s\a1_nothing_selected.png"
 
     "--- arrange: the four buttons ---"
@@ -44,10 +44,11 @@ try {
     Press $UI.TurnLeft; Press $UI.TurnLeft
     $copy = Objects | Where-Object { $_.kind -eq 'rect' -and $_.angle } | Select-Object -First 1
     Expect 'two Turn lefts later it is a quarter to the left' ($null -ne $copy -and [Math]::Abs($copy.angle + 90) -lt 0.01) "angle $($copy.angle)"
-    Press $UI.Delete
+    $deleteAt = Find-Named 'Delete'
+    Click-At $deleteAt[0] $deleteAt[1]
     $afterDelete = Objects
     Expect 'Delete removes the selected copy and keeps the original' (@($afterDelete).Count -eq 4 -and @($afterDelete | Where-Object { $_.kind -eq 'rect' -and -not $_.angle }).Count -eq 1) "$(@($afterDelete).Count) objects"
-    Press $UI.Delete
+    Click-At $deleteAt[0] $deleteAt[1]
     Expect 'then nothing is selected, the panel is hidden, and another click there does nothing' (@(Objects).Count -eq 4) "$(@(Objects).Count) objects"
 
     "--- the panel stays out of the way of the bottom one ---"

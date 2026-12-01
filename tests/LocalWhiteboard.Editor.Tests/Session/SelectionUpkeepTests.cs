@@ -5,7 +5,10 @@ using LocalWhiteboard.Editor.Tools;
 
 namespace LocalWhiteboard.Editor.Tests.Session;
 
-/// <summary>Keeping the selection right: switching tool clears it, and ids no longer on the board are dropped.</summary>
+/// <summary>
+/// Keeping the selection right: switching to a tool other than Select or Lasso clears it, and ids no longer on the board
+/// are dropped.
+/// </summary>
 public sealed class SelectionUpkeepTests : IDisposable
 {
     private readonly SessionHarness _harness = new();
@@ -18,18 +21,26 @@ public sealed class SelectionUpkeepTests : IDisposable
         _harness.Click(320, 120, Modifiers.Shift);
     }
 
-    public static TheoryData<ITool> ToolsOtherThanSelect =>
-        [LassoTool.Instance, PanTool.Instance, InkTool.Pen, InkTool.Pencil, InkTool.Highlighter, EraserTool.Instance, ShapeTool.Instance];
+    public static TheoryData<ITool> ToolsThatClearTheSelection =>
+        [PanTool.Instance, InkTool.Pen, InkTool.Pencil, InkTool.Highlighter, EraserTool.Instance, ShapeTool.Instance];
 
     public void Dispose() => _harness.Dispose();
 
     [Theory]
-    [MemberData(nameof(ToolsOtherThanSelect))]
-    public void Changing_to_a_tool_other_than_Select_clears_the_selection(ITool tool)
+    [MemberData(nameof(ToolsThatClearTheSelection))]
+    public void Changing_to_a_tool_other_than_Select_or_Lasso_clears_the_selection(ITool tool)
     {
         _harness.Session.SetTool(tool);
 
         Assert.Empty(_harness.Session.Selection);
+    }
+
+    [Fact]
+    public void Choosing_Lasso_keeps_the_selection_so_a_lasso_can_add_to_it()
+    {
+        _harness.Session.SetTool(LassoTool.Instance);
+
+        Assert.Equal(2, _harness.Session.Selection.Count);
     }
 
     [Fact]

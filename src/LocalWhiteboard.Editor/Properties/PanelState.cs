@@ -8,7 +8,7 @@ namespace LocalWhiteboard.Editor.Properties;
 
 /// <summary>
 /// Everything the panels and toolbar show, worked out from the session so that the window only applies it (ADR 0004). The
-/// groups show for the tool, or with Select for the selection.
+/// groups show for the tool, or with Select or Lasso for the selection.
 /// </summary>
 public sealed record PanelState
 {
@@ -42,8 +42,17 @@ public sealed record PanelState
     /// <summary>Gets a value indicating whether the properties panel shows: it does when it has any group to show.</summary>
     public bool ShowsProperties => ShowsColor || ShowsNoteColor || ShowsWidth || ShowsFill || ShowsText;
 
-    /// <summary>Gets a value indicating whether the actions panel shows: with Select, when something is selectedObjects.</summary>
+    /// <summary>Gets a value indicating whether the actions panel shows: with Select or Lasso, when something is selected.</summary>
     public required bool ShowsActions { get; init; }
+
+    /// <summary>Gets a value indicating whether the Group button is enabled: two or more objects or groups are selected.</summary>
+    public required bool CanGroup { get; init; }
+
+    /// <summary>Gets a value indicating whether the Ungroup button is enabled: a group is selected.</summary>
+    public required bool CanUngroup { get; init; }
+
+    /// <summary>Gets a value indicating whether the Align menu is enabled: there is something to line the selection up with.</summary>
+    public required bool CanAlign { get; init; }
 
     /// <summary>Gets a value indicating whether the fill check box is checked.</summary>
     public required bool FillChecked { get; init; }
@@ -88,10 +97,9 @@ public sealed record PanelState
     {
         var tool = session.ActiveTool;
         var settings = session.Settings;
-        var selectIsActive = tool == SelectTool.Instance;
-        var selectedObjects = selectIsActive ? session.SelectedObjects() : [];
+        var selectedObjects = tool.Picks ? session.SelectedObjects() : [];
         var drawsInColor = settings.ColorFor(tool) is not null;
-        var activeColor = selectIsActive ? selectedObjects.Select(boardObject => boardObject.PrimaryColor).FirstOrDefault(color => color is not null) : settings.ColorFor(tool);
+        var activeColor = tool.Picks ? selectedObjects.Select(boardObject => boardObject.PrimaryColor).FirstOrDefault(color => color is not null) : settings.ColorFor(tool);
         return new PanelState
         {
             Tool = tool,
@@ -104,6 +112,9 @@ public sealed record PanelState
             ShowsFill = tool == ShapeTool.Instance || selectedObjects.Any(boardObject => boardObject is ShapeObject),
             ShowsText = session.TextEdit.StyleApplies,
             ShowsActions = selectedObjects.Count > 0,
+            CanAlign = tool.Picks && session.Commands.CanAlign,
+            CanGroup = tool.Picks && session.Commands.CanGroup,
+            CanUngroup = tool.Picks && session.Commands.CanUngroup,
             FillChecked = selectedObjects.OfType<ShapeObject>().FirstOrDefault()?.Fill ?? settings.ShapeFill,
             Width = settings.Width,
             TextStyle = session.TextEdit.CurrentStyle,

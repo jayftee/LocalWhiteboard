@@ -24,7 +24,7 @@ public sealed class ClipboardCommands
     private readonly IClipboard _clipboard;
     private readonly IPictureRenderer _renderer;
     private readonly ILogger _log;
-    private IReadOnlyList<BoardObject> _copiedObjects = [];
+    private Copies _copied = new([], []);
 
     /// <summary>Initializes a new instance of the <see cref="ClipboardCommands"/> class.</summary>
     /// <param name="session">The session the commands act on.</param>
@@ -48,8 +48,8 @@ public sealed class ClipboardCommands
     /// </summary>
     public void Copy()
     {
-        _copiedObjects = _session.SelectedObjects();
-        if (_copiedObjects.Count == 0)
+        _copied = Copies.Of(_session.SelectedObjects(), Board.Grouping);
+        if (_copied.Objects.Count == 0)
         {
             return;
         }
@@ -126,13 +126,13 @@ public sealed class ClipboardCommands
 
     private void PasteCopied()
     {
-        if (_copiedObjects.Count == 0)
+        if (_copied.Objects.Count == 0)
         {
             return;
         }
 
-        _copiedObjects = SelectionCommands.OffsetCopies(_copiedObjects);
-        _session.Commands.AddAndSelect(_copiedObjects);
+        _copied = SelectionCommands.OffsetCopies(_copied);
+        _session.Commands.AddAndSelect(_copied);
     }
 
     private void PasteText(string text, (float X, float Y) middle)
