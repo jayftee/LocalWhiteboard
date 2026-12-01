@@ -28,7 +28,7 @@ There are 11 tools. Exactly one is active, and its toolbar button is checked. Th
 
 | Tool | Key | What a press/drag does |
 |---|---|---|
-| Select | V | Click picks the top-most object under the pointer. Shift+click or Ctrl+click adds it, or takes it out when it is already selected and the click does not move. A drag on an object moves the selection, even with Shift or Ctrl; a drag on empty board draws a marquee that selects everything whose bounds it touches, in place of the selection, or added to it with Shift or Ctrl. A double-click on a text or note edits it. |
+| Select | V | Click picks the top-most object under the pointer. Shift+click or Ctrl+click adds it, or takes it out when it is already selected and the click does not move. A drag on an object moves the selection, even with Shift; with Ctrl it copies the selection instead (see 2.3); a drag on empty board draws a marquee that selects everything whose bounds it touches, in place of the selection, or added to it with Shift or Ctrl. A double-click on a text or note edits it. |
 | Lasso | Q | Draw a loop. On release, a stroke is selected if any of its points is inside the loop; any other object is selected if its centre or a corner is inside. What it picks replaces the selection, or is added to it with Shift or Ctrl; choosing the tool keeps the selection, and the panels show it as they do with Select, without handles. If anything is picked, the tool switches to Select. |
 | Pan (Hand) | H | Drag pans. Space (held), the middle button and the Hand tool all pan. |
 | Pen | P | Freehand ink. With a real pen it records pressure (variable width); otherwise the width is constant and the line smoothed. |
@@ -86,6 +86,10 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
   - The view can't pan the window's centre past the edge.
   - Outside the edge is shaded, and the edge has a border.
 - **Arrange**: bring to front, bring forward one step, send backward one step, send to back.
+- **Copy by dragging**: Ctrl+drag on an object copies the selection, adding the object first if it isn't selected. The
+  copies follow the pointer, snapped and stopped at the workspace edge as a move is, and the originals stay. On release
+  the copies go in front and are selected, as one undo step; a full board refuses them with its notice. Whether a drag
+  copies is decided at the press. A Ctrl+click that doesn't move copies nothing.
 - **Duplicate** (Ctrl+D) and in-app **copy/paste**: copies are offset by 24 units each time. Ctrl+C puts a marker string
   on the system clipboard so Ctrl+V can tell in-app objects from outside content.
 - **Delete**, **select all**, and **Escape** to clear the selection.
@@ -265,14 +269,14 @@ while typing.
 | Ctrl+C / Ctrl+X / Ctrl+V | Copy / Cut / Paste | | G | Snap to grid on/off |
 | Ctrl+Shift+C | Copy as picture | | Space (held) | Pan |
 | Ctrl+D | Duplicate | | Delete, Backspace | Delete selection |
-| Ctrl+B / I / U | Bold / Italic / Underline | | Escape | Clear selection; in the editor, commit and then clear the selection |
+| Ctrl+B / I / U | Bold / Italic / Underline | | Escape (also with Ctrl) | Cancel a move, copy, resize, turn, marquee or lasso in progress, and clear selection; in the editor, commit and then clear the selection |
 | Ctrl+S / Ctrl+Shift+S | Save / Save as | | F2 | Edit the selected text or note |
 | Ctrl+O / Ctrl+N | Open / New | | Arrows (+Shift) | Nudge 1 (10) units |
 | Ctrl+0 | Zoom to 100% | | `]` / `[` | Bring to front / Send to back |
 | Ctrl+] / Ctrl+[ | Forward / Backward one step | | F1 | About (works everywhere) |
 | Ctrl+Left / Ctrl+Right | Rotate a quarter turn left / right | | Ctrl+Shift+Left / Right | Rotate 15° left / right |
 | Ctrl+Up | Set angle to 0° (lines and arrows point right) | | Ctrl+Down | Nothing |
-| Shift+click, Ctrl+click | Add an object to the selection, or take it out | | | |
+| Shift+click, Ctrl+click | Add an object to the selection, or take it out | | Ctrl+drag | Copy the selection |
 
 Shortcuts are ignored while a `Slider` or `TextBox` has focus, except F1 and Ctrl+B/I/U inside the editor.
 

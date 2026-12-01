@@ -36,6 +36,9 @@ internal sealed class LassoGesture : IGesture
     public CursorDrag Drag => CursorDrag.Tool;
 
     /// <inheritdoc/>
+    public bool EscapeCancels => true;
+
+    /// <inheritdoc/>
     public BoardObject? LiveObject => null;
 
     /// <inheritdoc/>

@@ -112,29 +112,25 @@ public sealed class SelectToolTests : IDisposable
         Assert.Equal([_below, _above, _apart], _harness.Session.Board.Objects);
     }
 
-    [Theory]
-    [InlineData(Modifiers.Shift)]
-    [InlineData(Modifiers.Control)]
-    public void A_drag_from_a_selected_object_with_Shift_or_Ctrl_moves_the_selection_and_takes_nothing_out(Modifiers modifiers)
+    [Fact]
+    public void A_drag_from_a_selected_object_with_Shift_moves_the_selection_and_takes_nothing_out()
     {
         _harness.Click(120, 120);
         _harness.Click(420, 120, Modifiers.Control);
 
-        _harness.Drag((420, 120), (500, 200), modifiers);
+        _harness.Drag((420, 120), (500, 200), Modifiers.Shift);
 
         Assert.Equal([_below.Id, _apart.Id], _harness.Session.Selection);
         Assert.Equal(new Bounds(180, 180, 100, 100), _harness.Session.Board.Objects[0].Bounds);
         Assert.Equal(new Bounds(480, 180, 50, 50), _harness.Session.Board.Objects[2].Bounds);
     }
 
-    [Theory]
-    [InlineData(Modifiers.Shift)]
-    [InlineData(Modifiers.Control)]
-    public void A_drag_from_an_unselected_object_with_Shift_or_Ctrl_adds_it_and_moves_the_whole_selection(Modifiers modifiers)
+    [Fact]
+    public void A_drag_from_an_unselected_object_with_Shift_adds_it_and_moves_the_whole_selection()
     {
         _harness.Click(120, 120);
 
-        _harness.Drag((420, 120), (500, 200), modifiers);
+        _harness.Drag((420, 120), (500, 200), Modifiers.Shift);
 
         Assert.Equal([_below.Id, _apart.Id], _harness.Session.Selection);
         Assert.Equal(new Bounds(180, 180, 100, 100), _harness.Session.Board.Objects[0].Bounds);

@@ -10,7 +10,8 @@ namespace LocalWhiteboard.Editor.Tools;
 /// <summary>
 /// The Select tool: a drag on the selection's rotation handle rotates it and one on a resize handle resizes it. Otherwise a
 /// click picks the top-most object, a drag on an object moves the selection, and a drag on empty board draws a marquee.
-/// With Shift or Ctrl, a click adds the object, or takes it out when it is already selected.
+/// With Shift or Ctrl, a click adds the object, or takes it out when it is already selected. A drag with Ctrl copies the
+/// selection.
 /// </summary>
 public sealed class SelectTool : ITool
 {
@@ -57,11 +58,7 @@ public sealed class SelectTool : ITool
             return new MarqueeGesture(session, point);
         }
 
-        if (addsOrTakesOut && selection.Contains(hit.Id))
-        {
-            return new MoveGesture(session, point, hit.Id);
-        }
-
+        Guid? takenOutUnlessMoved = addsOrTakesOut && selection.Contains(hit.Id) ? hit.Id : null;
         if (addsOrTakesOut == false && selection.Contains(hit.Id) == false)
         {
             selection.Clear();
@@ -69,7 +66,9 @@ public sealed class SelectTool : ITool
 
         selection.Add(hit.Id);
         session.SelectionChanged();
-        return new MoveGesture(session, point);
+        return input.Modifiers.HasFlag(Modifiers.Control)
+            ? new CopyDragGesture(session, point, takenOutUnlessMoved)
+            : new MoveGesture(session, point, takenOutUnlessMoved);
     }
 
     private static IGesture? HandleGesture(EditorSession session, (float X, float Y) point)

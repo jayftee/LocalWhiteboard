@@ -34,6 +34,9 @@ internal sealed class RotateGesture : IGesture
     public CursorDrag Drag => CursorDrag.Rotate;
 
     /// <inheritdoc/>
+    public bool EscapeCancels => true;
+
+    /// <inheritdoc/>
     public BoardObject? LiveObject => null;
 
     /// <inheritdoc/>

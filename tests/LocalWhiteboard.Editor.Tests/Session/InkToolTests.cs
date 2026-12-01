@@ -31,6 +31,17 @@ public sealed class InkToolTests : IDisposable
     }
 
     [Fact]
+    public void Escape_while_drawing_does_not_throw_the_stroke_away()
+    {
+        _harness.Session.PointerPressed(Press.Mouse(10, 10));
+        _harness.Session.PointerMoved(Press.Mouse(30, 15));
+        _harness.Session.KeyDown(new KeyInput(Key.Escape));
+        _harness.Session.PointerReleased(Press.Mouse(30, 15));
+
+        Assert.Single(_harness.Session.Board.Objects);
+    }
+
+    [Fact]
     public void A_drag_adds_one_stroke_through_the_points_on_release_as_one_undo_step()
     {
         _harness.Session.PointerPressed(Press.Mouse(10, 10));

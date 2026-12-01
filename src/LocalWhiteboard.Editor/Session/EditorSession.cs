@@ -376,6 +376,17 @@ public sealed class EditorSession : IDisposable
     /// <returns>The selected objects.</returns>
     internal IReadOnlyList<BoardObject> SelectedObjects() => [.. Board.Objects.Where(boardObject => Selection.Contains(boardObject.Id))];
 
+    /// <summary>Escape: drops the gesture in progress when Escape cancels it, and then clears the selection.</summary>
+    internal void CancelGestureAndClearSelection()
+    {
+        if (_gesture?.EscapeCancels == true)
+        {
+            DropGesture();
+        }
+
+        Commands.ClearSelection();
+    }
+
     /// <summary>The tools and gestures changed the selection: the panels, the cursor and the canvas show it.</summary>
     internal void SelectionChanged()
     {

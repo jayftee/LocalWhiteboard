@@ -16,6 +16,12 @@ public interface IGesture
     /// <summary>Gets the objects as the gesture would leave them, shown in place of the board's until the release commits them, or null.</summary>
     IReadOnlyList<BoardObject>? ShownObjects { get; }
 
+    /// <summary>
+    /// Gets a value indicating whether Escape drops the gesture: true for the gestures that pick or change the selection, which
+    /// leave the board as it was; ink, shapes, the eraser, panning and the ruler carry on.
+    /// </summary>
+    bool EscapeCancels => false;
+
     /// <summary>Follows the pointer.</summary>
     /// <param name="input">The pointer move.</param>
     void Move(PointerInput input);

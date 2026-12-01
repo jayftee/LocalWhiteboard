@@ -31,6 +31,9 @@ internal sealed class MarqueeGesture : IGesture
     public CursorDrag Drag => CursorDrag.Marquee;
 
     /// <inheritdoc/>
+    public bool EscapeCancels => true;
+
+    /// <inheritdoc/>
     public BoardObject? LiveObject => null;
 
     /// <inheritdoc/>

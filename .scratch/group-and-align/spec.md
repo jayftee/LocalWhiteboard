@@ -86,8 +86,8 @@ build up a selection a piece at a time, or to take one piece out of it.
 ### Copy by dragging
 28. As a board user, I want Ctrl+drag on the selection to drag copies of it and leave the originals in place, so that I can
     copy something to exactly where I want it.
-29. As a board user, I want a copy-drag to be one undo step, to select the copies, and to be refused like Duplicate at the
-    workspace edge or on a full board, so that it behaves as Duplicate does.
+29. As a board user, I want a copy-drag to be one undo step, to select the copies, to stop at the workspace edge as a move
+    does, and to be refused like Duplicate on a full board, so that it behaves as moving and duplicating do.
 
 ## Implementation Decisions
 
@@ -114,7 +114,7 @@ build up a selection a piece at a time, or to take one piece out of it.
     first. With the Lasso tool, Shift or Ctrl adds in the same way.
   - Ctrl+drag that starts on an item copy-drags the selection: the copies follow the pointer, with snap as a move has it,
     and the originals stay. On release the copies are added in front of everything, keeping their order, as Duplicate adds
-    them, and are selected. Whether a drag copies is decided at the press. A Ctrl+press released without moving is a
+    them, and are selected. The copies stop at the workspace edge as a move does. Whether a drag copies is decided at the press. A Ctrl+press released without moving is a
     Ctrl+click.
   - Handle drags (resize, rotate) keep their own Shift meaning.
 - **Commands** (`SelectionCommands`, reached by keys and buttons alike):

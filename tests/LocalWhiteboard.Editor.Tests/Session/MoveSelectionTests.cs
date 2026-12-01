@@ -42,6 +42,22 @@ public sealed class MoveSelectionTests : IDisposable
     }
 
     [Fact]
+    public void Escape_during_a_move_cancels_it_and_leaves_the_board_as_it_was()
+    {
+        var box = Put(Boxes.Filled(100, 100, 50, 50));
+
+        _harness.Session.PointerPressed(Press.Mouse(120, 120));
+        _harness.Session.PointerMoved(Press.Mouse(150, 110));
+        _harness.Session.KeyDown(new KeyInput(Key.Escape));
+        _harness.Session.PointerReleased(Press.Mouse(150, 110));
+
+        Assert.Equal([box], _harness.Session.Board.Objects);
+        Assert.Equal([box], _harness.Session.ShownObjects);
+        Assert.False(_harness.Session.Board.CanUndo);
+        Assert.Empty(_harness.Session.Selection);
+    }
+
+    [Fact]
     public void Every_selected_object_moves_together_and_the_others_stay()
     {
         Put(Boxes.Filled(100, 100, 50, 50), Boxes.Filled(300, 100, 50, 50), Boxes.Filled(500, 100, 50, 50));
