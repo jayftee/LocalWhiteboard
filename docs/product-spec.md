@@ -28,7 +28,7 @@ There are 11 tools. Exactly one is active, and its toolbar button is checked. Th
 
 | Tool | Key | What a press/drag does |
 |---|---|---|
-| Select | V | Click picks the top-most object under the pointer (Shift adds or removes it). A drag on an object moves the selection; a drag on empty board draws a marquee that selects everything whose bounds it touches. A double-click on a text or note edits it. |
+| Select | V | Click picks the top-most object under the pointer. Shift+click or Ctrl+click adds it, or takes it out when it is already selected and the click does not move. A drag on an object moves the selection, even with Shift or Ctrl; a drag on empty board draws a marquee that selects everything whose bounds it touches. A double-click on a text or note edits it. |
 | Lasso | Q | Draw a loop. On release, a stroke is selected if any of its points is inside the loop; any other object is selected if its centre or a corner is inside. If anything is selected, the tool switches to Select. |
 | Pan (Hand) | H | Drag pans. Space (held), the middle button and the Hand tool all pan. |
 | Pen | P | Freehand ink. With a real pen it records pressure (variable width); otherwise the width is constant and the line smoothed. |
@@ -89,6 +89,10 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
 - **Duplicate** (Ctrl+D) and in-app **copy/paste**: copies are offset by 24 units each time. Ctrl+C puts a marker string
   on the system clipboard so Ctrl+V can tell in-app objects from outside content.
 - **Delete**, **select all**, and **Escape** to clear the selection.
+- **Pick order**: the selection keeps the order its objects were picked in. A marquee, lasso or select all picks backmost
+  first, and Shift+click and Ctrl+click add to the end. Shift+click or Ctrl+click on a selected object takes it out; a
+  drag that starts with Shift or Ctrl held still moves the selection and takes nothing out. The first object is the **reference**; when it leaves the
+  selection, the next one becomes the reference.
 
 ### 2.4 Properties (bottom panel)
 
@@ -266,6 +270,7 @@ while typing.
 | Ctrl+] / Ctrl+[ | Forward / Backward one step | | F1 | About (works everywhere) |
 | Ctrl+Left / Ctrl+Right | Rotate a quarter turn left / right | | Ctrl+Shift+Left / Right | Rotate 15° left / right |
 | Ctrl+Up | Set angle to 0° (lines and arrows point right) | | Ctrl+Down | Nothing |
+| Shift+click, Ctrl+click | Add an object to the selection, or take it out | | | |
 
 Shortcuts are ignored while a `Slider` or `TextBox` has focus, except F1 and Ctrl+B/I/U inside the editor.
 

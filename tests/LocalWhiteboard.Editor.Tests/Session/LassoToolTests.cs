@@ -44,6 +44,18 @@ public sealed class LassoToolTests : IDisposable
     }
 
     [Fact]
+    public void The_lasso_picks_backmost_first()
+    {
+        var back = Boxes.Filled(150, 150, 20, 20);
+        var front = Boxes.Filled(200, 200, 20, 20);
+        Put(back, front);
+
+        DrawLoop(_squareCorners);
+
+        Assert.Equal([back.Id, front.Id], _harness.Session.Selection);
+    }
+
+    [Fact]
     public void A_rotated_stroke_is_picked_by_where_its_points_appear()
     {
         var rotated = Ink((350, 200), (450, 200)).Rotated((300, 200), MathF.PI);

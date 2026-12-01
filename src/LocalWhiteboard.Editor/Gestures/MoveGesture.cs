@@ -10,7 +10,8 @@ namespace LocalWhiteboard.Editor.Gestures;
 
 /// <summary>
 /// Moving the selection: a working copy of the board follows the pointer, and is committed on release as one undo step,
-/// or not at all when nothing moved.
+/// or not at all when nothing moved. A press that would take an object out of the selection takes it out only when it is
+/// released without moving.
 /// </summary>
 internal sealed class MoveGesture : IGesture
 {
@@ -19,15 +20,18 @@ internal sealed class MoveGesture : IGesture
     private readonly (float X, float Y) _start;
     private readonly (float X, float Y) _frameCorner;
     private readonly Bounds _selectionBounds;
+    private readonly Guid? _takenOutUnlessMoved;
     private bool _moved;
 
     /// <summary>Initializes a new instance of the <see cref="MoveGesture"/> class.</summary>
     /// <param name="session">The session whose selection moves.</param>
     /// <param name="start">Where the press was, on the board.</param>
-    public MoveGesture(EditorSession session, (float X, float Y) start)
+    /// <param name="takenOutUnlessMoved">The object to take out of the selection if the release comes without a move.</param>
+    public MoveGesture(EditorSession session, (float X, float Y) start, Guid? takenOutUnlessMoved = null)
     {
         _session = session;
         _start = start;
+        _takenOutUnlessMoved = takenOutUnlessMoved;
         _working = new WorkingSelection(session);
         var frameBox = GridSnap.FrameBounds(_working.Originals);
         _frameCorner = (frameBox.X, frameBox.Y);
@@ -59,6 +63,11 @@ internal sealed class MoveGesture : IGesture
         if (_moved)
         {
             _working.Commit();
+        }
+        else if (_takenOutUnlessMoved is { } id)
+        {
+            _session.Selection.Remove(id);
+            _session.SelectionChanged();
         }
     }
 

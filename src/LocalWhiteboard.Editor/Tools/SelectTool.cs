@@ -9,8 +9,8 @@ namespace LocalWhiteboard.Editor.Tools;
 
 /// <summary>
 /// The Select tool: a drag on the selection's rotation handle rotates it and one on a resize handle resizes it. Otherwise a
-/// click picks the top-most object (Shift adds or removes it), a drag on an object moves the selection, and a drag on empty
-/// board draws a marquee.
+/// click picks the top-most object, a drag on an object moves the selection, and a drag on empty board draws a marquee.
+/// With Shift or Ctrl, a click adds the object, or takes it out when it is already selected.
 /// </summary>
 public sealed class SelectTool : ITool
 {
@@ -39,7 +39,7 @@ public sealed class SelectTool : ITool
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(input);
         var point = session.Viewport.ToBoard(input.Position);
-        var shift = input.Modifiers.HasFlag(Modifiers.Shift);
+        var addsOrTakesOut = input.Modifiers.HasFlag(Modifiers.Shift) || input.Modifiers.HasFlag(Modifiers.Control);
         if (HandleGesture(session, point) is { } transform)
         {
             return transform;
@@ -48,7 +48,7 @@ public sealed class SelectTool : ITool
         var selection = session.Selection;
         if (TopMostAt(session, point) is not { } hit)
         {
-            if (shift == false)
+            if (addsOrTakesOut == false)
             {
                 selection.Clear();
                 session.SelectionChanged();
@@ -57,14 +57,12 @@ public sealed class SelectTool : ITool
             return new MarqueeGesture(session, point);
         }
 
-        if (shift && selection.Contains(hit.Id))
+        if (addsOrTakesOut && selection.Contains(hit.Id))
         {
-            selection.Remove(hit.Id);
-            session.SelectionChanged();
-            return null;
+            return new MoveGesture(session, point, hit.Id);
         }
 
-        if (shift == false && selection.Contains(hit.Id) == false)
+        if (addsOrTakesOut == false && selection.Contains(hit.Id) == false)
         {
             selection.Clear();
         }

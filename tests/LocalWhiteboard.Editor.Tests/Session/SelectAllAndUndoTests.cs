@@ -27,7 +27,7 @@ public sealed class SelectAllAndUndoTests : IDisposable
         Assert.True(_harness.Session.KeyDown(new KeyInput(Key.A, Modifiers.Control)));
 
         Assert.Same(SelectTool.Instance, _harness.Session.ActiveTool);
-        Assert.Equal(new[] { _first.Id, _second.Id }.Order(), _harness.Session.Selection.Order());
+        Assert.Equal([_first.Id, _second.Id], _harness.Session.Selection);
         Assert.True(_harness.PanelChanges > 0);
         Assert.True(_harness.Redraws > 0);
     }
