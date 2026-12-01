@@ -52,7 +52,7 @@ Run-Session 'H2' {
     Snap 'h7_turned_top'
 }
 
-# A side handle on a group: the rectangle and the ellipse together have the box x 98..602, y 98..202.
+# A side handle with two objects selected: the rectangle and the ellipse together have the box x 98..602, y 98..202.
 # Pulling the right side out by 50 should stretch both along x only (y values unchanged).
 Run-Session 'H3' {
     Click-At 50 125

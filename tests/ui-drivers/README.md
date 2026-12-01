@@ -6,6 +6,8 @@ never joins a running copy), drive it with real mouse and keyboard input, captur
 check the actual numbers.
 
 Button positions are in one table, `$UI` in `AppDriver.ps1` (read from a capture of the 1280 x 800 window); change them there if the layout changes.
+The buttons and menu items that have no place there are found by their accessible name instead, through UI Automation
+(`Find-Named`, `Press-Named`, `Test-NamedEnabled`), and still clicked with the real pointer.
 
 Build the app first, from the repository root:
 
@@ -34,7 +36,7 @@ is a tool to look with, and the two smoke scripts and `Check-ShellIdentity.ps1`,
 | `Run-Turning2.ps1` | Resizes a turned rectangle by its corner handle, Shift-snaps the ellipse, turns two objects together. Saves `a*` and `b*` files. |
 | `make_edit_board.py <file>` | A board with a turned note and a turned text, for checking the edit box. |
 | `Run-Editing.ps1` | Double-clicks the turned note and the turned text, types into each, and presses Escape. Saves `e*` files; the screenshots show the edit box turned with the object. |
-| `Run-Handles.ps1` | Drags each of the eight handles of the rectangle, a side handle of a turned rectangle, and a side handle of a group of two. Saves `h*` files; the expected corners are in the script's comments. |
+| `Run-Handles.ps1` | Drags each of the eight handles of the rectangle, a side handle of a turned rectangle, and a side handle with two objects selected. Saves `h*` files; the expected corners are in the script's comments. |
 | `Run-Cursors.ps1` | Reads the real system cursor with the pointer over each tool's idle board, a selection, its eight handles and the round handle, and while moving, resizing, marqueeing and panning. Prints one line per check and a total. |
 | `Run-Cursors2.ps1` | The same for a box turned 45 and 135 degrees (each handle's cursor follows its direction on the screen), the turned object's real outline, and the ruler. |
 | `Run-CopyPicture.ps1` | Copies the selection, a turned selection and the whole board as pictures (shortcut and toolbar button), reads each picture back off the real clipboard (size and which colours it contains), pastes it, and checks it is still there after the app closes. |
@@ -45,6 +47,7 @@ is a tool to look with, and the two smoke scripts and `Check-ShellIdentity.ps1`,
 | `Run-TextFormat.ps1` | Presses the Bold, Italic, Underline and alignment buttons and the Ctrl+B/I/U shortcuts on a text, a note, a text being edited and new text, reads the saved keys and measures the lines on the board (width, middles, right edges, an underline row). |
 | `Run-EditEntry.ps1` | Starts editing a text or note every way there is (double-click, F2, a click with the Text tool or the Note tool, after pressing a panel button, with two texts selected) and judges by what typing does; also that a click on empty board still makes a new text or note. Uses `make_format_board.py`. |
 | `Run-Actions.ps1` | Presses every button of the right-hand actions panel (arrange x4, Duplicate, Turn left/right, Delete) and checks the order, the count and the angle in the saved board; also that the panel is hidden with nothing selected. |
+| `Run-Groups.ps1` | Builds selections with Ctrl+click, Shift+click and a Ctrl marquee; groups and ungroups with Ctrl+Shift+G, Ctrl+Shift+U and the buttons (nesting one level); checks the buttons grey out when they can't act, that a click on a member picks the group and a drag moves it whole, and that Ctrl+drag copies a group as a new group; runs all six aligns against the reference and with one object; then saves a grouped board, opens it again and checks it is still grouped. Presses the Group, Ungroup and Align buttons and the Align menu's items by name (`Press-Named`). |
 | `Run-Snap.ps1` | Turns snap to grid on (G, the toolbar button) and off, and checks where a drawn shape, a Shift square, a move, a corner and a side resize, a new text and a new note land; that a pen stroke stays free; the Dark button next to it; and that a board saved with snap on opens with it on. |
 | `Smoke-Exe.ps1 -Exe <file>` | Runs a **built** single-file exe the way a user would (the launcher unpacks the app first), with a private data folder, captures the window and closes only what it started. |
 | `Smoke-ExeUse.ps1 -Exe <file>` | A short real use of a built exe: select, turn, snap on, draw a shape, and reads back what the exe autosaved. |

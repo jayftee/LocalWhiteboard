@@ -259,12 +259,40 @@ function Find-ColourBoxIn([string]$Png, [int]$R, [int]$G, [int]$B, [int]$Toleran
     } finally { $bmp.Dispose() }
 }
 
+# A control the app names for accessibility (AutomationProperties.Name), found through UI Automation in the app's own
+# process: menus that pop up are found too. Waits up to the given seconds for it to show.
+function Find-NamedElement([string]$Name, [int]$Seconds = 5) {
+    Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+    $automation = [System.Windows.Automation.AutomationElement]
+    $condition = New-Object System.Windows.Automation.AndCondition(
+        (New-Object System.Windows.Automation.PropertyCondition($automation::ProcessIdProperty, $script:proc.Id)),
+        (New-Object System.Windows.Automation.PropertyCondition($automation::NameProperty, $Name)))
+    $deadline = (Get-Date).AddSeconds($Seconds)
+    do {
+        $element = $automation::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condition)
+        if ($element -and -not $element.Current.IsOffscreen) { return $element }
+        Start-Sleep -Milliseconds 200
+    } while ((Get-Date) -lt $deadline)
+    throw "the app shows no control named '$Name'"
+}
+# The middle of a named control, as pixels of a capture.
+function Find-Named([string]$Name) {
+    $box = (Find-NamedElement $Name).Current.BoundingRectangle
+    return @(($box.X + ($box.Width / 2) - $script:winLeft), ($box.Y + ($box.Height / 2) - $script:winTop))
+}
+# A real click on a named control.
+function Press-Named([string]$Name) { $at = Find-Named $Name; Click-At $at[0] $at[1] }
+# Whether a named control can be pressed now, or is greyed out.
+function Test-NamedEnabled([string]$Name) { return (Find-NamedElement $Name).Current.IsEnabled }
+
 # Where the buttons are in the 1280 x 800 window, as pixels of a capture. The panel on the right appears while something is
-# selected. The text buttons are where they are while a text (not a note) is selected: the bottom panel is centred, so its buttons
+# selected; it is centred down the window, so a button added to it moves all the others (read them again with Find-Named).
+# The text buttons are where they are while a text (not a note) is selected: the bottom panel is centred, so its buttons
 # move with whatever else it shows.
 $UI = @{
-    Duplicate = @(1239, 279); TurnLeft = @(1239, 322); TurnRight = @(1239, 357)
-    ToFront = @(1239, 398); Forward = @(1239, 433); Backward = @(1239, 468); ToBack = @(1239, 501); Delete = @(1239, 544)
+    Duplicate = @(1239, 224); TurnLeft = @(1239, 267); TurnRight = @(1239, 301)
+    ToFront = @(1239, 344); Forward = @(1239, 378); Backward = @(1239, 412); ToBack = @(1239, 446)
+    Delete = @(1239, 600)
     ExportPng = @(427, 68); CopyPicture = @(471, 68); SnapToggle = @(681, 68); DarkToggle = @(725, 68)
     Bold = @(786, 755); Italic = @(820, 755); Underline = @(854, 755); AlignLeft = @(899, 755); AlignCenter = @(932, 755); AlignRight = @(966, 755)
 }
