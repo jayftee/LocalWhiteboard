@@ -2,6 +2,7 @@ using LocalWhiteboard.Domain.Geometry;
 using LocalWhiteboard.Domain.Objects;
 using LocalWhiteboard.Editor.Cursor;
 using LocalWhiteboard.Editor.Input;
+using LocalWhiteboard.Editor.Selection;
 using LocalWhiteboard.Editor.Session;
 
 namespace LocalWhiteboard.Editor.Gestures;
@@ -13,11 +14,10 @@ namespace LocalWhiteboard.Editor.Gestures;
 internal sealed class CopyDragGesture : IGesture
 {
     private readonly EditorSession _session;
-    private readonly IReadOnlyList<BoardObject> _originals;
-    private readonly Guid[] _copyIds;
+    private readonly Copies _unmoved;
     private readonly DragShift _shift;
     private readonly Guid? _takenOutUnlessMoved;
-    private IReadOnlyList<BoardObject> _copies = [];
+    private Copies? _moved;
 
     /// <summary>Initializes a new instance of the <see cref="CopyDragGesture"/> class.</summary>
     /// <param name="session">The session whose selection is copied.</param>
@@ -27,9 +27,8 @@ internal sealed class CopyDragGesture : IGesture
     {
         _session = session;
         _takenOutUnlessMoved = takenOutUnlessMoved;
-        _originals = session.SelectedObjects();
-        _copyIds = [.. _originals.Select(_ => Guid.NewGuid())];
-        _shift = new DragShift(session, start, _originals);
+        _unmoved = Copies.Of(session.SelectedObjects(), session.Board.Grouping).WithNewIds();
+        _shift = new DragShift(session, start, _unmoved.Objects);
     }
 
     /// <inheritdoc/>
@@ -42,24 +41,21 @@ internal sealed class CopyDragGesture : IGesture
     public BoardObject? LiveObject => null;
 
     /// <inheritdoc/>
-    public IReadOnlyList<BoardObject>? ShownObjects => _copies.Count > 0 ? [.. _session.Board.Objects, .. _copies] : null;
+    public IReadOnlyList<BoardObject>? ShownObjects => _moved is { } moved ? [.. _session.Board.Objects, .. moved.Objects] : null;
 
     /// <inheritdoc/>
     public void Move(PointerInput input)
     {
         var (shiftX, shiftY) = _shift.ShiftFor(_session.Viewport.ToBoard(input.Position));
-        var translation = Affine.Translate(shiftX, shiftY);
-        _copies = shiftX != 0 || shiftY != 0
-            ? [.. _originals.Select((original, index) => original.Transformed(translation, _copyIds[index]))]
-            : [];
+        _moved = shiftX != 0 || shiftY != 0 ? _unmoved.Moved(Affine.Translate(shiftX, shiftY)) : null;
     }
 
     /// <inheritdoc/>
     public void Release(PointerInput input)
     {
-        if (_copies.Count > 0)
+        if (_moved is { } moved)
         {
-            _session.Commands.AddAndSelect(_copies);
+            _session.Commands.AddAndSelect(moved);
         }
         else if (_takenOutUnlessMoved is { } id)
         {
@@ -69,5 +65,5 @@ internal sealed class CopyDragGesture : IGesture
     }
 
     /// <inheritdoc/>
-    public void Cancel() => _copies = [];
+    public void Cancel() => _moved = null;
 }

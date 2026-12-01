@@ -61,6 +61,12 @@ public sealed class Grouping
     public IReadOnlyList<Guid> ObjectIdsIn(Guid id) =>
         _groups.TryGetValue(id, out var group) ? [.. group.MemberIds.SelectMany(ObjectIdsIn)] : [id];
 
+    /// <summary>The groups whose objects are all among these, in the order they were made.</summary>
+    /// <param name="objectIds">The ids of the objects.</param>
+    /// <returns>The groups.</returns>
+    public IReadOnlyList<Group> Within(IReadOnlySet<Guid> objectIds) =>
+        [.. Groups.Where(group => ObjectIdsIn(group.Id).All(objectIds.Contains))];
+
     /// <summary>The members of a group, in stacking order.</summary>
     /// <param name="groupId">The group's id.</param>
     /// <returns>Its members' ids.</returns>

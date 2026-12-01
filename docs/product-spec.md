@@ -92,6 +92,9 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
   Shift/Ctrl+click, marquee or lasso that reaches any member picks the whole group, which is outlined by its bounds.
   Moving, nudging, turning, resizing, arranging and the properties panel act on every member, as on several selected
   objects; a group has no angle of its own, so its box is always upright. The buttons are greyed out when they can't act.
+  Delete, Cut and the eraser remove a whole group: the eraser touching any member erases everything in its outermost
+  group. Duplicate, Copy and Paste, and Ctrl+drag make a new group, with new members, for every group they copy. A
+  double-click on a text or note inside a group edits its words.
 - **Align**: the Align menu in the actions panel lines the selection up by its left, centre, right, top, middle or bottom,
   by bounds (a turned object by its upright box as drawn, a line by its painted edge). With several objects selected,
   every object but the reference moves to line up with the reference, which stays where it is; with one selected, it

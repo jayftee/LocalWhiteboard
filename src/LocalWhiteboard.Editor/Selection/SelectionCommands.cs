@@ -115,7 +115,7 @@ public sealed class SelectionCommands
     }
 
     /// <summary>Copies the selection 24 units down and right, and selects the copies.</summary>
-    public void Duplicate() => AddAndSelect(OffsetCopies(_session.SelectedObjects()));
+    public void Duplicate() => AddAndSelect(OffsetCopies(Copies.Of(_session.SelectedObjects(), Board.Grouping)));
 
     /// <summary>Puts the selection on top of everything else, keeping its own order.</summary>
     public void BringToFront()
@@ -195,14 +195,10 @@ public sealed class SelectionCommands
     /// <summary>Selects nothing.</summary>
     public void ClearSelection() => SelectOnly([]);
 
-    /// <summary>New copies of the objects, with new ids, 24 units down and right: how a duplicate or a paste lands.</summary>
-    /// <param name="originals">The objects to copy.</param>
+    /// <summary>New copies, with new ids, 24 units down and right: how a duplicate or a paste lands.</summary>
+    /// <param name="originals">The objects and groups to copy.</param>
     /// <returns>The copies.</returns>
-    internal static IReadOnlyList<BoardObject> OffsetCopies(IEnumerable<BoardObject> originals)
-    {
-        var offset = Affine.Translate(CopyOffset, CopyOffset);
-        return [.. originals.Select(original => original.Transformed(offset, Guid.NewGuid()))];
-    }
+    internal static Copies OffsetCopies(Copies originals) => originals.Renewed(Affine.Translate(CopyOffset, CopyOffset));
 
     /// <summary>
     /// Puts new objects on top of the board and selects only them. Nothing changes when any would reach past the workspace edge,
@@ -210,11 +206,17 @@ public sealed class SelectionCommands
     /// </summary>
     /// <param name="addedObjects">The new objects.</param>
     /// <returns>True when they were added.</returns>
-    internal bool AddAndSelect(IReadOnlyList<BoardObject> addedObjects)
+    internal bool AddAndSelect(IReadOnlyList<BoardObject> addedObjects) => AddAndSelect(new Copies(addedObjects, []));
+
+    /// <summary>Puts new objects on top of the board, with the new groups joining them, and selects only them, as the other does.</summary>
+    /// <param name="added">The new objects and groups.</param>
+    /// <returns>True when they were added.</returns>
+    internal bool AddAndSelect(Copies added)
     {
+        var addedObjects = added.Objects;
         if (addedObjects.Count > 0
             && InsideWorkspaceOrSay(addedObjects, PastTheEdge, NoticeSeverity.Warning)
-            && Board.Commit([.. Board.Objects, .. addedObjects]))
+            && Board.Commit([.. Board.Objects, .. addedObjects], added.Groups.Aggregate(Board.Grouping, (grouping, group) => grouping.With(group))))
         {
             SelectOnly(addedObjects);
             return true;

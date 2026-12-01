@@ -53,6 +53,18 @@ public sealed class GroupingTests
     }
 
     [Fact]
+    public void The_groups_within_some_objects_are_those_whose_objects_are_all_among_them()
+    {
+        var inner = new Group(Guid.NewGuid(), [_first.Id, _second.Id]);
+        var outer = new Group(Guid.NewGuid(), [inner.Id, _third.Id]);
+        var grouping = Grouping.None.With(inner).With(outer);
+
+        Assert.Equal([inner], grouping.Within(new HashSet<Guid> { _first.Id, _second.Id }));
+        Assert.Equal([inner, outer], grouping.Within(new HashSet<Guid> { _first.Id, _second.Id, _third.Id }));
+        Assert.Empty(grouping.Within(new HashSet<Guid> { _first.Id, _third.Id }));
+    }
+
+    [Fact]
     public void Ungrouping_takes_away_one_level_and_puts_the_members_in_the_groups_place()
     {
         var inner = new Group(Guid.NewGuid(), [_first.Id, _second.Id]);
