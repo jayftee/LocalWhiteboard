@@ -62,6 +62,11 @@ internal static class CursorSituationBuilder
         var zoom = session.Viewport.View.Scale;
         var tolerance = SelectTool.HitTolerancePixels / zoom;
         var over = session.SelectedObjects().Any(selected => selected.HitTest(point, tolerance)) ? PointerOver.Selection : PointerOver.None;
+        if (box.LineEndAt(point, zoom, SelectTool.HandleRadiusPixels) is not null)
+        {
+            over |= PointerOver.LineEndHandle;
+        }
+
         return box.HitRotateHandle(point, zoom, SelectTool.HandleRadiusPixels) ? over | PointerOver.RotateHandle : over;
     }
 }

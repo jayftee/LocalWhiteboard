@@ -42,6 +42,26 @@ public sealed class LineObject : SpanObject
         return (GeometryMath.Rotate((X1, Y1), middle, Angle), GeometryMath.Rotate((X2, Y2), middle, Angle));
     }
 
+    /// <summary>Where one of the two ends appears on the board.</summary>
+    /// <param name="which">The end.</param>
+    /// <returns>The point.</returns>
+    public (float X, float Y) At(LineEnd which)
+    {
+        var (start, end) = Ends();
+        return which == LineEnd.Start ? start : end;
+    }
+
+    /// <summary>A copy with one end moved; the other stays where it appears on the board.</summary>
+    /// <param name="which">The end to move.</param>
+    /// <param name="position">Where it goes, on the board.</param>
+    /// <returns>The copy, with no angle of its own, as a line is drawn.</returns>
+    public LineObject WithEnd(LineEnd which, (float X, float Y) position)
+    {
+        var (start, end) = Ends();
+        (start, end) = which == LineEnd.Start ? (position, end) : (start, position);
+        return new LineObject(Kind, new ShapeCorners(start.X, start.Y, end.X, end.Y), Appearance, Id);
+    }
+
     /// <inheritdoc/>
     public override bool HitTest((float X, float Y) point, float tolerance) =>
         GeometryMath.DistanceToSegment(Unrotated(point), (X1, Y1), (X2, Y2)) <= (Width / 2) + tolerance;

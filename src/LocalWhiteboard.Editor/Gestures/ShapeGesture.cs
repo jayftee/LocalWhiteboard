@@ -2,7 +2,6 @@ using LocalWhiteboard.Domain.Geometry;
 using LocalWhiteboard.Domain.Objects;
 using LocalWhiteboard.Domain.Objects.Styles;
 using LocalWhiteboard.Domain.Snapping;
-using LocalWhiteboard.Domain.Transform;
 using LocalWhiteboard.Editor.Cursor;
 using LocalWhiteboard.Editor.Input;
 using LocalWhiteboard.Editor.Session;
@@ -72,14 +71,12 @@ internal sealed class ShapeGesture : IGesture
 
     private (float X, float Y) Constrained((float X, float Y) end)
     {
-        float acrossX = end.X - _start.X, acrossY = end.Y - _start.Y;
         if (_preview is LineObject)
         {
-            var angle = SelectionRotation.Snapped(MathF.Atan2(acrossY, acrossX));
-            var length = GeometryMath.Hypot(acrossX, acrossY);
-            return (_start.X + (length * MathF.Cos(angle)), _start.Y + (length * MathF.Sin(angle)));
+            return AngleConstraint.Apply(_start, end);
         }
 
+        float acrossX = end.X - _start.X, acrossY = end.Y - _start.Y;
         var side = MathF.Max(MathF.Abs(acrossX), MathF.Abs(acrossY));
         return (_start.X + (acrossX < 0 ? -side : side), _start.Y + (acrossY < 0 ? -side : side));
     }

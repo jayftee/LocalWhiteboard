@@ -66,8 +66,14 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
   shown:
   - a side shorter than 24 screen px gets no middle handle;
   - text has no top or bottom handle;
-  - a straight line shows only its two end handles;
+  - a flat stroke shows only its two end handles;
   - a single point shows none.
+- **End handles**: a line or arrow selected alone has, instead of the eight, a handle on each of its two ends, plus the
+  turning handle. Dragging one moves that end to wherever the pointer is, and the other end stays.
+  - With Snap to grid on, the dragged end goes to the grid.
+  - With Shift, the direction from the other end is held to a multiple of 15°, as when drawing.
+  - One drag is one undo step, Escape cancels it, and it stops at the workspace edge.
+  - The pointer over an end handle, and during the drag, is the move cursor.
 - **Resizing**:
   - One object resizes along its own sides at any angle, with the opposite shape handle (the opposite corner, or the
     middle of the opposite side) fixed. Dragging past it grows the box on the other side.
@@ -227,6 +233,7 @@ Toggled by G or a toolbar button, and **saved with the board**.
   - the corner of a new note;
   - the top-left of a placed picture;
   - moves, by the selection's frame edges (excluding line width);
+  - a dragged end of a line or arrow (Shift's 15° constraint applies after snapping);
   - resizes, by the dragged handle: a corner both ways, a side across only, and never onto its own opposite shape handle.
 - **What doesn't snap**: ink, the ruler, the eraser, the lasso, the marquee, turning, and resizing a turned object.
 

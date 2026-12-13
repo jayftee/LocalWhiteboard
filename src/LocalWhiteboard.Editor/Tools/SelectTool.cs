@@ -8,8 +8,8 @@ using LocalWhiteboard.Editor.Session;
 namespace LocalWhiteboard.Editor.Tools;
 
 /// <summary>
-/// The Select tool: a drag on the selection's rotation handle rotates it and one on a resize handle resizes it. Otherwise a
-/// click picks the top-most object, a drag on an object moves the selection, and a drag on empty board draws a marquee.
+/// The Select tool: a drag on the selection's rotation handle rotates it, one on a resize handle resizes it, and one on an
+/// end handle of a line or arrow moves that end. Otherwise a click picks the top-most object, a drag on an object moves the selection, and a drag on empty board draws a marquee.
 /// With Shift or Ctrl, a click adds the object, or takes it out when it is already selected. A drag with Ctrl copies the
 /// selection.
 /// </summary>
@@ -83,6 +83,11 @@ public sealed class SelectTool : ITool
         if (box.HitRotateHandle(point, zoom, HandleRadiusPixels))
         {
             return new RotateGesture(session, box, point);
+        }
+
+        if (box.LineEndAt(point, zoom, HandleRadiusPixels) is { } end)
+        {
+            return new LineEndGesture(session, end, point);
         }
 
         return box.HandleAt(point, zoom, HandleRadiusPixels) is { } handle ? new ResizeGesture(session, handle, point) : null;

@@ -72,6 +72,11 @@ public static class CursorRules
             return CursorKind.Hand;
         }
 
+        if (situation.Over.HasFlag(PointerOver.LineEndHandle))
+        {
+            return CursorKind.Move;
+        }
+
         if (situation.Handle is { } under)
         {
             return ForHandle(under.Handle, under.BoxAngle);

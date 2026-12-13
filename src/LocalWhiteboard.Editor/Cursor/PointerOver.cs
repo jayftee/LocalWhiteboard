@@ -12,4 +12,7 @@ public enum PointerOver
 
     /// <summary>Over the round rotation handle.</summary>
     RotateHandle = 2,
+
+    /// <summary>Over an end handle of a line or arrow.</summary>
+    LineEndHandle = 4,
 }
