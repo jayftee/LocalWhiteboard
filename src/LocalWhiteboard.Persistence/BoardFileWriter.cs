@@ -44,7 +44,7 @@ public static class BoardFileWriter
         using var writer = new Utf8JsonWriter(output, Options);
         writer.WriteStartObject();
         writer.WriteString("format", BoardFile.FormatName);
-        writer.WriteNumber("version", 1);
+        writer.WriteNumber("version", document.SavedByNewerVersion ? BoardFile.NewestVersion + 1 : BoardFile.NewestVersion);
         writer.WriteString("appUrl", BoardFile.AppUrl);
         var assetIds = WriteObjects(writer, document.Objects);
         WriteGroups(writer, document.Grouping);

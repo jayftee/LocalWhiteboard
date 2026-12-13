@@ -17,6 +17,7 @@ public sealed class DocumentSession : IDisposable
     private const float LargestExportSide = 8000f;
     private const string OpenFailure = "Could not open that file";
     private const string UnsavedMessage = "The current board has changes that are not saved to a file.";
+    private const string NewerVersionWarning = "This board was saved by a newer version of Local Whiteboard. Saving it may lose content.";
 
     private readonly EditorSession _session;
     private readonly IDialogs _dialogs;
@@ -30,6 +31,7 @@ public sealed class DocumentSession : IDisposable
     private readonly TimeProvider _clock;
     private readonly ILogger _log;
     private bool _closeConfirmed;
+    private bool _savedByNewerVersion;
 
     /// <summary>Initializes a new instance of the <see cref="DocumentSession"/> class.</summary>
     /// <param name="session">The session whose board this is.</param>
@@ -46,7 +48,7 @@ public sealed class DocumentSession : IDisposable
         _log = ports.Logs.CreateLogger<DocumentSession>();
         _reader = new BoardFileReader(ports.TextMeasurer);
         _store = new AutosaveStore(ports.Folders.AutosaveFolder, _reader, ports.Logs.CreateLogger<AutosaveStore>());
-        _autosave = new AutosaveScheduler(_store, () => _session.Snapshot() with { SourceFile = FilePath, Unsaved = IsDirty }, ports.Clock, ports.Worker, ports.Logs.CreateLogger<AutosaveScheduler>());
+        _autosave = new AutosaveScheduler(_store, AutosaveSnapshot, ports.Clock, ports.Worker, ports.Logs.CreateLogger<AutosaveScheduler>());
     }
 
     /// <summary>Gets the file the board was opened from or saved to, or null while it is untitled.</summary>
@@ -217,6 +219,9 @@ public sealed class DocumentSession : IDisposable
     /// <summary>The view changed: it is saved too, so a restored board opens where it was left, but it is not a change to the board.</summary>
     internal void ViewChanged() => _autosave.Schedule();
 
+    private BoardDocument AutosaveSnapshot() =>
+        _session.Snapshot() with { SourceFile = FilePath, Unsaved = IsDirty, SavedByNewerVersion = _savedByNewerVersion };
+
     private async Task OpenWithAsync(Func<Task<string?>> choosePath)
     {
         _session.TextEdit.Commit();
@@ -276,6 +281,7 @@ public sealed class DocumentSession : IDisposable
         _session.Load(board);
         BecomeFile(path);
         Notifier.Notify(OpenedMessage(board.SkippedObjects), NoticeSeverity.Informational);
+        NoteVersion(board);
     }
 
     /// <summary>Writes the board to its file, and logs how big it is and how long it took.</summary>
@@ -340,12 +346,24 @@ public sealed class DocumentSession : IDisposable
         IsDirty = FilePath is null || (autosave.Unsaved ?? true);
         _session.DocumentChanged();
         Notifier.Notify(FilePath is null ? "Restored your last session" : $"Reopened {BoardName}", NoticeSeverity.Informational);
+        NoteVersion(autosave);
+    }
+
+    /// <summary>Warns about a board from a newer version, and keeps that with it until it is saved or another takes its place.</summary>
+    private void NoteVersion(BoardDocument board)
+    {
+        _savedByNewerVersion = board.SavedByNewerVersion;
+        if (_savedByNewerVersion)
+        {
+            Notifier.Notify(NewerVersionWarning, NoticeSeverity.Warning);
+        }
     }
 
     private void BecomeFile(string? path)
     {
         FilePath = path;
         IsDirty = false;
+        _savedByNewerVersion = false;
         _session.DocumentChanged();
     }
 

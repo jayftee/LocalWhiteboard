@@ -239,6 +239,32 @@ public sealed class BoardFileLeniencyTests
         Assert.Equal("lines", back.Look.Background);
     }
 
+    [Theory]
+    [InlineData("2")]
+    [InlineData("1.5")]
+    [InlineData("1e400")]
+    public void A_version_number_above_the_newest_understood_marks_the_board_as_from_a_newer_version(string version)
+    {
+        Assert.True(OpenWithVersion(version).SavedByNewerVersion);
+    }
+
+    [Theory]
+    [InlineData("1")]
+    [InlineData("0")]
+    [InlineData("\"2\"")]
+    [InlineData("null")]
+    [InlineData("[2]")]
+    public void Any_other_version_value_does_not_mark_the_board_and_the_rest_of_the_file_is_read(string version)
+    {
+        var back = OpenWithVersion(version);
+
+        Assert.False(back.SavedByNewerVersion);
+        Assert.Equal("lines", back.Look.Background);
+    }
+
+    private static BoardDocument OpenWithVersion(string version) =>
+        BoardFiles.Open("{\"format\":\"local-whiteboard\",\"version\":" + version + ",\"bg\":\"lines\"}");
+
     /// <summary>Opens a file whose bytes are the two texts with a broken UTF-8 sequence between them.</summary>
     private static BoardDocument OpenWithBadBytes(string before, string after) =>
         BoardFiles.Reader.Read(new ReadOnlyMemory<byte>([.. Encoding.UTF8.GetBytes(before), 0xC3, 0x28, .. Encoding.UTF8.GetBytes(after)]));

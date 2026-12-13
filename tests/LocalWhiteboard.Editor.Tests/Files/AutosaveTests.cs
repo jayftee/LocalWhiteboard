@@ -206,6 +206,50 @@ public sealed class AutosaveTests : IDisposable
         Assert.Empty(_harness.Dialogs.Confirmations);
     }
 
+    [Fact]
+    public void Launch_restores_an_autosave_from_a_newer_version_with_a_warning_that_saving_it_may_lose_content()
+    {
+        _harness.Folders.Autosave.Write(Autosave(null) with { SavedByNewerVersion = true });
+
+        Assert.True(Document.StartAsync(null).IsCompletedSuccessfully);
+
+        Assert.Single(_harness.Session.Board.Objects);
+        Assert.Equal(
+            [
+                ("Restored your last session", NoticeSeverity.Informational),
+                ("This board was saved by a newer version of Local Whiteboard. Saving it may lose content.", NoticeSeverity.Warning),
+            ],
+            _harness.Notifier.Notices);
+    }
+
+    [Fact]
+    public void A_restored_board_from_a_newer_version_is_still_marked_as_such_in_the_next_autosave()
+    {
+        _harness.Folders.Autosave.Write(Autosave(SavedSource()) with { SavedByNewerVersion = true, Unsaved = false });
+        Assert.True(Document.StartAsync(null).IsCompletedSuccessfully);
+
+        _harness.Session.ToggleSnap();
+        _harness.Clock.Advance(_delay);
+
+        Assert.True(TestFolders.Read(AutosavePath).SavedByNewerVersion);
+    }
+
+    [Fact]
+    public void An_opened_board_from_a_newer_version_is_marked_as_such_in_the_autosave_until_it_is_saved()
+    {
+        var board = _harness.Folders.SaveBoard("boards", "Plan.localwhiteboard", Autosave(null) with { SavedByNewerVersion = true });
+        Assert.True(Document.OpenFileAsync(board).IsCompletedSuccessfully);
+        _harness.Session.ToggleSnap();
+        _harness.Clock.Advance(_delay);
+        Assert.True(TestFolders.Read(AutosavePath).SavedByNewerVersion);
+
+        Assert.True(Document.SaveAsync().IsCompletedSuccessfully);
+        _harness.Clock.Advance(_delay);
+
+        Assert.False(TestFolders.Read(board).SavedByNewerVersion);
+        Assert.False(TestFolders.Read(AutosavePath).SavedByNewerVersion);
+    }
+
     private static BoardDocument Autosave(string? sourceFile) => new([Boxes.Filled(0, 0, 10, 10)], TestBoards.NoAssets) { SourceFile = sourceFile };
 
     private string SavedSource() => _harness.Folders.SaveBoard("boards", "Plan.localwhiteboard", new BoardDocument([], TestBoards.NoAssets));

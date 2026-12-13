@@ -27,6 +27,12 @@ public sealed record BoardDocument(IReadOnlyList<BoardObject> Objects, IReadOnly
     public bool? Unsaved { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether a newer version of the app saved the board, so that what was read may not be all of
+    /// it. Writing such a document gives it a version higher than the app understands, which keeps the mark in the autosave.
+    /// </summary>
+    public bool SavedByNewerVersion { get; init; }
+
+    /// <summary>
     /// Gets how many entries in the file were damaged or unknown, and left out when it was opened: objects, and groups that
     /// were damaged or did not hold up.
     /// </summary>

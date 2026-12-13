@@ -240,6 +240,8 @@ Toggled by G or a toolbar button, and **saved with the board**.
 - **Opening**:
   - Files over 400 MB, or over any board limit, are refused with an explanation.
   - Damaged objects are skipped and counted ("N damaged object(s) … were left out").
+  - A board saved by a newer version of the app opens with a warning that saving it may lose content (section 4). So
+    does a restored autosave from a newer version.
   - Reading and parsing run on a worker thread.
 - **Saving** is atomic: it writes to `<file>.saving`, flushes to disk with write-through, then renames over the target.
   It runs on a worker thread from an immutable snapshot.
@@ -334,7 +336,7 @@ object at a time, so huge boards don't need a full DOM. Each pen point is writte
 ```jsonc
 {
   "format": "local-whiteboard",          // required: anything else is refused
-  "version": 1,                          // the file's layout, not the app's version
+  "version": 1,                          // the file's layout, not the app's version; see "Newer versions" below
   "appUrl": "https://github.com/jayftee/LocalWhiteboard",  // where to get the app; written, never read
   "objs": [
     { "id": "…", "type": "stroke", "tool": "pen|pencil|highlighter", "color": "#rrggbb", "width": 4, "alpha": 1,
@@ -381,6 +383,11 @@ Reading is lenient:
   left with fewer than two members, or inside itself, is dropped and counted as a skipped object is; so is a group whose
   entry is damaged, whose id is an object's, or whose id an earlier group already has. A group that is dropped claims no
   members, so a later group can still have them.
+
+**Newer versions.** The app understands version 1. A file whose `version` is a higher number opens with the same lenient
+reading, and with a warning that saving it may lose content; without a `version`, or with one that is not a number, there
+is no warning. Until the board is saved, the autosave of such a board is written with version 2, so it is warned about
+again when it is restored.
 
 The MIME type in a data URL is sniffed from magic bytes (JPEG, GIF, BMP, else PNG). It is ignored on read.
 

@@ -73,6 +73,18 @@ public sealed class BoardFileReader
 
     private static string? TextValue(ref Utf8JsonReader reader) => reader.TokenType == JsonTokenType.String ? reader.GetString() : null;
 
+    /// <summary>A value that is not a number says nothing about the version, and is stepped over like any damaged value.</summary>
+    private static bool IsNewerVersion(ref Utf8JsonReader reader)
+    {
+        if (reader.TokenType == JsonTokenType.Number)
+        {
+            return reader.TryGetDouble(out var version) && version > BoardFile.NewestVersion;
+        }
+
+        reader.Skip();
+        return false;
+    }
+
     private static bool? FlagValue(ref Utf8JsonReader reader) => reader.TokenType switch
     {
         JsonTokenType.True => true,
@@ -104,6 +116,7 @@ public sealed class BoardFileReader
         switch (name)
         {
             case "format": parts.Format = TextValue(ref reader); break;
+            case "version": parts.SavedByNewerVersion = IsNewerVersion(ref reader); break;
             case "bg": parts.Background = TextValue(ref reader); break;
             case "sourceFile": parts.SourceFile = TextValue(ref reader); break;
             case "dark": parts.Dark = FlagValue(ref reader); break;
@@ -171,6 +184,8 @@ public sealed class BoardFileReader
 
         public bool Snap { get; set; }
 
+        public bool SavedByNewerVersion { get; set; }
+
         public bool? Unsaved { get; set; }
 
         public BoardView View { get; set; } = BoardView.Default;
@@ -196,6 +211,7 @@ public sealed class BoardFileReader
                 Look = new BoardLook(Background ?? BoardLook.DefaultBackground, Dark ?? false, Snap),
                 SourceFile = SourceFile,
                 Unsaved = Unsaved,
+                SavedByNewerVersion = SavedByNewerVersion,
                 SkippedObjects = _skippedObjects + skippedGroups,
             };
         }
