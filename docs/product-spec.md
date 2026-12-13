@@ -75,12 +75,15 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
   - With Shift, the direction from the other end is held to a multiple of 15°, as when drawing.
   - One drag is one undo step, and Escape cancels it. A move that would take the line past the workspace edge is
     ignored, as for a resize. An end let go 4 screen px or less from the other leaves the line as it was.
+  - The dragged end snaps and attaches to anchors (see **Anchors**). Until the pointer has moved more than 4 screen px,
+    an attached end stays on its anchor and a free end does not jump to one.
   - The pointer over an end handle, and during the drag, is the move cursor.
 - **Node handles**: a multi-line selected alone has a handle on each of its nodes, and neither resize handles nor the
   rotation handle. Segments have no handles, there is no selected node, and no key acts on one.
   - Dragging a handle moves that node alone, an end included, and the two segments that meet there follow. Snap to grid,
     undo, Escape, the workspace edge and the shortest length kept work as for an end handle; the length is that of the
-    whole path.
+    whole path. The end nodes snap and attach to anchors as the ends of a straight line do; a node between them never
+    attaches.
   - Alt+click on a segment, away from its nodes, adds a node there, on the grid when Snap to grid is on, as one undo
     step. None is added where that would put it on the end of its segment. A multi-line holds at most 100 nodes between its
     ends; one more is refused with a notice.
@@ -99,18 +102,19 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
   - A rectangle, ellipse, diamond, note, text and picture have one at the middle of each side of the frame, turned with
     the object. A triangle has its top corner, the middle of each slanted side and the middle of its base. Strokes,
     lines, arrows and groups have none; an object inside a group can be attached to.
-  - While a start or end is being drawn and comes within 12 screen px of an anchor, it jumps onto it and the anchor is
-    highlighted; farther than that lets go. Releasing while snapped attaches the end. The nearer anchor wins, and at
-    equal distance the frontmost object's. An object's anchors are shown while the start or end is within that distance
-    of its bounds.
-  - It works with Snap to grid on or off, and wins over it. Shift's 15° constraint applies only when neither end
-    attaches. Both ends may attach to one object, on different anchors.
+  - While a start or end is being drawn or dragged and comes within 12 screen px of an anchor, it jumps onto it and the
+    anchor is highlighted; farther than that lets go. Releasing while snapped attaches the end. The nearer anchor wins,
+    and at equal distance the frontmost object's. An object's anchors are shown while the start or end is within that
+    distance of its bounds.
+  - It works with Snap to grid on or off, and wins over it. Both ends may attach to one object, on different anchors.
+  - While drawing, Shift's 15° constraint applies only when neither end attaches. While dragging an end, it never pulls
+    that end off an anchor.
 - **Following**: after any change to an object, every attached end is put back on its anchor, live during a gesture and
   as part of the same undo step.
   - The nodes between the ends stay, unless both ends move by the same offset, which moves the whole path. They stay
     too when moving them would take the path past the workspace edge.
   - Moving or nudging a line detaches each end whose object is not moving with it. Dragging an attached end, by its end
-    or node handle, detaches it.
+    or node handle, moves it to another anchor or, away from every anchor, detaches it.
   - An end whose object is removed stays where it is, free. A copy of a line has both ends free.
 - **Resizing**:
   - One object resizes along its own sides at any angle, with the opposite shape handle (the opposite corner, or the

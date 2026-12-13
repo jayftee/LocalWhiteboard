@@ -18,7 +18,7 @@ internal sealed class LineEndGesture : HandleDragGesture
     /// <param name="end">The end whose handle was pressed.</param>
     /// <param name="press">Where the press was, on the board.</param>
     public LineEndGesture(EditorSession session, LineObject original, LineEnd end, (float X, float Y) press)
-        : base(session, original.PositionOf(end), press)
+        : base(session, original, end, original.PositionOf(end), press)
     {
         _original = original;
         _end = end;
@@ -26,11 +26,11 @@ internal sealed class LineEndGesture : HandleDragGesture
     }
 
     /// <inheritdoc/>
-    protected override BoardObject MovedTo((float X, float Y) place, Modifiers modifiers) =>
-        _original.WithEnd(_end, modifiers.HasFlag(Modifiers.Shift) ? AngleConstraint.Apply(_fixedEnd, place) : place).Detached(_end);
+    protected override LinkObject MovedTo((float X, float Y) place, Modifiers modifiers) =>
+        _original.WithEnd(_end, modifiers.HasFlag(Modifiers.Shift) ? AngleConstraint.Apply(_fixedEnd, place) : place);
 
     /// <inheritdoc/>
-    protected override float LengthOf(BoardObject moved)
+    protected override float LengthOf(LinkObject moved)
     {
         var (start, end) = ((LineObject)moved).Ends();
         return GeometryMath.Hypot(end.X - start.X, end.Y - start.Y);

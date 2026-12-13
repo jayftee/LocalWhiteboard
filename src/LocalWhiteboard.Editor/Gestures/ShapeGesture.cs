@@ -50,12 +50,9 @@ internal sealed class ShapeGesture : IGesture
     public IReadOnlyList<BoardObject>? ShownObjects => null;
 
     /// <inheritdoc/>
-    public AnchorMarks? Anchors => _preview is LinkObject link ? MarksFor(link) : null;
+    public AnchorMarks? Anchors => _preview is LinkObject link ? AnchorMarks.Around(_session.Board.Objects, link, _session.Viewport.View.Scale, LineEnd.Start, LineEnd.End) : null;
 
     private bool IsLink => LinkObject.IsLinkKind(_kind);
-
-    /// <summary>Gets how near an anchor a start or end snaps to it, on the board.</summary>
-    private float AnchorReach => AnchorSnap.ReachPixels / _session.Viewport.View.Scale;
 
     /// <inheritdoc/>
     public void Move(PointerInput input)
@@ -90,7 +87,7 @@ internal sealed class ShapeGesture : IGesture
     private ((float X, float Y) Point, Attachment? Attachment) PlaceFor(PointerInput input, Attachment? taken)
     {
         var point = _session.Viewport.ToBoard(input.Position);
-        if (IsLink && AnchorSnap.Nearest(_session.Board.Objects, point, AnchorReach, taken) is { } hit)
+        if (IsLink && AnchorSnap.Nearest(_session.Board.Objects, point, AnchorMarks.ReachOn(_session.Viewport.View.Scale), taken) is { } hit)
         {
             return (hit.Position, hit.Attachment);
         }
@@ -101,20 +98,6 @@ internal sealed class ShapeGesture : IGesture
     /// <summary>A start that jumped onto an anchor is away from the pointer, so the pointer itself has to have moved.</summary>
     private bool HasTravelled(PointerInput release) =>
         GeometryMath.Hypot(release.Position.X - _pressedAt.X, release.Position.Y - _pressedAt.Y) > MinScreenLength;
-
-    private AnchorMarks? MarksFor(LinkObject link)
-    {
-        (float X, float Y) start = link.PositionOf(LineEnd.Start), end = link.PositionOf(LineEnd.End);
-        var shownAnchors = AnchorSnap.Around(_session.Board.Objects, [start, end], AnchorReach);
-        if (shownAnchors.Count == 0)
-        {
-            return null;
-        }
-
-        return new AnchorMarks(
-            shownAnchors,
-            [.. Enum.GetValues<LineEnd>().Where(which => link.Attachments.At(which) is not null).Select(link.PositionOf)]);
-    }
 
     private (float X, float Y) Constrained((float X, float Y) end)
     {

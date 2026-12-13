@@ -20,26 +20,28 @@ internal sealed class NodeGesture : HandleDragGesture
     /// <param name="node">The node whose handle was pressed.</param>
     /// <param name="press">Where the press was, on the board.</param>
     public NodeGesture(EditorSession session, MultiLineObject original, int node, (float X, float Y) press)
-        : base(session, original.Nodes[node], press)
+        : base(session, original, EndAt(original, node), original.Nodes[node], press)
     {
         _original = original;
         _node = node;
     }
 
     /// <inheritdoc/>
-    protected override BoardObject MovedTo((float X, float Y) place, Modifiers modifiers)
-    {
-        var moved = _original.WithNodeMoved(_node, modifiers.HasFlag(Modifiers.Shift) && IsBeyondASlip(place) ? Constrained(place) : place);
-        if (_original.IsBetweenEnds(_node))
-        {
-            return moved;
-        }
-
-        return moved.Detached(_node == 0 ? LineEnd.Start : LineEnd.End);
-    }
+    protected override LinkObject MovedTo((float X, float Y) place, Modifiers modifiers) =>
+        _original.WithNodeMoved(_node, modifiers.HasFlag(Modifiers.Shift) && IsBeyondASlip(place) ? Constrained(place) : place);
 
     /// <inheritdoc/>
-    protected override float LengthOf(BoardObject moved) => ((MultiLineObject)moved).PathLength;
+    protected override float LengthOf(LinkObject moved) => ((MultiLineObject)moved).PathLength;
+
+    private static LineEnd? EndAt(MultiLineObject multiLine, int node)
+    {
+        if (multiLine.IsBetweenEnds(node))
+        {
+            return null;
+        }
+
+        return node == 0 ? LineEnd.Start : LineEnd.End;
+    }
 
     private bool IsBeyondASlip((float X, float Y) place)
     {
