@@ -52,8 +52,7 @@ internal sealed class ShapeGesture : IGesture
     /// <inheritdoc/>
     public void Release(PointerInput input)
     {
-        var screenLength = GeometryMath.Hypot(_preview.X2 - _preview.X1, _preview.Y2 - _preview.Y1) * _session.Viewport.View.Scale;
-        if (screenLength > MinScreenLength)
+        if (IsLongEnough(GeometryMath.Hypot(_preview.X2 - _preview.X1, _preview.Y2 - _preview.Y1), _session.Viewport.View.Scale))
         {
             _session.Board.Add(_preview);
         }
@@ -63,6 +62,12 @@ internal sealed class ShapeGesture : IGesture
     public void Cancel()
     {
     }
+
+    /// <summary>Whether a length on the board is longer on the screen than <see cref="MinScreenLength"/>.</summary>
+    /// <param name="length">The length, on the board.</param>
+    /// <param name="zoom">The view's zoom.</param>
+    /// <returns>True when it is long enough to keep.</returns>
+    internal static bool IsLongEnough(float length, float zoom) => length * zoom > MinScreenLength;
 
     private (float X, float Y) BoardPointOf(PointerInput input)
     {

@@ -149,10 +149,10 @@ public sealed class SelectTool : ITool
 
         var zoom = session.Viewport.View.Scale;
         var node = SelectionBox.Of([multiLine])?.NodeAt(point, zoom, HandleRadiusPixels);
-        if (node is { } between && between > 0 && between < multiLine.Nodes.Count - 1)
+        if (node is { } index && multiLine.IsBetweenEnds(index))
         {
-            var removed = multiLine.WithNodeRemoved(between);
-            if (removed.PathLength * zoom > ShapeGesture.MinScreenLength)
+            var removed = multiLine.WithNodeRemoved(index);
+            if (ShapeGesture.IsLongEnough(removed.PathLength, zoom))
             {
                 Reshape(session, removed);
             }

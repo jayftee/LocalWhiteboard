@@ -66,7 +66,7 @@ internal abstract class HandleDragGesture : IGesture
     /// <inheritdoc/>
     public void Release(PointerInput input)
     {
-        if (_moved is not null && LengthOf(_moved) * _session.Viewport.View.Scale > ShapeGesture.MinScreenLength)
+        if (_moved is not null && IsLongEnough(LengthOf(_moved)))
         {
             _working.Commit();
         }
@@ -87,6 +87,11 @@ internal abstract class HandleDragGesture : IGesture
     /// <param name="moved">The object.</param>
     /// <returns>The length.</returns>
     protected abstract float LengthOf(BoardObject moved);
+
+    /// <summary>Whether a length on the board is longer on the screen than the shortest drawing one would keep.</summary>
+    /// <param name="length">The length, on the board.</param>
+    /// <returns>True when it is.</returns>
+    protected bool IsLongEnough(float length) => ShapeGesture.IsLongEnough(length, _session.Viewport.View.Scale);
 
     private (float X, float Y) PlaceFor(PointerInput input)
     {

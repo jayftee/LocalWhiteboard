@@ -129,13 +129,21 @@ public sealed class MultiLineObject : SpanObject
         return Through([.. _nodes[..segment], position, .. _nodes[segment..]], Id);
     }
 
+    /// <summary>Whether a node is one of those between the two ends.</summary>
+    /// <param name="node">The index of the node in <see cref="Nodes"/>.</param>
+    /// <returns>True when it is neither end.</returns>
+    public bool IsBetweenEnds(int node) => node > 0 && node < _nodes.Length - 1;
+
     /// <summary>A copy without one of the nodes between the ends, its two neighbours joined by one segment.</summary>
     /// <param name="node">The index of the node in <see cref="Nodes"/>; an end cannot be removed.</param>
     /// <returns>The copy.</returns>
     public MultiLineObject WithNodeRemoved(int node)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(node, 1);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(node, _nodes.Length - 1);
+        if (IsBetweenEnds(node) == false)
+        {
+            throw new ArgumentOutOfRangeException(nameof(node), node, "Only a node between the ends can be removed.");
+        }
+
         return Through([.. _nodes[..node], .. _nodes[(node + 1)..]], Id);
     }
 

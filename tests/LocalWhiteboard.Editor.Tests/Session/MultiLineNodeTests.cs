@@ -315,13 +315,16 @@ public sealed class MultiLineNodeTests : IDisposable
         AssertUnchanged(staircase);
     }
 
-    [Fact]
-    public void Ctrl_Alt_click_on_a_node_of_a_multi_line_that_is_not_selected_only_selects_it()
+    [Theory]
+    [InlineData(100, 180)]
+    [InlineData(100, 100)]
+    [InlineData(150, 180)]
+    public void Ctrl_Alt_click_on_a_multi_line_that_is_not_selected_only_selects_it(float across, float down)
     {
         var staircase = Selected(Staircase());
         _harness.Session.Selection.Clear();
 
-        _harness.Click(100, 180, Modifiers.Control | Modifiers.Alt);
+        _harness.Click(across, down, Modifiers.Control | Modifiers.Alt);
 
         AssertUnchanged(staircase);
         Assert.Equal([staircase.Id], _harness.Session.Selection);
@@ -348,6 +351,27 @@ public sealed class MultiLineNodeTests : IDisposable
         _harness.Click(200, 100, Modifiers.Control | Modifiers.Alt);
 
         AssertUnchanged(loop);
+    }
+
+    [Fact]
+    public void Ctrl_Alt_click_removes_a_node_from_a_full_line()
+    {
+        Selected(WithNodesBetween(100));
+
+        _harness.Click(300, 100, Modifiers.Control | Modifiers.Alt);
+
+        Assert.Equal(101, Single().Nodes.Count);
+        Assert.Empty(_harness.Notifier.Notices);
+    }
+
+    [Fact]
+    public void A_Shift_click_that_slips_by_a_pixel_does_not_throw_the_node_to_a_right_angle()
+    {
+        Selected(new MultiLineObject(ShapeKind.MultiLine, new ShapeCorners(100, 180, 300, 300), [(200, 200)], new ShapeAppearance(TestColors.Red, 4f, Fill: false)));
+
+        _harness.Drag((200, 200), (201, 200), Modifiers.Shift);
+
+        Assert.Equal((201f, 200f), Single().Nodes[1]);
     }
 
     [Theory]

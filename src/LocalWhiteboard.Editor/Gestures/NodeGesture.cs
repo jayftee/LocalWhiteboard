@@ -1,3 +1,4 @@
+using LocalWhiteboard.Domain.Geometry;
 using LocalWhiteboard.Domain.Objects;
 using LocalWhiteboard.Editor.Input;
 using LocalWhiteboard.Editor.Session;
@@ -27,10 +28,16 @@ internal sealed class NodeGesture : HandleDragGesture
 
     /// <inheritdoc/>
     protected override BoardObject MovedTo((float X, float Y) place, Modifiers modifiers) =>
-        _original.WithNodeMoved(_node, modifiers.HasFlag(Modifiers.Shift) ? Constrained(place) : place);
+        _original.WithNodeMoved(_node, modifiers.HasFlag(Modifiers.Shift) && IsBeyondASlip(place) ? Constrained(place) : place);
 
     /// <inheritdoc/>
     protected override float LengthOf(BoardObject moved) => ((MultiLineObject)moved).PathLength;
+
+    private bool IsBeyondASlip((float X, float Y) place)
+    {
+        var (originX, originY) = _original.Nodes[_node];
+        return IsLongEnough(GeometryMath.Hypot(place.X - originX, place.Y - originY));
+    }
 
     private (float X, float Y) Constrained((float X, float Y) place)
     {

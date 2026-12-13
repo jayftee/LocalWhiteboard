@@ -86,10 +86,12 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
     ends; one more is refused with a notice.
   - Ctrl+Alt+click on a node between the ends removes it and joins its two neighbours with one segment, as one undo
     step. The ends are never removed, and a node stays when the path left without it would be 4 screen px long or less.
-    Ctrl+Alt+click elsewhere on that multi-line does nothing: the path is unchanged and the line stays selected.
+    Ctrl+Alt+click elsewhere on that multi-line does nothing: the path is unchanged and the line stays selected. A drag
+    that starts this way neither moves nor copies it.
   - With Shift, a dragged node between two segments goes to the nearer of the two places that make one segment horizontal
     and the other vertical; where its neighbours are level with or upright to each other there is no such place, and the
-    node follows the pointer. A dragged end node holds its segment to a multiple of 15°. With Snap to grid on, the grid
+    node follows the pointer. A dragged end node holds its segment to a multiple of 15°. Shift holds nothing until the node is more than 4 screen px
+    from where it was, so a slip during a Shift+click does not throw it. With Snap to grid on, the grid
     applies first, as for a line end.
   - On a multi-line that is not the only thing selected, neither click does anything of its own, and nor does Alt+click
     with Shift or Ctrl held as well.
