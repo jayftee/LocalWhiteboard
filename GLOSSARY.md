@@ -15,8 +15,8 @@ The bounded square of the board where objects may exist; nothing can be drawn, m
 _Avoid_: World, infinite canvas
 
 **Object**:
-One thing on the board: a stroke, a shape, a text, a note or a picture. Each keeps its identity through every change made
-to it.
+One thing on the board: a stroke, a shape, a line, a text, a note or a picture. Each keeps its identity through every
+change made to it.
 _Avoid_: Piece, item, element
 
 **Snapshot**:
@@ -50,8 +50,13 @@ Freehand ink drawn with the pen, pencil or highlighter: a line through the point
 _Avoid_: Path, scribble, drawing
 
 **Shape**:
-A rectangle, ellipse, triangle, diamond, line or arrow, defined by two corners or two ends.
+A rectangle, ellipse, triangle or diamond, defined by two opposite corners.
 _Avoid_: Figure, primitive
+
+**Line**:
+A straight segment between two ends. An arrow is a line with a head at its second end. A line is not a shape, though the
+Shape tool draws both.
+_Avoid_: Segment, linear shape
 
 **Text**:
 Free-standing words on the board with no box drawn around them, either one unwrapped block or wrapped at a wrap width.
