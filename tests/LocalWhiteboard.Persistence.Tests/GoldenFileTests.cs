@@ -12,7 +12,7 @@ namespace LocalWhiteboard.Persistence.Tests;
 /// </summary>
 public sealed class GoldenFileTests
 {
-    public static TheoryData<string> Boards => ["strokes", "shapes", "texts", "notes", "pictures", "groups"];
+    public static TheoryData<string> Boards => ["strokes", "shapes", "texts", "notes", "pictures", "groups", "multilines"];
 
     [Fact]
     public void The_groups_board_opens_with_a_group_nested_in_another()
@@ -25,6 +25,17 @@ public sealed class GoldenFileTests
         Assert.Equal([ids[0], ids[1]], inner.MemberIds);
         Assert.Equal([inner.Id, ids[2]], outer.MemberIds);
         Assert.Equal(outer.Id, board.Grouping.OutermostOf(ids[0]));
+    }
+
+    [Fact]
+    public void The_multilines_board_opens_with_the_nodes_of_each_path()
+    {
+        var paths = Open("multilines").Objects.Cast<MultiLineObject>().ToArray();
+
+        Assert.Equal([ShapeKind.MultiLine, ShapeKind.MultiArrow, ShapeKind.MultiArrow], paths.Select(path => path.Kind));
+        Assert.Equal([(0f, 0f), (100f, 0f), (100f, 80.5f), (220f, 140f)], paths[0].Nodes);
+        Assert.Equal([(300f, 40f), (360.25f, -20f), (420f, 40f), (360f, 100f), (300f, 40f)], paths[1].Nodes);
+        Assert.Equal([(0f, 200f), (150f, 260f)], paths[2].Nodes);
     }
 
     [Theory]
@@ -57,11 +68,13 @@ public sealed class GoldenFileTests
     }
 
     [Fact]
-    public void The_shapes_board_opens_with_every_kind_of_shape()
+    public void The_shapes_board_opens_with_every_closed_shape_and_straight_line()
     {
         var shapes = Open("shapes").Objects.Cast<SpanObject>().ToArray();
 
-        Assert.Equal(Enum.GetValues<ShapeKind>(), shapes.Select(shape => shape.Kind));
+        Assert.Equal(
+            [ShapeKind.Rectangle, ShapeKind.Ellipse, ShapeKind.Triangle, ShapeKind.Diamond, ShapeKind.Line, ShapeKind.Arrow],
+            shapes.Select(shape => shape.Kind));
         Assert.Equal([true, false, true, false, false, false], shapes.Select(shape => shape.Fill));
         Assert.Equal(new ShapeCorners(200, 150, 80, 220), shapes[5].Corners);
         Assert.Equal(2.5f, shapes[5].Width);

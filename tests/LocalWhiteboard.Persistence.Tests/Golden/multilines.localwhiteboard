@@ -1,0 +1,60 @@
+{
+    "format": "local-whiteboard",
+    "version": 2,
+    "appUrl": "https://github.com/jayftee/LocalWhiteboard",
+    "objs": [
+        {
+            "id": "5f0c2a1e-7b34-4f7a-9d52-3c1a8e6b0f11",
+            "type": "shape",
+            "kind": "multiline",
+            "x1": 0,
+            "y1": 0,
+            "x2": 220,
+            "y2": 140,
+            "color": "#e03131",
+            "width": 3,
+            "fill": false,
+            "pts": [
+                [100, 0],
+                [100, 80.5]
+            ]
+        },
+        {
+            "id": "a1d7e9b4-2c68-4e05-8f3a-6b92d4c01e22",
+            "type": "shape",
+            "kind": "multiarrow",
+            "x1": 300,
+            "y1": 40,
+            "x2": 300,
+            "y2": 40,
+            "color": "#1971c2",
+            "width": 4,
+            "fill": false,
+            "pts": [
+                [360.25, -20],
+                [420, 40],
+                [360, 100]
+            ]
+        },
+        {
+            "id": "c48b1f73-9e20-4a6d-b5c7-d0f3a82e5933",
+            "type": "shape",
+            "kind": "multiarrow",
+            "x1": 0,
+            "y1": 200,
+            "x2": 150,
+            "y2": 260,
+            "color": "#2f9e44",
+            "width": 2.5,
+            "fill": false
+        }
+    ],
+    "assets": {},
+    "view": {
+        "tx": 0,
+        "ty": 0,
+        "s": 1
+    },
+    "bg": "dots",
+    "dark": false
+}

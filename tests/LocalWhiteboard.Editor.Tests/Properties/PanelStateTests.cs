@@ -50,6 +50,8 @@ public sealed class PanelStateTests : IDisposable
     [InlineData("diamond", "colour width fill")]
     [InlineData("line", "colour width fill")]
     [InlineData("arrow", "colour width fill")]
+    [InlineData("multi-line", "colour width")]
+    [InlineData("multi-arrow", "colour width")]
     [InlineData("note", "note width text")]
     [InlineData("styled note", "note width text")]
     [InlineData("picture", "")]
@@ -97,6 +99,14 @@ public sealed class PanelStateTests : IDisposable
         _harness.SelectOnNewBoard(Specimens.Make("picture"), Specimens.Make("note"), Specimens.Make("rectangle"));
 
         Assert.Equal("colour note width fill text", GroupsShown(_harness.Session.PanelState));
+    }
+
+    [Fact]
+    public void A_multi_line_selected_first_does_not_decide_whether_the_fill_box_is_checked()
+    {
+        _harness.SelectOnNewBoard(Specimens.Make("multi-line"), Specimens.Make("rectangle"));
+
+        Assert.True(_harness.Session.PanelState.FillChecked);
     }
 
     [Fact]

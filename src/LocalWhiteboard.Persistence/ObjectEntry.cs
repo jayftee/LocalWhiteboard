@@ -22,6 +22,9 @@ internal sealed class ObjectEntry
     /// <summary>Gets the pen points under <c>pts</c>, or null when there is no array of points or one of them is damaged.</summary>
     public PenPoint[]? Points { get; private set; }
 
+    /// <summary>Gets a value indicating whether there is a <c>pts</c> value that could not be read as points.</summary>
+    public bool HasDamagedPoints { get; private set; }
+
     /// <summary>Gets the id written in the entry, or null when it is missing or not an id.</summary>
     public Guid? Id => _values.TryGetValue("id", out var value) && value.Unreadable is false && Guid.TryParse(value.Text, out var id) ? id : null;
 
@@ -43,12 +46,14 @@ internal sealed class ObjectEntry
             else if (key == "pts" && reader.TokenType == JsonTokenType.StartArray)
             {
                 entry.Points = ReadPoints(ref reader);
+                entry.HasDamagedPoints = entry.Points is null;
                 entry._values.Remove(key);
             }
             else
             {
                 entry._values[key] = ReadValue(ref reader);
                 entry.Points = key == "pts" ? null : entry.Points;
+                entry.HasDamagedPoints = key == "pts" || entry.HasDamagedPoints;
             }
         }
 

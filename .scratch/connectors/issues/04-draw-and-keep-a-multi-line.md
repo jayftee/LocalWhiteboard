@@ -14,16 +14,39 @@ by one drag as a single segment. The result is shown, picked, deleted, undone, s
 
 **Blocked by:** 01 (lines and arrows as their own kind of object).
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Reference:** `.scratch/connectors/spec.md`, stories 2–4 and 21; "Domain", "Drawing with the Shape tool" and "File
 format".
 
-- [ ] Both kinds are drawn from the Shape tool by one drag, with the same Shift and minimum-length rules as a line.
-- [ ] A path with several segments at any angle is drawn, hit-tested and bounded along its whole length.
-- [ ] A golden board with multi-lines that have nodes opens identically and re-saves the same.
-- [ ] A board without a multi-line is still written as version 1; if the warning of ticket 02 exists, version 2 counts as
+- [x] Both kinds are drawn from the Shape tool by one drag, with the same Shift and minimum-length rules as a line.
+- [x] A path with several segments at any angle is drawn, hit-tested and bounded along its whole length.
+- [x] A golden board with multi-lines that have nodes opens identically and re-saves the same.
+- [x] A board without a multi-line is still written as version 1; if the warning of ticket 02 exists, version 2 counts as
       understood.
-- [ ] A new ADR records that a multi-line is the exception to ADR 0007.
-- [ ] `GLOSSARY.md` gains "Multi-line" and "Node"; `docs/product-spec.md` describes the two kinds and the new file keys.
-- [ ] Meets the Definition of Done of `.scratch/local-whiteboard/spec.md`.
+- [x] A new ADR records that a multi-line is the exception to ADR 0007.
+- [x] `GLOSSARY.md` gains "Multi-line" and "Node"; `docs/product-spec.md` describes the two kinds and the new file keys.
+- [x] Meets the Definition of Done of `.scratch/local-whiteboard/spec.md`.
+
+## Comments
+
+**2026-12-13, closing:** the Domain has a fourth shape type, `MultiLineObject`, holding every node as a board position
+(ADR 0012). A board with one is written as version 2, and `BoardFile.NewestVersion` is 2. The golden board is
+`multilines.localwhiteboard`. The quality gate passes, and the two new buttons, a drawn multi-arrow and its handles were
+checked in the Release build. No UI-driver script was added; that is ticket 12.
+
+Choices the ticket did not settle:
+
+- The Fill box is not shown for a selection of only multi-lines, and they are saved with `"fill": false`.
+- A multi-line whose `"pts"` are damaged is skipped and counted, as a damaged stroke is, rather than straightened.
+- The buttons show `┌┘` and `↱`.
+
+For later tickets:
+
+- Rotating, moving and resizing several objects already carry the nodes; ticket 07 still has to test them. Marquee and
+  lasso still pick a multi-line by its bounds.
+- A multi-line selected alone rotates about the middle of the box round its nodes, which moves once they have, so
+  rotating there and back can leave it shifted (recorded in ADR 0012). Keeping one pivot would be a change of behaviour
+  to decide on.
+- Pressing a node handle moves the whole line until ticket 05.
+- Nothing limits the number of nodes yet. Ticket 05 should also settle what a file with more than 100 does.

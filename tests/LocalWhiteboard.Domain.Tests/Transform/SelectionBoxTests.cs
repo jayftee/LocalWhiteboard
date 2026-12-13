@@ -14,6 +14,8 @@ public sealed class SelectionBoxTests
 
     public static TheoryData<string> Kinds => Specimens.Names;
 
+    public static TheoryData<string> AngledKinds => [.. Specimens.AngledKinds];
+
     public static TheoryData<string, float> KindsAtAngles()
     {
         var data = new TheoryData<string, float>();
@@ -70,7 +72,7 @@ public sealed class SelectionBoxTests
     }
 
     [Theory]
-    [MemberData(nameof(Kinds))]
+    [MemberData(nameof(AngledKinds))]
     public void The_corner_points_of_a_rotated_box_are_the_corners_of_the_objects_outline(string kind)
     {
         var rotated = Specimens.Make(kind, 0.9f);

@@ -44,7 +44,7 @@ public static class BoardFileWriter
         using var writer = new Utf8JsonWriter(output, Options);
         writer.WriteStartObject();
         writer.WriteString("format", BoardFile.FormatName);
-        writer.WriteNumber("version", 1);
+        writer.WriteNumber("version", VersionFor(document));
         writer.WriteString("appUrl", BoardFile.AppUrl);
         var assetIds = WriteObjects(writer, document.Objects);
         WriteGroups(writer, document.Grouping);
@@ -63,6 +63,9 @@ public static class BoardFileWriter
             writer.Flush();
         }
     }
+
+    /// <summary>The oldest version that holds everything on the board.</summary>
+    private static int VersionFor(BoardDocument document) => document.Objects.Any(boardObject => boardObject is MultiLineObject) ? 2 : 1;
 
     private static List<string> WriteObjects(Utf8JsonWriter writer, IReadOnlyList<BoardObject> objects)
     {

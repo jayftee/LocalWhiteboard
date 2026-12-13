@@ -5,8 +5,9 @@ using LocalWhiteboard.Domain.Objects.Styles;
 namespace LocalWhiteboard.Domain.Objects;
 
 /// <summary>
-/// A shape spanned by two points: the corners of a closed shape (<see cref="ShapeObject"/>), or the ends of a line or arrow
-/// (<see cref="LineObject"/>). It is rotated about the middle of its frame (ADR 0007).
+/// A shape spanned by two points: the corners of a closed shape (<see cref="ShapeObject"/>), the ends of a line or arrow
+/// (<see cref="LineObject"/>), or the ends of a multi-line or multi-arrow (<see cref="MultiLineObject"/>). It is rotated
+/// about the middle of its frame (ADR 0007), except a multi-line, which has no angle (ADR 0012).
 /// </summary>
 public abstract class SpanObject : BoardObject
 {
@@ -75,9 +76,19 @@ public abstract class SpanObject : BoardObject
     /// <param name="appearance">How it looks.</param>
     /// <param name="id">The id to keep, or null for a new one.</param>
     /// <param name="angle">How far it is rotated about the middle of its frame.</param>
-    /// <returns>A <see cref="LineObject"/> for a line or arrow, otherwise a <see cref="ShapeObject"/>.</returns>
-    public static SpanObject Of(ShapeKind kind, ShapeCorners corners, ShapeAppearance appearance, Guid? id = null, float angle = 0f) =>
-        LineObject.IsLineKind(kind) ? new LineObject(kind, corners, appearance, id, angle) : new ShapeObject(kind, corners, appearance, id, angle);
+    /// <returns>
+    /// A <see cref="LineObject"/> for a line or arrow, a <see cref="MultiLineObject"/> of one segment, which has no angle,
+    /// for a multi-line or multi-arrow, otherwise a <see cref="ShapeObject"/>.
+    /// </returns>
+    public static SpanObject Of(ShapeKind kind, ShapeCorners corners, ShapeAppearance appearance, Guid? id = null, float angle = 0f)
+    {
+        if (MultiLineObject.IsMultiLineKind(kind))
+        {
+            return new MultiLineObject(kind, corners, [], appearance, id);
+        }
+
+        return LineObject.IsLineKind(kind) ? new LineObject(kind, corners, appearance, id, angle) : new ShapeObject(kind, corners, appearance, id, angle);
+    }
 
     /// <inheritdoc/>
     public override BoardObject Transformed(Affine transform, Guid? newId = null)
@@ -110,6 +121,11 @@ public abstract class SpanObject : BoardObject
     /// <inheritdoc/>
     protected override BoardObject Placed((float X, float Y) shift, float angle) =>
         Remade(new ShapeCorners(X1 + shift.X, Y1 + shift.Y, X2 + shift.X, Y2 + shift.Y), Appearance, Id, angle);
+
+    /// <summary>How long the head of an arrow of this line width is: four line widths, but at least 14.</summary>
+    /// <param name="width">The line width.</param>
+    /// <returns>The length.</returns>
+    private protected static float HeadLengthFor(float width) => MathF.Max(14f, width * 4f);
 
     /// <summary>A shape of the same type and kind with these values.</summary>
     /// <param name="corners">Its two corners, or its two ends.</param>

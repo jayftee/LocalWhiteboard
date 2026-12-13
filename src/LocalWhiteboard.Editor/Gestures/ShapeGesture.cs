@@ -72,7 +72,7 @@ internal sealed class ShapeGesture : IGesture
 
     private (float X, float Y) Constrained((float X, float Y) end)
     {
-        if (_preview is LineObject)
+        if (_preview is LineObject or MultiLineObject)
         {
             return AngleConstraint.Apply(_start, end);
         }

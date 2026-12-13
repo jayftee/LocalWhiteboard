@@ -85,6 +85,25 @@ public sealed class BoardRendererTests
     }
 
     [GraphicsFact]
+    public void AMultiArrowIsDrawnAlongEverySegmentWithItsHeadAlongTheLastThatHasALength()
+    {
+        var arrow = new MultiLineObject(
+            ShapeKind.MultiArrow,
+            new ShapeCorners(20, 40, 120, 160),
+            new (float X, float Y)[] { (120, 40), (120, 160) },
+            new ShapeAppearance(new Rgb(0, 0, 0), 4, Fill: false));
+        using var canvas = new Offscreen();
+
+        canvas.Draw(session => NewRenderer().Draw(session, arrow), Offscreen.White);
+
+        Assert.Equal(_black, canvas.PixelAt(70, 40));
+        Assert.Equal(_black, canvas.PixelAt(120, 100));
+        Assert.Equal(_black, canvas.PixelAt(113, 146));
+        Assert.Equal(_black, canvas.PixelAt(127, 146));
+        Assert.Equal(Offscreen.White, canvas.PixelAt(70, 100));
+    }
+
+    [GraphicsFact]
     public void OnADarkBoardTheDefaultInkIsDrawnNearWhite()
     {
         var renderer = NewRenderer();

@@ -112,14 +112,14 @@ public sealed record PanelState
             ShowsColor = drawsInColor || selectedObjects.Any(boardObject => boardObject.PrimaryColor is not null),
             ShowsNoteColor = tool == NoteTool.Instance || selectedObjects.Any(boardObject => boardObject is NoteObject),
             ShowsWidth = drawsInColor || selectedObjects.Any(boardObject => boardObject is StrokeObject or SpanObject or TextObject or NoteObject),
-            ShowsFill = tool == ShapeTool.Instance || selectedObjects.Any(boardObject => boardObject is SpanObject),
+            ShowsFill = tool == ShapeTool.Instance || selectedObjects.Any(CanBeFilled),
             ShowsText = session.TextEdit.StyleApplies,
             ShowsActions = selectedObjects.Count > 0,
             CanAlign = tool.Picks && session.Commands.CanAlign,
             CanDistribute = tool.Picks && session.Commands.CanDistribute,
             CanGroup = tool.Picks && session.Commands.CanGroup,
             CanUngroup = tool.Picks && session.Commands.CanUngroup,
-            FillChecked = selectedObjects.OfType<SpanObject>().FirstOrDefault()?.Fill ?? settings.ShapeFill,
+            FillChecked = selectedObjects.Where(CanBeFilled).Cast<SpanObject>().FirstOrDefault()?.Fill ?? settings.ShapeFill,
             Width = settings.Width,
             TextStyle = session.TextEdit.CurrentStyle,
             ActiveSwatch = Palettes.SwatchOf(Palettes.Main, activeColor),
@@ -133,6 +133,8 @@ public sealed record PanelState
             Background = session.Look.Background,
         };
     }
+
+    private static bool CanBeFilled(BoardObject boardObject) => boardObject is SpanObject and not MultiLineObject;
 
     private static Rgb NoteColorShown(IReadOnlyList<BoardObject> selectedObjects, ToolSettings settings) =>
         selectedObjects.OfType<NoteObject>().Select(note => note.Color).FirstOrDefault(settings.NoteColor);

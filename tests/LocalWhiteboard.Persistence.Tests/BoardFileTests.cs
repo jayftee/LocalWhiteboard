@@ -373,7 +373,7 @@ public sealed class BoardFileTests
                 .. Enum.GetValues<ShapeKind>().Select(kind => (BoardObject)SpanObject.Of(kind, new ShapeCorners(0, 0, 5, 5), new ShapeAppearance(_red, 2, false))),
             ]);
 
-        foreach (var name in new[] { "\"pen\"", "\"pencil\"", "\"highlighter\"", "\"rect\"", "\"ellipse\"", "\"triangle\"", "\"diamond\"", "\"line\"", "\"arrow\"" })
+        foreach (var name in new[] { "\"pen\"", "\"pencil\"", "\"highlighter\"", "\"rect\"", "\"ellipse\"", "\"triangle\"", "\"diamond\"", "\"line\"", "\"arrow\"", "\"multiline\"", "\"multiarrow\"" })
         {
             Assert.Contains(name, json, StringComparison.Ordinal);
         }

@@ -35,7 +35,7 @@ There are 11 tools. Exactly one is active, and its toolbar button is checked. Th
 | Pencil | N | Ink at 0.6× width, 85% opacity. |
 | Highlighter | L | Ink at 3.5× width, 35% opacity, flat caps. Has its own colour (starts yellow) so it never hands a pale colour to the pen. |
 | Eraser | E | Removes every object the eraser ring (14 screen px) touches, as one undo step per drag. The pen's eraser end erases whatever tool is active. |
-| Shape | S | Drag from corner to corner (or end to end). Kinds: rectangle, ellipse, triangle, diamond, line, arrow. Shift: square or a 15° line. Shapes shorter than 4 screen px are dropped. |
+| Shape | S | Drag from corner to corner (or end to end). Kinds: rectangle, ellipse, triangle, diamond, line, arrow, multi-line, multi-arrow. A multi-line or multi-arrow is drawn like a line, as a single segment. Shift: square or a 15° line. Shapes shorter than 4 screen px are dropped. |
 | Text | T | Click places a new text and opens the edit box; a click on an existing text or note edits it instead. |
 | Note | M | Click places a 180×180 sticky note centred on the click and opens the edit box; a click on an existing text or note edits it instead. |
 | Image | I | Click opens a file picker (multi-select); the pictures are placed at the click, each 30 units further down and right. |
@@ -52,6 +52,7 @@ upright **frame** plus an **angle** (radians, clockwise on screen), and turns ab
 |---|---|---|
 | Stroke | tool, colour, width, pressure flag, points `[x, y, pressure]` (in the stroke's own frame), angle | `WorldPoints()` gives the turned points. Hit test rejects by bounding box first (the fast path for erasing). |
 | Shape | kind, two corners `(x1,y1)-(x2,y2)`, colour, width, fill, angle | A turned line or arrow is stored "straight" (horizontal through its middle, angle = direction). The arrow head is `max(14, 4×width)`. Fill is the colour at 22% opacity. |
+| Multi-line, multi-arrow | kind, two ends `(x1,y1)` and `(x2,y2)`, the nodes between them, colour, width | A path of straight segments at any angle. Nodes are board positions and there is no angle (ADR 0012). Hit-testing and bounds follow the whole path. A multi-arrow's head, `max(14, 4×width)`, is at the second end, along the last segment that has a length. No fill. |
 | Text | text, top-left, font size, colour, wrap width (0 = single unwrapped block), style, angle | Its size is **measured**: the frame comes from Win2D text layout. Its height can't be set by a handle. A side handle sets the wrap width; a corner scales the font. |
 | Note | text, x, y, w, h, fill colour, font size, style, angle | Minimum 40×40, 12 units of padding, dark text, soft drop shadow, text clipped to the box. |
 | Image | asset id (SHA-256 of the bytes), x, y, w, h, angle | Minimum 20×20. The bytes live in the board's asset store. |
@@ -75,6 +76,8 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
   - One drag is one undo step, and Escape cancels it. A move that would take the line past the workspace edge is
     ignored, as for a resize. An end let go 4 screen px or less from the other leaves the line as it was.
   - The pointer over an end handle, and during the drag, is the move cursor.
+- **Node handles**: a multi-line selected alone has a handle on each of its nodes, plus the rotation handle, and no
+  resize handles.
 - **Resizing**:
   - One object resizes along its own sides at any angle, with the opposite shape handle (the opposite corner, or the
     middle of the opposite side) fixed. Dragging past it grows the box on the other side.
@@ -85,6 +88,7 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
   - With Shift, one object snaps to face a multiple of 15° (a line by its direction); several objects turn by a
     multiple of 15° together.
   - The quarter-turn buttons in the actions panel turn ±90°.
+  - Rotating a multi-line rotates its nodes, and it keeps an upright selection box.
 - **Moving**: drag, or the arrow keys (1 unit, or 10 with Shift). A run of arrow-key presses is merged into one undo
   step.
 - **Workspace**: the board runs from −50,000 to +50,000 on both axes.
@@ -142,7 +146,7 @@ Lasso is the tool, so both show and change it in the same way:
 | Colour (9 swatches) | ink tools, shape, text, or a selection that has a colour | Sets the ink colour (shared by pen, pencil, shape and text) or the highlighter's own colour. With Select or Lasso, it recolours the selection; notes and pictures are skipped. |
 | Note colour (6 swatches) | Note tool, or a selection that includes a note | Sets the new-note colour, or recolours the selected notes. |
 | Size slider (1–40) | ink, shape, text, or a sizable selection | Line width (times the tool's multiplier). For text, the font size is `8 + 2.5 × value`; for a note, `10 + 2 × value`. Dragging it on a selection is one undo step. |
-| Fill | shape tool, or a selection that includes a shape | Sets fill for new shapes, or for the selected shapes. |
+| Fill | shape tool, or a selection that includes a shape that can be filled, which a multi-line cannot | Sets fill for new shapes, or for the selected shapes. |
 | Text (B, I, U, align ×3) | Text or Note tool, a text being edited, or a selected text or note | Applies to the text being edited, else to every selected text and note. With the Text or Note tool it also becomes the style for new text. Ctrl+B, Ctrl+I and Ctrl+U work too. |
 
 The right-hand **actions panel** shows only when something is selected. It has Duplicate, the four arrange buttons,
@@ -311,7 +315,7 @@ while typing.
 | Ctrl+0 | Zoom to 100% | | `]` / `[` | Bring to front / Send to back |
 | Ctrl+] / Ctrl+[ | Forward / Backward one step | | F1 | About (works everywhere) |
 | Ctrl+Left / Ctrl+Right | Rotate a quarter turn left / right | | Ctrl+Shift+Left / Right | Rotate 15° left / right |
-| Ctrl+Up | Set angle to 0° (lines and arrows point right) | | Ctrl+Down | Nothing |
+| Ctrl+Up | Set angle to 0° (lines and arrows point right; nothing for a multi-line) | | Ctrl+Down | Nothing |
 | Shift+click, Ctrl+click | Add an object to the selection, or take it out | | Ctrl+drag | Copy the selection |
 | Ctrl+Shift+G | Group | | Ctrl+Shift+U | Ungroup |
 
@@ -344,13 +348,15 @@ object at a time, so huge boards don't need a full DOM. Each pen point is writte
 ```jsonc
 {
   "format": "local-whiteboard",          // required: anything else is refused
-  "version": 1,                          // the file's layout, not the app's version; see "Newer versions" below
+  "version": 1,                          // 2 when the board has a multi-line; the file's layout, not the app's version; see "Newer versions" below
   "appUrl": "https://github.com/jayftee/LocalWhiteboard",  // where to get the app; written, never read
   "objs": [
     { "id": "…", "type": "stroke", "tool": "pen|pencil|highlighter", "color": "#rrggbb", "width": 4, "alpha": 1,
       "pressure": false, "angle": 30, "pts": [[x, y, p], …] },
     { "id": "…", "type": "shape", "kind": "rect|ellipse|triangle|diamond|line|arrow",
       "x1": 0, "y1": 0, "x2": 0, "y2": 0, "color": "#rrggbb", "width": 4, "fill": false, "angle": 0 },
+    { "id": "…", "type": "shape", "kind": "multiline|multiarrow",
+      "x1": 0, "y1": 0, "x2": 0, "y2": 0, "color": "#rrggbb", "width": 4, "fill": false, "pts": [[x, y], …] },
     { "id": "…", "type": "text", "x": 0, "y": 0, "text": "…", "size": 18, "color": "#rrggbb",
       "w": 300, "bold": true, "italic": true, "underline": true, "align": "center|right", "angle": 0 },
     { "id": "…", "type": "note", "x": 0, "y": 0, "w": 180, "h": 180, "color": "#rrggbb", "text": "…", "size": 18,
@@ -380,6 +386,7 @@ Optional keys are written only when they differ from the default:
 | `bold`, `italic`, `underline` | true |
 | `align` | not left |
 | `snap` | on |
+| `pts` on a multi-line | it has nodes between its two ends |
 
 Reading is lenient:
 
@@ -393,7 +400,12 @@ Reading is lenient:
   entry is damaged, whose id is an object's, or whose id an earlier group already has. A group that is dropped claims no
   members, so a later group can still have them.
 
-**Newer versions.** The app understands version 1. A file whose `version` is a higher number opens with the same lenient
+**Multi-lines.** `x1`, `y1`, `x2`, `y2` are the two ends and `pts` the nodes between them, all board positions, so there
+is no `angle`. A multi-line whose `pts` are damaged is skipped and counted. Only a board with a multi-line is written as
+version 2; others stay version 1. Releases up to 1.2.0 leave multi-lines out, counting them as damaged, without a warning
+about the version, so saving there loses them.
+
+**Newer versions.** The app understands version 2. A file whose `version` is a higher number opens with the same lenient
 reading, and with a warning that saving it may lose content; without a `version`, or with one that is not a number, there
 is no warning. Until the board is saved, the autosave of such a board keeps `newerVersion`, so it is warned about again
 when it is restored.

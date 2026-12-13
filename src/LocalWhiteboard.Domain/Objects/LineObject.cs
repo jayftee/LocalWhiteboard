@@ -26,7 +26,7 @@ public sealed class LineObject : SpanObject
     }
 
     /// <summary>Gets how long an arrow's head is: four line widths, but at least 14.</summary>
-    public float ArrowHeadLength => MathF.Max(14f, Width * 4f);
+    public float ArrowHeadLength => HeadLengthFor(Width);
 
     /// <inheritdoc/>
     public override float Reach => base.Reach + (Kind == ShapeKind.Arrow ? ArrowHeadLength : 0f);

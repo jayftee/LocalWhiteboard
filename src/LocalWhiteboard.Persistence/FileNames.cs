@@ -13,6 +13,8 @@ internal static class FileNames
         (ShapeKind.Diamond, "diamond"),
         (ShapeKind.Line, "line"),
         (ShapeKind.Arrow, "arrow"),
+        (ShapeKind.MultiLine, "multiline"),
+        (ShapeKind.MultiArrow, "multiarrow"),
     ];
 
     /// <summary>The file's name for a shape kind.</summary>

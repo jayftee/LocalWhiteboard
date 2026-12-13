@@ -33,6 +33,7 @@ public sealed class BoardRenderer
             [typeof(StrokeObject)] = (session, boardObject, settings) => _strokePainter.Draw(session, (StrokeObject)boardObject, settings),
             [typeof(ShapeObject)] = (session, boardObject, settings) => _shapePainter.Draw(session, (ShapeObject)boardObject, settings),
             [typeof(LineObject)] = (session, boardObject, settings) => LinePainter.Draw(session, (LineObject)boardObject, settings),
+            [typeof(MultiLineObject)] = (session, boardObject, settings) => LinePainter.Draw(session, (MultiLineObject)boardObject, settings),
             [typeof(TextObject)] = (session, boardObject, settings) => _textPainter.DrawText(session, (TextObject)boardObject, settings),
             [typeof(NoteObject)] = (session, boardObject, _) => _textPainter.DrawNote(session, (NoteObject)boardObject),
             [typeof(PictureObject)] = (session, boardObject, _) => _picturePainter.Draw(session, (PictureObject)boardObject),

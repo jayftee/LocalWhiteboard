@@ -32,6 +32,8 @@ internal static class Specimens
         ["diamond"] = angle => Shape(ShapeKind.Diamond, new ShapeCorners(10, 20, 110, 80), _filled, angle),
         ["line"] = angle => Shape(ShapeKind.Line, new ShapeCorners(10, 20, 90, 80), _outlined, angle),
         ["arrow"] = angle => Shape(ShapeKind.Arrow, new ShapeCorners(90, 20, 10, 80), _outlined, angle),
+        ["multi-line"] = angle => (BoardObject)Path(ShapeKind.MultiLine).Rotated((60, 50), angle),
+        ["multi-arrow"] = angle => (BoardObject)Path(ShapeKind.MultiArrow).Rotated((60, 50), angle),
         ["note"] = angle => new NoteObject("note", new Bounds(10, 20, 100, 60), new NoteAppearance(TestColors.Yellow), null, angle),
         ["picture"] = angle => new PictureObject("asset", new Bounds(10, 20, 100, 60), null, angle),
         ["text"] = angle => Text(new TextBlock(ShortWords, 10, 20), default, angle),
@@ -54,6 +56,9 @@ internal static class Specimens
 
     public static TheoryData<string> Names => [.. Kinds];
 
+    /// <summary>Gets the kinds that keep an angle when rotated: all but the multi-lines, whose nodes are rotated instead.</summary>
+    public static IReadOnlyList<string> AngledKinds => [.. Kinds.Where(kind => kind.StartsWith("multi-", StringComparison.Ordinal) == false)];
+
     public static BoardObject Make(string name, float angle = 0f) => _makers[name](angle);
 
     /// <summary>Points that are part of the object, where they now appear on the board.</summary>
@@ -61,13 +66,14 @@ internal static class Specimens
     {
         StrokeObject stroke => [.. stroke.WorldPoints().Select(point => (point.X, point.Y))],
         LineObject line => EndsAndMiddle(line),
+        MultiLineObject path => [.. path.Nodes],
         _ => [.. GeometryMath.FrameCorners(specimen.Frame, specimen.Angle), specimen.Middle],
     };
 
     /// <summary>Points that are certainly on the object (inside a filled shape, on a line or a stroke), where they now appear on the board.</summary>
     public static (float X, float Y)[] SurelyOn(BoardObject specimen) => specimen switch
     {
-        StrokeObject or LineObject => OnObject(specimen),
+        StrokeObject or LineObject or MultiLineObject => OnObject(specimen),
         ShapeObject { Kind: ShapeKind.Rectangle } or NoteObject or PictureObject or TextObject =>
         [
             FrameCorner(specimen, (0.5f, 0.5f)), FrameCorner(specimen, (0.9f, 0.5f)), FrameCorner(specimen, (0.1f, 0.5f)),
@@ -82,6 +88,8 @@ internal static class Specimens
         var frame = specimen.Frame;
         return GeometryMath.Rotate((frame.X + (frame.Width * fraction.X), frame.Y + (frame.Height * fraction.Y)), specimen.Middle, specimen.Angle);
     }
+
+    private static MultiLineObject Path(ShapeKind kind) => new(kind, new ShapeCorners(10, 20, 110, 80), [(60, 20), (60, 80)], _outlined);
 
     private static TextObject Text(TextBlock block, TextStyle style, float angle) =>
         new(block, new TextAppearance(TestColors.Red, 20, style), FakeTextMeasurer.Instance, null, angle);

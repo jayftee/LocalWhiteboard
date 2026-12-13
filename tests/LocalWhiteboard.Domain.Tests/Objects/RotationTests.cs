@@ -12,18 +12,9 @@ public sealed class RotationTests
 
     public static TheoryData<string> NamesOnly => Specimens.Names;
 
-    public static TheoryData<string, float, (float X, float Y)> Rotations()
-    {
-        var data = new TheoryData<string, float, (float X, float Y)>();
-        foreach (var name in Specimens.Kinds)
-        {
-            data.Add(name, 0.6f, (0f, 0f));
-            data.Add(name, -2.2f, (55f, 45f));
-            data.Add(name, QuarterRotation, (-80f, 130f));
-        }
+    public static TheoryData<string, float, (float X, float Y)> Rotations() => RotationsOf(Specimens.Kinds);
 
-        return data;
-    }
+    public static TheoryData<string, float, (float X, float Y)> AngledRotations() => RotationsOf(Specimens.AngledKinds);
 
     [Theory]
     [MemberData(nameof(Rotations))]
@@ -83,7 +74,7 @@ public sealed class RotationTests
     }
 
     [Theory]
-    [MemberData(nameof(Rotations))]
+    [MemberData(nameof(AngledRotations))]
     public void The_outline_is_the_rotated_frame_grown_to_surround_the_drawn_object_and_an_upright_object_has_none(string kind, float radians, (float X, float Y) pivot)
     {
         var before = Specimens.Make(kind);
@@ -233,6 +224,19 @@ public sealed class RotationTests
         Assert.Equal(text.Size * 2, scaled.Size);
         Near.Point((middleX * 2, middleY * 2), scaled.Middle);
         Near.Equal(text.Angle, scaled.Angle);
+    }
+
+    private static TheoryData<string, float, (float X, float Y)> RotationsOf(IReadOnlyList<string> kinds)
+    {
+        var data = new TheoryData<string, float, (float X, float Y)>();
+        foreach (var name in kinds)
+        {
+            data.Add(name, 0.6f, (0f, 0f));
+            data.Add(name, -2.2f, (55f, 45f));
+            data.Add(name, QuarterRotation, (-80f, 130f));
+        }
+
+        return data;
     }
 
     private static void AllNear((float X, float Y)[] expectedPoints, (float X, float Y)[] actualPoints)

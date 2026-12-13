@@ -15,7 +15,7 @@ The bounded square of the board where objects may exist; nothing can be drawn, m
 _Avoid_: World, infinite canvas
 
 **Object**:
-One thing on the board: a stroke, a shape, a line, a text, a note or a picture. Each keeps its identity through every
+One thing on the board: a stroke, a shape, a line, a multi-line, a text, a note or a picture. Each keeps its identity through every
 change made to it.
 _Avoid_: Piece, item, element
 
@@ -57,6 +57,16 @@ _Avoid_: Figure, primitive
 A straight segment between two ends. An arrow is a line with a head at its second end. A line is not a shape, though the
 Shape tool draws both.
 _Avoid_: Segment, linear shape
+
+**Multi-line**:
+A path of one or more straight segments, at any angle, from its first end to its second through the nodes between. A
+multi-arrow is a multi-line with a head at its second end, and what is said of multi-lines holds for it. A multi-line is
+neither a line nor a shape, though the Shape tool draws all three.
+_Avoid_: Polyline, connector
+
+**Node**:
+A place where two segments of a multi-line meet, or one of its two ends.
+_Avoid_: Vertex, point, waypoint
 
 **Text**:
 Free-standing words on the board with no box drawn around them, either one unwrapped block or wrapped at a wrap width.
@@ -102,7 +112,7 @@ To change an object's angle, about the middle of its own frame or about a shared
 _Avoid_: Turn, spin
 
 **Reach**:
-How far an object's drawing extends beyond its frame on every side: half its line width, plus an arrow's head.
+How far an object's drawing extends beyond its frame on every side: half its line width, plus an arrow's or multi-arrow's head.
 _Avoid_: Padding, margin, inflation
 
 **Bounds**:
@@ -143,7 +153,7 @@ _Avoid_: Freeform selection
 **Shape handle**:
 A spot on the selection box that a drag acts on: one of the eight on its corners and the middles of its sides, which
 resize, or the round one above it, which rotates. A line or arrow selected alone has, instead of the eight, one on each
-of its ends, which moves that end.
+of its ends, which moves that end, and a multi-line one on each of its nodes.
 _Avoid_: Grip, knob, control point
 
 **Opposite shape handle**:

@@ -16,6 +16,7 @@ public sealed partial class ToolPanel : UserControl
         (ShapeKind.Rectangle, "▭", "Rectangle"), (ShapeKind.Ellipse, "◯", "Ellipse"),
         (ShapeKind.Triangle, "△", "Triangle"), (ShapeKind.Diamond, "◇", "Diamond"),
         (ShapeKind.Line, "╱", "Line"), (ShapeKind.Arrow, "➚", "Arrow"),
+        (ShapeKind.MultiLine, "┌┘", "Multi-line"), (ShapeKind.MultiArrow, "↱", "Multi-arrow"),
     ];
 
     private readonly Dictionary<ToggleButton, ITool> _toolButtons;

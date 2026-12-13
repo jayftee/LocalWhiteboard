@@ -240,8 +240,8 @@ public sealed class BoardFileLeniencyTests
     }
 
     [Theory]
-    [InlineData("2")]
-    [InlineData("1.5")]
+    [InlineData("3")]
+    [InlineData("2.5")]
     [InlineData("1e400")]
     public void A_version_number_above_the_newest_understood_marks_the_board_as_from_a_newer_version(string version)
     {
@@ -249,11 +249,12 @@ public sealed class BoardFileLeniencyTests
     }
 
     [Theory]
+    [InlineData("2")]
     [InlineData("1")]
     [InlineData("0")]
-    [InlineData("\"2\"")]
+    [InlineData("\"3\"")]
     [InlineData("null")]
-    [InlineData("[2]")]
+    [InlineData("[3]")]
     public void Any_other_version_value_does_not_mark_the_board_and_the_rest_of_the_file_is_read(string version)
     {
         var back = OpenWithVersion(version);

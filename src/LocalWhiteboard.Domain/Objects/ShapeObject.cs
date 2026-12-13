@@ -9,7 +9,7 @@ public sealed class ShapeObject : SpanObject
     private const float MinEllipseRadius = 0.01f;
 
     /// <summary>Initializes a new instance of the <see cref="ShapeObject"/> class.</summary>
-    /// <param name="kind">The kind of shape; not a line or arrow.</param>
+    /// <param name="kind">The kind of shape; not a line, arrow, multi-line or multi-arrow.</param>
     /// <param name="corners">Its two corners.</param>
     /// <param name="appearance">How it looks.</param>
     /// <param name="id">The id to keep, or null for a new one.</param>
@@ -18,9 +18,9 @@ public sealed class ShapeObject : SpanObject
     public ShapeObject(ShapeKind kind, ShapeCorners corners, ShapeAppearance appearance, Guid? id = null, float angle = 0f)
         : base(kind, corners, appearance, id, angle)
     {
-        if (LineObject.IsLineKind(kind))
+        if (LineObject.IsLineKind(kind) || MultiLineObject.IsMultiLineKind(kind))
         {
-            throw new ArgumentException("A line or arrow is a LineObject.", nameof(kind));
+            throw new ArgumentException("A line or arrow of any sort is not a closed shape.", nameof(kind));
         }
     }
 

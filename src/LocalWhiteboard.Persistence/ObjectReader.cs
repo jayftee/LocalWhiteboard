@@ -1,6 +1,7 @@
 using LocalWhiteboard.Domain.Color;
 using LocalWhiteboard.Domain.Geometry;
 using LocalWhiteboard.Domain.Objects;
+using LocalWhiteboard.Domain.Objects.Styles;
 using LocalWhiteboard.Domain.Text;
 
 namespace LocalWhiteboard.Persistence;
@@ -57,7 +58,20 @@ internal sealed class ObjectReader(ITextMeasurer measurer)
 
         var corners = new ShapeCorners(entry.RequiredNumber("x1"), entry.RequiredNumber("y1"), entry.RequiredNumber("x2"), entry.RequiredNumber("y2"));
         var appearance = new ShapeAppearance(ColourOf(entry), entry.Number("width", DefaultLineWidth), entry.Truthy("fill"));
-        return SpanObject.Of(kind, corners, appearance, id, entry.Angle());
+        return MultiLineObject.IsMultiLineKind(kind)
+            ? ReadMultiLine(entry, kind, corners, appearance, id)
+            : SpanObject.Of(kind, corners, appearance, id, entry.Angle());
+    }
+
+    private static MultiLineObject? ReadMultiLine(ObjectEntry entry, ShapeKind kind, ShapeCorners ends, ShapeAppearance appearance, Guid? id)
+    {
+        if (entry.HasDamagedPoints)
+        {
+            return null;
+        }
+
+        (float X, float Y)[] betweenNodes = [.. (entry.Points ?? []).Select(point => (point.X, point.Y))];
+        return new MultiLineObject(kind, ends, betweenNodes, appearance, id);
     }
 
     private static NoteObject ReadNote(ObjectEntry entry, Guid? id)
