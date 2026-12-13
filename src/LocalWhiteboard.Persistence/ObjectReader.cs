@@ -48,7 +48,7 @@ internal sealed class ObjectReader(ITextMeasurer measurer)
         return new StrokeObject(appearance, points, id, entry.Angle());
     }
 
-    private static ShapeObject? ReadShape(ObjectEntry entry, Guid? id)
+    private static SpanObject? ReadShape(ObjectEntry entry, Guid? id)
     {
         if (FileNames.ShapeKindNamed(entry.Text("kind")) is not { } kind)
         {
@@ -57,7 +57,7 @@ internal sealed class ObjectReader(ITextMeasurer measurer)
 
         var corners = new ShapeCorners(entry.RequiredNumber("x1"), entry.RequiredNumber("y1"), entry.RequiredNumber("x2"), entry.RequiredNumber("y2"));
         var appearance = new ShapeAppearance(ColourOf(entry), entry.Number("width", DefaultLineWidth), entry.Truthy("fill"));
-        return new ShapeObject(kind, corners, appearance, id, entry.Angle());
+        return SpanObject.Of(kind, corners, appearance, id, entry.Angle());
     }
 
     private static NoteObject ReadNote(ObjectEntry entry, Guid? id)

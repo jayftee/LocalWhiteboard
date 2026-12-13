@@ -112,28 +112,28 @@ public abstract class BoardObject
     public virtual BoardObject Upright() => Angle == 0f ? this : Placed((0f, 0f), 0f);
 
     /// <summary>
-    /// A copy resized by dragging a handle. The anchor stays where it is, the dragged handle follows the pointer to <paramref name="handle"/>, and the
-    /// object stretches along its own sides, so a rotated object keeps its angle. Dragging past the anchor grows the frame on
+    /// A copy resized by dragging a handle. The opposite shape handle stays where it is, the dragged handle follows the pointer to <paramref name="handle"/>, and the
+    /// object stretches along its own sides, so a rotated object keeps its angle. Dragging past it grows the frame on
     /// the other side; nothing is mirrored.
     /// </summary>
-    /// <param name="anchor">The opposite corner, or the middle of the opposite side, on the board.</param>
+    /// <param name="opposite">The opposite shape handle: the opposite corner, or the middle of the opposite side, on the board.</param>
     /// <param name="handle">Where the dragged handle now is, on the board.</param>
     /// <param name="kept">The dimension a side handle leaves alone.</param>
     /// <returns>The copy.</returns>
-    public BoardObject Resized((float X, float Y) anchor, (float X, float Y) handle, KeptDimension kept = KeptDimension.None)
+    public BoardObject Resized((float X, float Y) opposite, (float X, float Y) handle, KeptDimension kept = KeptDimension.None)
     {
         var frame = Frame;
         var keepWidth = kept == KeptDimension.Width;
         var keepHeight = kept == KeptDimension.Height;
-        var (localX, localY) = GeometryMath.Rotate(handle, anchor, -Angle);
-        var dx = localX - anchor.X;
-        var dy = localY - anchor.Y;
+        var (localX, localY) = GeometryMath.Rotate(handle, opposite, -Angle);
+        var dx = localX - opposite.X;
+        var dy = localY - opposite.Y;
         float signX = dx < 0 ? -1 : 1, signY = dy < 0 ? -1 : 1;
         var width = keepWidth ? frame.Width : ResizedLength(frame.Width, dx);
         var height = keepHeight ? frame.Height : ResizedLength(frame.Height, dy);
 
         float offsetX = keepWidth ? 0 : signX * width / 2, offsetY = keepHeight ? 0 : signY * height / 2;
-        var middle = GeometryMath.Rotate((anchor.X + offsetX, anchor.Y + offsetY), anchor, Angle);
+        var middle = GeometryMath.Rotate((opposite.X + offsetX, opposite.Y + offsetY), opposite, Angle);
         var resized = Reframed(middle, (width, height), kept);
 
         var actual = resized.Frame;

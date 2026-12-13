@@ -3,7 +3,7 @@ using LocalWhiteboard.Domain.Objects;
 
 namespace LocalWhiteboard.Domain.Tests.Support;
 
-/// <summary>Drags one handle of a single object the way a resize handle does, without the editor: the opposite handle is the anchor.</summary>
+/// <summary>Drags one handle of a single object the way a resize handle does, without the editor: the opposite shape handle stays put.</summary>
 internal static class HandleDrag
 {
     /// <summary>Drags the handle at the given fractions of the frame by a distance along the board.</summary>
@@ -13,9 +13,9 @@ internal static class HandleDrag
     /// <returns>The resized object.</returns>
     public static BoardObject By(BoardObject specimen, (float X, float Y) handle, (float X, float Y) distance)
     {
-        var anchor = Specimens.FrameCorner(specimen, (1 - handle.X, 1 - handle.Y));
+        var opposite = Specimens.FrameCorner(specimen, (1 - handle.X, 1 - handle.Y));
         var place = Specimens.FrameCorner(specimen, handle);
-        return specimen.Resized(anchor, (place.X + distance.X, place.Y + distance.Y), Kept(handle));
+        return specimen.Resized(opposite, (place.X + distance.X, place.Y + distance.Y), Kept(handle));
     }
 
     /// <summary>Drags the handle at the given fractions of the frame by a distance along the object's own sides.</summary>

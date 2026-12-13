@@ -19,7 +19,7 @@ public static class GroupResize
     }
 
     /// <summary>
-    /// The scaling that moves the handle to the pointer and leaves the anchor where it is. A side handle scales one way only.
+    /// The scaling that moves the handle to the pointer and leaves the opposite shape handle where it is. A side handle scales one way only.
     /// The box never shrinks below a twentieth of its size, so nothing flips.
     /// </summary>
     /// <param name="box">The selection's upright box when the handle was pressed.</param>
@@ -31,23 +31,23 @@ public static class GroupResize
     public static Affine Scale(Bounds box, Handle handle, (float X, float Y) grab, (float X, float Y) dragged, Proportion proportion)
     {
         var (fractionX, fractionY) = HandleLayout.Fractions(handle);
-        var (anchorX, anchorY) = Place(box, HandleLayout.OppositeFractions(handle));
-        var scaleX = AxisScale(fractionX, dragged.X - grab.X - anchorX, box.Width);
-        var scaleY = AxisScale(fractionY, dragged.Y - grab.Y - anchorY, box.Height);
+        var (oppositeX, oppositeY) = Place(box, HandleLayout.OppositeFractions(handle));
+        var scaleX = AxisScale(fractionX, dragged.X - grab.X - oppositeX, box.Width);
+        var scaleY = AxisScale(fractionY, dragged.Y - grab.Y - oppositeY, box.Height);
         if (proportion == Proportion.Kept && HandleLayout.IsCorner(handle))
         {
             scaleX = scaleY = MathF.Max(scaleX, scaleY);
         }
 
-        return Affine.Scale(anchorX, anchorY, scaleX, scaleY);
+        return Affine.Scale(oppositeX, oppositeY, scaleX, scaleY);
     }
 
     private static (float X, float Y) Place(Bounds box, (float X, float Y) fraction) => (box.X + (box.Width * fraction.X), box.Y + (box.Height * fraction.Y));
 
-    private static float AxisScale(float fraction, float fromAnchor, float length) => fraction switch
+    private static float AxisScale(float fraction, float fromOpposite, float length) => fraction switch
     {
         0.5f => 1f,
-        1f => MathF.Max(SmallestScale, fromAnchor / MathF.Max(length, 1f)),
-        _ => MathF.Max(SmallestScale, -fromAnchor / MathF.Max(length, 1f)),
+        1f => MathF.Max(SmallestScale, fromOpposite / MathF.Max(length, 1f)),
+        _ => MathF.Max(SmallestScale, -fromOpposite / MathF.Max(length, 1f)),
     };
 }

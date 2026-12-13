@@ -52,7 +52,7 @@ public static class SelectionRotation
     public static float Direction(BoardObject boardObject)
     {
         ArgumentNullException.ThrowIfNull(boardObject);
-        if (boardObject is not ShapeObject { IsLinear: true } line)
+        if (boardObject is not LineObject line)
         {
             return boardObject.Angle;
         }

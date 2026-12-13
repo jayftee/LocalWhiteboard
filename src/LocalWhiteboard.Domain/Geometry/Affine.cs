@@ -1,17 +1,17 @@
 ﻿namespace LocalWhiteboard.Domain.Geometry;
 
 /// <summary>
-/// A move or a resize of board positions: each axis is stretched about an anchor, then shifted. On the x axis,
-/// x' = anchorX + (x - anchorX) * scaleX + shiftX, and the same on the y axis.
+/// A move or a resize of board positions: each axis is stretched about a fixed point, then shifted. On the x axis,
+/// x' = fixedX + (x - fixedX) * scaleX + shiftX, and the same on the y axis.
 /// </summary>
 public readonly record struct Affine
 {
-    private readonly (float X, float Y) _anchor;
+    private readonly (float X, float Y) _fixed;
     private readonly (float X, float Y) _shift;
 
-    private Affine((float X, float Y) anchor, (float X, float Y) scale, (float X, float Y) shift)
+    private Affine((float X, float Y) fixedPoint, (float X, float Y) scale, (float X, float Y) shift)
     {
-        _anchor = anchor;
+        _fixed = fixedPoint;
         (ScaleX, ScaleY) = scale;
         _shift = shift;
     }
@@ -28,21 +28,21 @@ public readonly record struct Affine
     /// <returns>The move.</returns>
     public static Affine Translate(float shiftX, float shiftY) => new((0, 0), (1, 1), (shiftX, shiftY));
 
-    /// <summary>A resize that leaves its anchor, the point (anchorX, anchorY), where it is.</summary>
-    /// <param name="anchorX">The anchor's x.</param>
-    /// <param name="anchorY">The anchor's y.</param>
+    /// <summary>A resize that leaves the opposite shape handle, the point (oppositeX, oppositeY), where it is.</summary>
+    /// <param name="oppositeX">The opposite shape handle's x.</param>
+    /// <param name="oppositeY">The opposite shape handle's y.</param>
     /// <param name="scaleX">How much to stretch the x axis.</param>
     /// <param name="scaleY">How much to stretch the y axis.</param>
     /// <returns>The resize.</returns>
-    public static Affine Scale(float anchorX, float anchorY, float scaleX, float scaleY) => new((anchorX, anchorY), (scaleX, scaleY), (0, 0));
+    public static Affine Scale(float oppositeX, float oppositeY, float scaleX, float scaleY) => new((oppositeX, oppositeY), (scaleX, scaleY), (0, 0));
 
     /// <summary>Where an x position goes.</summary>
     /// <param name="value">The x position.</param>
     /// <returns>The new x position.</returns>
-    public float MapX(float value) => _anchor.X + ((value - _anchor.X) * ScaleX) + _shift.X;
+    public float MapX(float value) => _fixed.X + ((value - _fixed.X) * ScaleX) + _shift.X;
 
     /// <summary>Where a y position goes.</summary>
     /// <param name="value">The y position.</param>
     /// <returns>The new y position.</returns>
-    public float MapY(float value) => _anchor.Y + ((value - _anchor.Y) * ScaleY) + _shift.Y;
+    public float MapY(float value) => _fixed.Y + ((value - _fixed.Y) * ScaleY) + _shift.Y;
 }

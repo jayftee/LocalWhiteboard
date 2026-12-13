@@ -112,7 +112,7 @@ public sealed class GridSnapTests
     }
 
     [Fact]
-    public void A_handle_is_not_snapped_onto_its_anchor_because_that_would_squash_the_object_flat()
+    public void A_handle_is_not_snapped_onto_its_opposite_shape_handle_because_that_would_squash_the_object_flat()
     {
         var (x, y) = GridSnap.HandlePoint(Handle.BottomRight, (118, 330), (120, 100));
 
@@ -121,14 +121,14 @@ public sealed class GridSnapTests
     }
 
     [Fact]
-    public void A_side_handle_next_to_its_anchor_is_left_alone_but_one_a_grid_step_away_snaps()
+    public void A_side_handle_next_to_its_opposite_shape_handle_is_left_alone_but_one_a_grid_step_away_snaps()
     {
         Assert.Equal(118f, GridSnap.HandlePoint(Handle.Right, (118, 0), (120, 0)).X);
         Assert.Equal(160f, GridSnap.HandlePoint(Handle.Right, (158, 0), (120, 0)).X);
     }
 
     [Fact]
-    public void An_anchor_that_is_off_the_grid_does_not_get_in_the_way_unless_the_snap_would_land_on_it()
+    public void An_opposite_shape_handle_that_is_off_the_grid_does_not_get_in_the_way_unless_the_snap_would_land_on_it()
     {
         Assert.Equal(120f, GridSnap.HandlePoint(Handle.Right, (121, 0), (117, 0)).X);
     }

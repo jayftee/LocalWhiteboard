@@ -59,7 +59,7 @@ public sealed class GoldenFileTests
     [Fact]
     public void The_shapes_board_opens_with_every_kind_of_shape()
     {
-        var shapes = Open("shapes").Objects.Cast<ShapeObject>().ToArray();
+        var shapes = Open("shapes").Objects.Cast<SpanObject>().ToArray();
 
         Assert.Equal(Enum.GetValues<ShapeKind>(), shapes.Select(shape => shape.Kind));
         Assert.Equal([true, false, true, false, false, false], shapes.Select(shape => shape.Fill));

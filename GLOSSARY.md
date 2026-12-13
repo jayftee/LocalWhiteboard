@@ -135,15 +135,15 @@ _Avoid_: Rubber band, selection rectangle
 A loop drawn freehand around objects to select them.
 _Avoid_: Freeform selection
 
-**Handle**:
+**Shape handle**:
 A spot on the selection box that a drag acts on: one of the eight on its corners and the middles of its sides, which
 resize, or the round one above it, which rotates.
 _Avoid_: Grip, knob, control point
 
-**Anchor**:
-The point of the selection box that stays where it is while a handle is dragged: the opposite corner, or the middle of the
-opposite side.
-_Avoid_: Pivot, origin
+**Opposite shape handle**:
+The point of the selection box that stays where it is while a shape handle is dragged: the opposite corner, or the middle
+of the opposite side.
+_Avoid_: Anchor, pivot, origin
 
 **Pivot**:
 The point a rotation goes around: the middle of the selection box, or of the object's own frame.

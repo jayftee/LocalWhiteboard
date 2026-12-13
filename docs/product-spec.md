@@ -69,8 +69,8 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
   - a straight line shows only its two end handles;
   - a single point shows none.
 - **Resizing**:
-  - One object resizes along its own sides at any angle, with the opposite corner or side fixed. Dragging past the
-    anchor grows the box on the other side.
+  - One object resizes along its own sides at any angle, with the opposite shape handle (the opposite corner, or the
+    middle of the opposite side) fixed. Dragging past it grows the box on the other side.
   - Pictures and text keep their proportions on a corner handle unless Shift is held. Other objects are free unless
     Shift is held.
   - Several objects, or a group, scale along the screen's axes and never shrink below 5% of their size.
@@ -227,7 +227,7 @@ Toggled by G or a toolbar button, and **saved with the board**.
   - the corner of a new note;
   - the top-left of a placed picture;
   - moves, by the selection's frame edges (excluding line width);
-  - resizes, by the dragged handle: a corner both ways, a side across only, and never onto its own anchor.
+  - resizes, by the dragged handle: a corner both ways, a side across only, and never onto its own opposite shape handle.
 - **What doesn't snap**: ink, the ruler, the eraser, the lasso, the marquee, turning, and resizing a turned object.
 
 ### 2.11 Files and sessions

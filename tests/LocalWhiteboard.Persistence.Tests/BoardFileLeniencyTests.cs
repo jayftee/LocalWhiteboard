@@ -84,7 +84,7 @@ public sealed class BoardFileLeniencyTests
         Assert.Equal((100f, 100f), (picture.Frame.Width, picture.Frame.Height));
         var stroke = Assert.IsType<StrokeObject>(back[2]);
         Assert.Equal((StrokeTool.Pen, 4f, false, new PenPoint(1, 2, 0.5f)), (stroke.Tool, stroke.Width, stroke.PressureSensitive, stroke.Points[0]));
-        var shape = Assert.IsType<ShapeObject>(back[3]);
+        var shape = Assert.IsAssignableFrom<SpanObject>(back[3]);
         Assert.Equal((4f, false), (shape.Width, shape.Fill));
         var text = Assert.IsType<TextObject>(back[4]);
         Assert.Equal((18f, string.Empty), (text.Size, text.Text));
@@ -191,7 +191,7 @@ public sealed class BoardFileLeniencyTests
         const string Shape = "{\"type\":\"shape\",\"kind\":\"rect\",\"x1\":0,\"y1\":0,\"x2\":5,\"y2\":5,\"color\":\"#000\",\"width\":2,";
         var back = BoardFiles.OpenObjects(BoardFiles.HandWritten(Shape + "\"fill\":\"yes\"}," + Shape + "\"fill\":\"\"}," + Shape + "\"fill\":1}"));
 
-        Assert.Equal([true, false, false], back.Select(shape => ((ShapeObject)shape).Fill));
+        Assert.Equal([true, false, false], back.Select(shape => ((SpanObject)shape).Fill));
     }
 
     [Fact]

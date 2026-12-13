@@ -218,27 +218,27 @@ public sealed class TextWrapTests
     }
 
     [Fact]
-    public void A_side_cannot_be_pulled_narrower_than_the_smallest_wrap_width_and_the_anchor_stays()
+    public void A_side_cannot_be_pulled_narrower_than_the_smallest_wrap_width_and_the_opposite_shape_handle_stays()
     {
         var text = Wrapped();
-        var anchor = Specimens.FrameCorner(text, (0, 0));
+        var opposite = Specimens.FrameCorner(text, (0, 0));
 
         var narrowest = Pull(text, "right", -(text.Frame.Width - 5));
 
         Assert.Equal(TextObject.MinWrapWidth, narrowest.WrapWidth);
-        Near.Point(anchor, Specimens.FrameCorner(narrowest, (0, 0)));
+        Near.Point(opposite, Specimens.FrameCorner(narrowest, (0, 0)));
     }
 
     [Fact]
-    public void Pulling_a_side_past_the_other_one_makes_the_text_grow_on_the_far_side_of_the_anchor()
+    public void Pulling_a_side_past_the_other_one_makes_the_text_grow_on_the_far_side_of_the_opposite_shape_handle()
     {
         var text = Wrapped();
-        var anchor = Specimens.FrameCorner(text, (0, 0));
+        var opposite = Specimens.FrameCorner(text, (0, 0));
 
         var flipped = Pull(text, "right", -(text.Frame.Width + 40));
 
         Near.Equal(40f, flipped.Frame.Width);
-        Near.Point(anchor, Specimens.FrameCorner(flipped, (1, 0)));
+        Near.Point(opposite, Specimens.FrameCorner(flipped, (1, 0)));
     }
 
     [Theory]

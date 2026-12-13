@@ -107,7 +107,7 @@ public sealed class HiddenHandlesTests
     public void A_flat_stroke_and_an_arrow_are_the_same()
     {
         Assert.Equal(2, Shown(Specimens.Make("flat stroke")).Length);
-        Assert.Equal(2, Shown(new ShapeObject(ShapeKind.Arrow, new ShapeCorners(0, 0, 200, 0), new ShapeAppearance(TestColors.Red, 4, Fill: false))).Length);
+        Assert.Equal(2, Shown(new LineObject(ShapeKind.Arrow, new ShapeCorners(0, 0, 200, 0), new ShapeAppearance(TestColors.Red, 4, Fill: false))).Length);
     }
 
     [Fact]
@@ -189,5 +189,5 @@ public sealed class HiddenHandlesTests
 
     private static Handle[] Shown(BoardObject specimen, float zoom = 1f) => [.. SelectionBox.Of([specimen])!.Value.VisibleHandles(zoom)];
 
-    private static ShapeObject Line(ShapeCorners corners) => new(ShapeKind.Line, corners, new ShapeAppearance(TestColors.Red, 4, Fill: false));
+    private static LineObject Line(ShapeCorners corners) => new(ShapeKind.Line, corners, new ShapeAppearance(TestColors.Red, 4, Fill: false));
 }

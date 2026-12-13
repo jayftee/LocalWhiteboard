@@ -1,0 +1,95 @@
+using LocalWhiteboard.Domain.Geometry;
+using LocalWhiteboard.Domain.Objects.Styles;
+
+namespace LocalWhiteboard.Domain.Objects;
+
+/// <summary>
+/// A straight line or arrow between two ends. A rotated one is stored straight: horizontal through its middle, with the
+/// angle carrying its direction (ADR 0007).
+/// </summary>
+public sealed class LineObject : SpanObject
+{
+    /// <summary>Initializes a new instance of the <see cref="LineObject"/> class.</summary>
+    /// <param name="kind">Line or arrow.</param>
+    /// <param name="ends">Its two ends.</param>
+    /// <param name="appearance">How it looks.</param>
+    /// <param name="id">The id to keep, or null for a new one.</param>
+    /// <param name="angle">How far it is rotated about the middle of its frame.</param>
+    /// <exception cref="ArgumentException">The kind is a closed shape.</exception>
+    public LineObject(ShapeKind kind, ShapeCorners ends, ShapeAppearance appearance, Guid? id = null, float angle = 0f)
+        : base(kind, ends, appearance, id, angle)
+    {
+        if (Draws(kind) == false)
+        {
+            throw new ArgumentException("A closed shape is a ShapeObject.", nameof(kind));
+        }
+    }
+
+    /// <summary>Gets how long an arrow's head is: four line widths, but at least 14.</summary>
+    public float ArrowHeadLength => MathF.Max(14f, Width * 4f);
+
+    /// <inheritdoc/>
+    public override float Reach => base.Reach + (Kind == ShapeKind.Arrow ? ArrowHeadLength : 0f);
+
+    /// <inheritdoc/>
+    protected override bool KeepsFlatness => true;
+
+    /// <summary>The two ends where they appear on the board.</summary>
+    /// <returns>The first and second ends.</returns>
+    public ((float X, float Y) Start, (float X, float Y) End) Ends()
+    {
+        var middle = Middle;
+        return (GeometryMath.Rotate((X1, Y1), middle, Angle), GeometryMath.Rotate((X2, Y2), middle, Angle));
+    }
+
+    /// <inheritdoc/>
+    public override bool HitTest((float X, float Y) point, float tolerance) =>
+        GeometryMath.DistanceToSegment(Unrotated(point), (X1, Y1), (X2, Y2)) <= (Width / 2) + tolerance;
+
+    /// <inheritdoc/>
+    public override BoardObject Rotated((float X, float Y) pivot, float radians)
+    {
+        var (start, end) = Ends();
+        return Straight(GeometryMath.Rotate(start, pivot, radians), GeometryMath.Rotate(end, pivot, radians));
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>A line or arrow, which is judged by its direction, ends up pointing right, horizontal through its middle.</remarks>
+    public override BoardObject Upright()
+    {
+        var (middleX, middleY) = Middle;
+        var halfLength = GeometryMath.Hypot(X2 - X1, Y2 - Y1) / 2;
+        return new LineObject(Kind, new ShapeCorners(middleX - halfLength, middleY, middleX + halfLength, middleY), Appearance, Id);
+    }
+
+    /// <summary>Whether the kind is one this class draws.</summary>
+    /// <param name="kind">The kind of shape.</param>
+    /// <returns>True for a line or arrow.</returns>
+    internal static bool Draws(ShapeKind kind) => kind is ShapeKind.Line or ShapeKind.Arrow;
+
+    /// <inheritdoc/>
+    protected override BoardObject Reframed((float X, float Y) middle, (float Width, float Height) size, KeptDimension kept)
+    {
+        var frame = Frame;
+        float scaleX = frame.Width > 0 ? size.Width / frame.Width : 1f, scaleY = frame.Height > 0 ? size.Height / frame.Height : 1f;
+        var (oldX, oldY) = Middle;
+        var ends = new ShapeCorners(
+            middle.X + ((X1 - oldX) * scaleX),
+            middle.Y + ((Y1 - oldY) * scaleY),
+            middle.X + ((X2 - oldX) * scaleX),
+            middle.Y + ((Y2 - oldY) * scaleY));
+        return Remade(ends, Appearance, Id, Angle);
+    }
+
+    /// <inheritdoc/>
+    private protected override SpanObject Remade(ShapeCorners corners, ShapeAppearance appearance, Guid id, float angle) =>
+        new LineObject(Kind, corners, appearance, id, angle);
+
+    private LineObject Straight((float X, float Y) start, (float X, float Y) end)
+    {
+        float middleX = (start.X + end.X) / 2, middleY = (start.Y + end.Y) / 2;
+        var length = GeometryMath.Hypot(end.X - start.X, end.Y - start.Y);
+        var direction = length == 0f ? 0f : MathF.Atan2(end.Y - start.Y, end.X - start.X);
+        return new LineObject(Kind, new ShapeCorners(middleX - (length / 2), middleY, middleX + (length / 2), middleY), Appearance, Id, direction);
+    }
+}

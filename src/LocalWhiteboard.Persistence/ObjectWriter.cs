@@ -23,7 +23,7 @@ internal static class ObjectWriter
             case StrokeObject stroke:
                 WriteStroke(writer, stroke);
                 break;
-            case ShapeObject shape:
+            case SpanObject shape:
                 WriteShape(writer, shape);
                 break;
             case TextObject text:
@@ -59,7 +59,7 @@ internal static class ObjectWriter
         writer.WriteEndArray();
     }
 
-    private static void WriteShape(Utf8JsonWriter writer, ShapeObject shape)
+    private static void WriteShape(Utf8JsonWriter writer, SpanObject shape)
     {
         writer.WriteString("type", "shape");
         writer.WriteString("kind", FileNames.Of(shape.Kind));

@@ -7,7 +7,7 @@ namespace LocalWhiteboard.Domain.Tests.Objects;
 public sealed class InexactResizeTests
 {
     [Fact]
-    public void An_object_that_takes_a_different_size_still_keeps_the_anchor_where_it_was()
+    public void An_object_that_takes_a_different_size_still_keeps_the_opposite_shape_handle_where_it_was()
     {
         var box = new WholeTensBox(new Bounds(0, 0, 100, 50));
 
@@ -17,7 +17,7 @@ public sealed class InexactResizeTests
     }
 
     [Fact]
-    public void Dragged_back_past_the_anchor_it_grows_away_from_the_anchor_on_the_other_side()
+    public void Dragged_back_past_the_opposite_shape_handle_it_grows_away_from_the_opposite_shape_handle_on_the_other_side()
     {
         var box = new WholeTensBox(new Bounds(0, 0, 100, 50));
 
@@ -37,15 +37,15 @@ public sealed class InexactResizeTests
     }
 
     [Fact]
-    public void A_rotated_object_that_takes_a_different_size_keeps_its_anchor_and_its_angle()
+    public void A_rotated_object_that_takes_a_different_size_keeps_its_opposite_shape_handle_and_its_angle()
     {
         var box = new WholeTensBox(new Bounds(0, 0, 100, 50), 0.7f);
-        var anchor = Specimens.FrameCorner(box, (0, 0));
-        var pointer = GeometryMath.Rotate((anchor.X + 133, anchor.Y + 72), anchor, 0.7f);
+        var opposite = Specimens.FrameCorner(box, (0, 0));
+        var pointer = GeometryMath.Rotate((opposite.X + 133, opposite.Y + 72), opposite, 0.7f);
 
-        var resized = box.Resized(anchor, pointer);
+        var resized = box.Resized(opposite, pointer);
 
-        Near.Point(anchor, Specimens.FrameCorner(resized, (0, 0)));
+        Near.Point(opposite, Specimens.FrameCorner(resized, (0, 0)));
         Near.Equal(140f, resized.Frame.Width);
         Near.Equal(80f, resized.Frame.Height);
         Near.Equal(0.7f, resized.Angle);

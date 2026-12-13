@@ -90,7 +90,7 @@ public sealed class StrokeObjectTests
     }
 
     [Fact]
-    public void Resizing_scales_the_points_about_the_anchor_and_keeps_the_pressure()
+    public void Resizing_scales_the_points_about_the_opposite_shape_handle_and_keeps_the_pressure()
     {
         var stroke = new StrokeObject(new StrokeAppearance(StrokeTool.Pen, _red, 4, PressureSensitive: true), [new PenPoint(10, 10, 0.2f), new PenPoint(20, 30, 0.9f)]);
 

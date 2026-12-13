@@ -60,14 +60,14 @@ internal static class Specimens
     public static (float X, float Y)[] OnObject(BoardObject specimen) => specimen switch
     {
         StrokeObject stroke => [.. stroke.WorldPoints().Select(point => (point.X, point.Y))],
-        ShapeObject { IsLinear: true } line => EndsAndMiddle(line),
+        LineObject line => EndsAndMiddle(line),
         _ => [.. GeometryMath.FrameCorners(specimen.Frame, specimen.Angle), specimen.Middle],
     };
 
     /// <summary>Points that are certainly on the object (inside a filled shape, on a line or a stroke), where they now appear on the board.</summary>
     public static (float X, float Y)[] SurelyOn(BoardObject specimen) => specimen switch
     {
-        StrokeObject or ShapeObject { IsLinear: true } => OnObject(specimen),
+        StrokeObject or LineObject => OnObject(specimen),
         ShapeObject { Kind: ShapeKind.Rectangle } or NoteObject or PictureObject or TextObject =>
         [
             FrameCorner(specimen, (0.5f, 0.5f)), FrameCorner(specimen, (0.9f, 0.5f)), FrameCorner(specimen, (0.1f, 0.5f)),
@@ -86,9 +86,9 @@ internal static class Specimens
     private static TextObject Text(TextBlock block, TextStyle style, float angle) =>
         new(block, new TextAppearance(TestColors.Red, 20, style), FakeTextMeasurer.Instance, null, angle);
 
-    private static ShapeObject Shape(ShapeKind kind, ShapeCorners corners, ShapeAppearance appearance, float angle) => new(kind, corners, appearance, null, angle);
+    private static SpanObject Shape(ShapeKind kind, ShapeCorners corners, ShapeAppearance appearance, float angle) => SpanObject.Of(kind, corners, appearance, null, angle);
 
-    private static (float X, float Y)[] EndsAndMiddle(ShapeObject line)
+    private static (float X, float Y)[] EndsAndMiddle(LineObject line)
     {
         var (start, end) = line.Ends();
         return [start, end, ((start.X + end.X) / 2, (start.Y + end.Y) / 2)];

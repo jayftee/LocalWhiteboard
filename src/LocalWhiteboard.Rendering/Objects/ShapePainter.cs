@@ -9,11 +9,10 @@ using Windows.UI;
 
 namespace LocalWhiteboard.Rendering.Objects;
 
-/// <summary>Draws shapes, filled at 22% opacity when they are filled. Triangle and diamond polygons are cached by shape.</summary>
+/// <summary>Draws closed shapes, filled at 22% opacity when they are filled. Triangle and diamond polygons are cached by shape.</summary>
 internal sealed class ShapePainter
 {
     private const float FillAlpha = 0.22f;
-    private const float ArrowHeadSpread = 0.45f;
 
     private ConditionalWeakTable<ShapeObject, CanvasGeometry> _polygons = [];
 
@@ -28,34 +27,7 @@ internal sealed class ShapePainter
     {
         var ink = settings.Shown(shape.Color);
         var colors = new ShapeColors(Ink.ToColor(ink), Ink.ToColor(ink, FillAlpha));
-        if (shape.IsLinear)
-        {
-            DrawLinear(session, shape, colors.Line);
-            return;
-        }
-
         DrawArea(session, shape, colors);
-    }
-
-    private static void DrawLinear(CanvasDrawingSession session, ShapeObject shape, Color color)
-    {
-        session.DrawLine(shape.X1, shape.Y1, shape.X2, shape.Y2, color, shape.Width, LineStyles.Round);
-        if (shape.Kind == ShapeKind.Arrow)
-        {
-            DrawArrowHead(session, shape, color);
-        }
-    }
-
-    private static void DrawArrowHead(CanvasDrawingSession session, ShapeObject shape, Color color)
-    {
-        var direction = MathF.Atan2(shape.Y2 - shape.Y1, shape.X2 - shape.X1);
-        var length = shape.ArrowHeadLength;
-        foreach (var side in (ReadOnlySpan<float>)[-ArrowHeadSpread, ArrowHeadSpread])
-        {
-            var backX = shape.X2 - (length * MathF.Cos(direction + side));
-            var backY = shape.Y2 - (length * MathF.Sin(direction + side));
-            session.DrawLine(shape.X2, shape.Y2, backX, backY, color, shape.Width, LineStyles.Round);
-        }
     }
 
     private static void DrawEllipse(CanvasDrawingSession session, ShapeObject shape, ShapeColors colors)

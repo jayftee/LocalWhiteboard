@@ -38,10 +38,10 @@ public sealed class BoardFileTests
         Assert.Equal(StrokeTool.Highlighter, highlighter.Tool);
         Assert.Equal(14, highlighter.Width);
 
-        var rectangle = Assert.IsType<ShapeObject>(back.Objects[2]);
+        var rectangle = Assert.IsAssignableFrom<SpanObject>(back.Objects[2]);
         Assert.Equal((ShapeKind.Rectangle, true, 100f), (rectangle.Kind, rectangle.Fill, rectangle.X2));
-        Assert.Equal(ShapeKind.Arrow, Assert.IsType<ShapeObject>(back.Objects[3]).Kind);
-        Assert.Equal(-20, Assert.IsType<ShapeObject>(back.Objects[4]).X1);
+        Assert.Equal(ShapeKind.Arrow, Assert.IsAssignableFrom<SpanObject>(back.Objects[3]).Kind);
+        Assert.Equal(-20, Assert.IsAssignableFrom<SpanObject>(back.Objects[4]).X1);
 
         var text = Assert.IsType<TextObject>(back.Objects[5]);
         Assert.Equal("Hello\nworld \"quoted\" é", text.Text);
@@ -173,12 +173,12 @@ public sealed class BoardFileTests
     [Fact]
     public void A_bad_number_in_a_shape_is_written_as_zero_so_the_board_can_still_be_saved_and_opened()
     {
-        var shape = new ShapeObject(ShapeKind.Line, new ShapeCorners(float.NaN, float.PositiveInfinity, 5, 5), new ShapeAppearance(_red, float.NaN, Fill: false));
+        var shape = new LineObject(ShapeKind.Line, new ShapeCorners(float.NaN, float.PositiveInfinity, 5, 5), new ShapeAppearance(_red, float.NaN, Fill: false));
 
         var back = BoardFiles.OpenObjects(BoardFiles.Save(shape, TextOf("still here")));
 
         Assert.Equal(2, back.Count);
-        Assert.Equal((0f, 0f, 0f), (Assert.IsType<ShapeObject>(back[0]).X1, ((ShapeObject)back[0]).Y1, ((ShapeObject)back[0]).Width));
+        Assert.Equal((0f, 0f, 0f), (Assert.IsAssignableFrom<SpanObject>(back[0]).X1, ((SpanObject)back[0]).Y1, ((SpanObject)back[0]).Width));
     }
 
     [Theory]
@@ -370,7 +370,7 @@ public sealed class BoardFileTests
         var json = BoardFiles.Save(
             [
                 .. Enum.GetValues<StrokeTool>().Select(tool => (BoardObject)new StrokeObject(new StrokeAppearance(tool, _red, 2, false), [new PenPoint(0, 0, 1)])),
-                .. Enum.GetValues<ShapeKind>().Select(kind => (BoardObject)new ShapeObject(kind, new ShapeCorners(0, 0, 5, 5), new ShapeAppearance(_red, 2, false))),
+                .. Enum.GetValues<ShapeKind>().Select(kind => (BoardObject)SpanObject.Of(kind, new ShapeCorners(0, 0, 5, 5), new ShapeAppearance(_red, 2, false))),
             ]);
 
         foreach (var name in new[] { "\"pen\"", "\"pencil\"", "\"highlighter\"", "\"rect\"", "\"ellipse\"", "\"triangle\"", "\"diamond\"", "\"line\"", "\"arrow\"" })
@@ -380,7 +380,7 @@ public sealed class BoardFileTests
 
         Assert.Equal(
             [.. Enum.GetValues<StrokeTool>().Cast<object>(), .. Enum.GetValues<ShapeKind>().Cast<object>()],
-            BoardFiles.OpenObjects(json).Select(boardObject => boardObject is StrokeObject stroke ? (object)stroke.Tool : ((ShapeObject)boardObject).Kind));
+            BoardFiles.OpenObjects(json).Select(boardObject => boardObject is StrokeObject stroke ? (object)stroke.Tool : ((SpanObject)boardObject).Kind));
     }
 
     [Fact]
@@ -410,7 +410,7 @@ public sealed class BoardFileTests
                 new StrokeObject(new StrokeAppearance(StrokeTool.Pen, _red, 4, PressureSensitive: true), [new PenPoint(1.5f, 2.5f, 0.3f), new PenPoint(10, 20, 0.9f)]),
                 new StrokeObject(new StrokeAppearance(StrokeTool.Highlighter, new Rgb(255, 225, 77), 14, PressureSensitive: false), [new PenPoint(0, 0, .5f), new PenPoint(50, 5, .5f)]),
                 new ShapeObject(ShapeKind.Rectangle, new ShapeCorners(0, 0, 100, 50), new ShapeAppearance(_red, 3, Fill: true)),
-                new ShapeObject(ShapeKind.Arrow, new ShapeCorners(5, 5, 80, 90), new ShapeAppearance(_red, 2, Fill: false)),
+                new LineObject(ShapeKind.Arrow, new ShapeCorners(5, 5, 80, 90), new ShapeAppearance(_red, 2, Fill: false)),
                 new ShapeObject(ShapeKind.Diamond, new ShapeCorners(-20, -20, 40, 40), new ShapeAppearance(_red, 2, Fill: false)),
                 new TextObject(new TextBlock("Hello\nworld \"quoted\" é", 30, 40), new TextAppearance(_red, 22), FakeTextMeasurer.Instance),
                 new NoteObject("sticky", new Bounds(10, 10, 180, 180), new NoteAppearance(TestColors.Yellow, 20)),

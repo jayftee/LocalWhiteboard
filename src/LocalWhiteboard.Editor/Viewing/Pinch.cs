@@ -12,7 +12,7 @@ public sealed class Pinch
     private readonly Viewport _viewport;
     private readonly float _startScale;
     private readonly float _startDistance;
-    private readonly (float X, float Y) _anchor;
+    private readonly (float X, float Y) _held;
 
     /// <summary>Initializes a new instance of the <see cref="Pinch"/> class.</summary>
     /// <param name="viewport">The view the pinch moves.</param>
@@ -24,7 +24,7 @@ public sealed class Pinch
         _startScale = viewport.View.Scale;
         _startDistance = Spread(first, second);
         var (middleX, middleY) = Midpoint(first, second);
-        _anchor = ((middleX - viewport.View.PanX) / _startScale, (middleY - viewport.View.PanY) / _startScale);
+        _held = ((middleX - viewport.View.PanX) / _startScale, (middleY - viewport.View.PanY) / _startScale);
     }
 
     /// <summary>Moves the view to follow the fingers.</summary>
@@ -34,7 +34,7 @@ public sealed class Pinch
     {
         var scale = Math.Clamp(_startScale * Spread(first, second) / _startDistance, Viewport.MinScale, Viewport.MaxScale);
         var (middleX, middleY) = Midpoint(first, second);
-        _viewport.Set(new BoardView(middleX - (_anchor.X * scale), middleY - (_anchor.Y * scale), scale));
+        _viewport.Set(new BoardView(middleX - (_held.X * scale), middleY - (_held.Y * scale), scale));
     }
 
     private static float Spread((float X, float Y) first, (float X, float Y) second) =>

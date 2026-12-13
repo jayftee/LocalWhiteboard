@@ -18,7 +18,7 @@ internal sealed class ShapeGesture : IGesture
     private readonly ShapeKind _kind;
     private readonly ShapeAppearance _appearance;
     private readonly (float X, float Y) _start;
-    private ShapeObject _preview;
+    private SpanObject _preview;
 
     /// <summary>Initializes a new instance of the <see cref="ShapeGesture"/> class.</summary>
     /// <param name="session">The session to draw in.</param>
@@ -73,7 +73,7 @@ internal sealed class ShapeGesture : IGesture
     private (float X, float Y) Constrained((float X, float Y) end)
     {
         float acrossX = end.X - _start.X, acrossY = end.Y - _start.Y;
-        if (_preview.IsLinear)
+        if (_preview is LineObject)
         {
             var angle = SelectionRotation.Snapped(MathF.Atan2(acrossY, acrossX));
             var length = GeometryMath.Hypot(acrossX, acrossY);
@@ -84,6 +84,6 @@ internal sealed class ShapeGesture : IGesture
         return (_start.X + (acrossX < 0 ? -side : side), _start.Y + (acrossY < 0 ? -side : side));
     }
 
-    private ShapeObject Spanning((float X, float Y) end) =>
-        new(_kind, new ShapeCorners(_start.X, _start.Y, end.X, end.Y), _appearance);
+    private SpanObject Spanning((float X, float Y) end) =>
+        SpanObject.Of(_kind, new ShapeCorners(_start.X, _start.Y, end.X, end.Y), _appearance);
 }

@@ -177,9 +177,9 @@ public sealed class EightHandlesTests
 
         var after = HandleResize.Resize(before, handle, grab, (press.X + shiftX, press.Y + shiftY), Proportion.Free);
 
-        var anchor = HandleLayout.OppositeFractions(handle);
+        var opposite = HandleLayout.OppositeFractions(handle);
         var place = HandleLayout.Fractions(handle);
-        Near.Point(HandleResize.FrameCorner(before, anchor), HandleResize.FrameCorner(after, anchor));
+        Near.Point(HandleResize.FrameCorner(before, opposite), HandleResize.FrameCorner(after, opposite));
         var handleBefore = HandleResize.FrameCorner(before, place);
         Near.Point((handleBefore.X + shiftX, handleBefore.Y + shiftY), HandleResize.FrameCorner(after, place));
         Near.Equal(before.Frame.Width + (directionX == 0 ? 0 : 40), after.Frame.Width);
@@ -247,8 +247,8 @@ public sealed class EightHandlesTests
         var after = (TextObject)HandleResize.Resize(text, handle, grab, (press.X + shiftX, press.Y + shiftY), Proportion.Kept);
 
         Near.Equal(text.Size * 2, after.Size);
-        var anchor = HandleLayout.OppositeFractions(handle);
-        Near.Point(HandleResize.FrameCorner(text, anchor), HandleResize.FrameCorner(after, anchor));
+        var opposite = HandleLayout.OppositeFractions(handle);
+        Near.Point(HandleResize.FrameCorner(text, opposite), HandleResize.FrameCorner(after, opposite));
     }
 
     [Theory]
@@ -261,9 +261,9 @@ public sealed class EightHandlesTests
         var scale = GroupResize.Scale(_groupBox, handle, grab, (press.X + 60, press.Y + 45), Proportion.Free);
 
         var (ox, oy) = HandleLayout.OppositeFractions(handle);
-        float anchorX = _groupBox.X + (_groupBox.Width * ox), anchorY = _groupBox.Y + (_groupBox.Height * oy);
-        Near.Equal(anchorX, scale.MapX(anchorX));
-        Near.Equal(anchorY, scale.MapY(anchorY));
+        float oppositeX = _groupBox.X + (_groupBox.Width * ox), oppositeY = _groupBox.Y + (_groupBox.Height * oy);
+        Near.Equal(oppositeX, scale.MapX(oppositeX));
+        Near.Equal(oppositeY, scale.MapY(oppositeY));
     }
 
     [Theory]

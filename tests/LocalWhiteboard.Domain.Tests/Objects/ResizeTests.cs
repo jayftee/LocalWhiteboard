@@ -23,16 +23,16 @@ public sealed class ResizeTests
 
     [Theory]
     [MemberData(nameof(KindsAtAngles))]
-    public void The_anchor_stays_put_and_the_dragged_corner_follows_the_pointer(string kind, float angle)
+    public void The_opposite_shape_handle_stays_put_and_the_dragged_corner_follows_the_pointer(string kind, float angle)
     {
         var before = Specimens.Make(kind, angle);
-        var anchor = Specimens.FrameCorner(before, (0, 0));
+        var opposite = Specimens.FrameCorner(before, (0, 0));
         var flat = before.Frame.Height == 0;
         var pointer = Dragged(before, (40, flat ? 0 : 20));
 
-        var after = before.Resized(anchor, pointer);
+        var after = before.Resized(opposite, pointer);
 
-        Near.Point(anchor, Specimens.FrameCorner(after, (0, 0)));
+        Near.Point(opposite, Specimens.FrameCorner(after, (0, 0)));
         Near.Point(pointer, Specimens.FrameCorner(after, (1, 1)));
         Near.Equal(before.Frame.Width + 40, after.Frame.Width);
         Near.Equal(flat ? 0f : before.Frame.Height + 20, after.Frame.Height);
@@ -42,16 +42,16 @@ public sealed class ResizeTests
 
     [Theory]
     [MemberData(nameof(KindsAtAngles))]
-    public void Shrinking_keeps_the_anchor_too(string kind, float angle)
+    public void Shrinking_keeps_the_opposite_shape_handle_too(string kind, float angle)
     {
         var before = Specimens.Make(kind, angle);
-        var anchor = Specimens.FrameCorner(before, (0, 0));
+        var opposite = Specimens.FrameCorner(before, (0, 0));
         var flat = before.Frame.Height == 0;
         var pointer = Dragged(before, (-30, flat ? 0 : -15));
 
-        var after = before.Resized(anchor, pointer);
+        var after = before.Resized(opposite, pointer);
 
-        Near.Point(anchor, Specimens.FrameCorner(after, (0, 0)));
+        Near.Point(opposite, Specimens.FrameCorner(after, (0, 0)));
         Near.Point(pointer, Specimens.FrameCorner(after, (1, 1)));
     }
 
@@ -66,7 +66,7 @@ public sealed class ResizeTests
     }
 
     [Fact]
-    public void A_rotated_rectangle_grows_along_its_own_sides_with_the_anchor_fixed_and_keeps_its_angle()
+    public void A_rotated_rectangle_grows_along_its_own_sides_with_the_opposite_shape_handle_fixed_and_keeps_its_angle()
     {
         var rotated = Rectangle(new ShapeCorners(0, 0, 100, 50), MathF.PI / 2);
 
@@ -78,7 +78,7 @@ public sealed class ResizeTests
     }
 
     [Fact]
-    public void Dragging_past_the_anchor_makes_the_frame_grow_on_the_other_side_of_it_and_mirrors_nothing()
+    public void Dragging_past_the_opposite_shape_handle_makes_the_frame_grow_on_the_other_side_of_it_and_mirrors_nothing()
     {
         var rectangle = Rectangle(new ShapeCorners(10, 20, 110, 80));
 
@@ -95,10 +95,10 @@ public sealed class ResizeTests
     {
         var stroke = (StrokeObject)Specimens.Make("stroke", angle);
         var frame = stroke.Frame;
-        var anchor = Specimens.FrameCorner(stroke, (0, 0));
+        var opposite = Specimens.FrameCorner(stroke, (0, 0));
         var pointer = Dragged(stroke, (100, 60));
 
-        var resized = (StrokeObject)stroke.Resized(anchor, pointer);
+        var resized = (StrokeObject)stroke.Resized(opposite, pointer);
 
         var newFrame = resized.Frame;
         for (var index = 0; index < stroke.Points.Count; index++)
@@ -125,13 +125,13 @@ public sealed class ResizeTests
     [Fact]
     public void A_rotated_line_is_stretched_along_its_own_length_with_its_start_fixed()
     {
-        var line = (ShapeObject)Specimens.Make("line");
-        var straight = (ShapeObject)line.Rotated(line.Middle, 0.4f);
+        var line = (LineObject)Specimens.Make("line");
+        var straight = (LineObject)line.Rotated(line.Middle, 0.4f);
         var (start, end) = straight.Ends();
         var along = ((end.X - start.X) / 100f, (end.Y - start.Y) / 100f);
         (float X, float Y) pointer = (start.X + (along.Item1 * 160), start.Y + (along.Item2 * 160));
 
-        var resized = (ShapeObject)straight.Resized(start, pointer);
+        var resized = (LineObject)straight.Resized(start, pointer);
 
         var (newStart, newEnd) = resized.Ends();
         Near.Point(start, newStart);
@@ -153,7 +153,7 @@ public sealed class ResizeTests
     }
 
     [Fact]
-    public void Text_takes_a_font_size_not_a_box_so_its_anchor_stays_and_its_size_follows_the_average_stretch()
+    public void Text_takes_a_font_size_not_a_box_so_its_opposite_shape_handle_stays_and_its_size_follows_the_average_stretch()
     {
         var text = new TextObject(new TextBlock("abcd", 100, 200), new TextAppearance(TestColors.Red, 20), FakeTextMeasurer.Instance);
         var frame = text.Frame;
@@ -179,7 +179,7 @@ public sealed class ResizeTests
 
     private static (float X, float Y) Dragged(BoardObject specimen, (float X, float Y) growth)
     {
-        var anchor = Specimens.FrameCorner(specimen, (0, 0));
-        return GeometryMath.Rotate((anchor.X + specimen.Frame.Width + growth.X, anchor.Y + specimen.Frame.Height + growth.Y), anchor, specimen.Angle);
+        var opposite = Specimens.FrameCorner(specimen, (0, 0));
+        return GeometryMath.Rotate((opposite.X + specimen.Frame.Width + growth.X, opposite.Y + specimen.Frame.Height + growth.Y), opposite, specimen.Angle);
     }
 }

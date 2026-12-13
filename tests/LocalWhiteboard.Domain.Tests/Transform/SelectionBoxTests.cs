@@ -178,14 +178,14 @@ public sealed class SelectionBoxTests
     public void A_proportional_drag_keeps_the_shape_of_a_picture_whichever_way_the_pointer_goes(float angle)
     {
         var picture = new PictureObject("a", new Bounds(0, 0, 100, 60), null, angle);
-        var anchor = HandleResize.FrameCorner(picture, (0, 0));
-        var far = GeometryMath.Rotate((anchor.X + 400, anchor.Y + 70), anchor, angle);
+        var opposite = HandleResize.FrameCorner(picture, (0, 0));
+        var far = GeometryMath.Rotate((opposite.X + 400, opposite.Y + 70), opposite, angle);
 
         var after = HandleResize.Resize(picture, Handle.BottomRight, (0f, 0f), far, Proportion.Kept);
 
         Near.Equal(100f / 60f, after.Frame.Width / after.Frame.Height);
         Near.Equal(400f, after.Frame.Width);
-        Near.Point(anchor, HandleResize.FrameCorner(after, (0, 0)));
+        Near.Point(opposite, HandleResize.FrameCorner(after, (0, 0)));
     }
 
     [Fact]
