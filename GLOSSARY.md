@@ -156,6 +156,12 @@ resize, or the round one above it, which rotates. A line or arrow selected alone
 which moves that end, and a multi-line one on each of its nodes; neither has the round one.
 _Avoid_: Grip, knob, control point
 
+**Anchor**:
+A spot on an object that the start or end of a line, arrow or multi-line snaps to and stays attached to: the middle of
+each side of its frame, turned with the object, or for a triangle its top corner, the middle of each slanted side and the
+middle of its base. Strokes, lines, arrows and groups have none. An end that is on one is attached; any other is free.
+_Avoid_: Connection point, port, glue point
+
 **Opposite shape handle**:
 The point of the selection box that stays where it is while a shape handle is dragged: the opposite corner, or the middle
 of the opposite side.

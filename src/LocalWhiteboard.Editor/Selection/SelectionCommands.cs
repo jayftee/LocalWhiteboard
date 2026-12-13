@@ -168,7 +168,7 @@ public sealed class SelectionCommands
     public void Nudge(float across, float down)
     {
         var shift = Affine.Translate(across, down);
-        var movedObjects = _session.SelectedObjects().Select(boardObject => boardObject.Transformed(shift)).ToList();
+        var movedObjects = Following.DetachedFromTheRest(_session.SelectedObjects()).Select(boardObject => boardObject.Transformed(shift)).ToList();
         if (InsideWorkspaceOrSay(movedObjects, AtTheEdge, NoticeSeverity.Attention))
         {
             ReplaceSelected(movedObjects, NudgeRun);

@@ -67,6 +67,9 @@ public sealed class StrokeObject : BoardObject
     /// <inheritdoc/>
     public override Rgb? PrimaryColor => Color;
 
+    /// <summary>Gets no anchors: nothing attaches to ink.</summary>
+    public override IReadOnlyList<Anchor> Anchors => [];
+
     /// <inheritdoc/>
     protected override bool KeepsFlatness => true;
 

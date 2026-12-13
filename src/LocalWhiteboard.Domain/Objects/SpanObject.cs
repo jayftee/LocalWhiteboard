@@ -95,7 +95,7 @@ public abstract class SpanObject : BoardObject
     {
         if (_angle == 0f)
         {
-            return Remade(new ShapeCorners(transform.MapX(X1), transform.MapY(Y1), transform.MapX(X2), transform.MapY(Y2)), Appearance, newId ?? Id, 0f);
+            return Kept(Remade(new ShapeCorners(transform.MapX(X1), transform.MapY(Y1), transform.MapX(X2), transform.MapY(Y2)), Appearance, newId ?? Id, 0f), newId);
         }
 
         var (middleX, middleY) = Middle;
@@ -103,7 +103,7 @@ public abstract class SpanObject : BoardObject
         var newY = transform.MapY(middleY);
         var scale = (transform.ScaleX + transform.ScaleY) / 2;
         float halfWidth = MathF.Abs(X2 - X1) / 2 * scale, halfHeight = MathF.Abs(Y2 - Y1) / 2 * scale;
-        return Remade(Spanned((newX, newY), (halfWidth, halfHeight)), Appearance, newId ?? Id, _angle);
+        return Kept(Remade(Spanned((newX, newY), (halfWidth, halfHeight)), Appearance, newId ?? Id, _angle), newId);
     }
 
     /// <inheritdoc/>
@@ -126,6 +126,13 @@ public abstract class SpanObject : BoardObject
     /// <param name="width">The line width.</param>
     /// <returns>The length.</returns>
     private protected static float HeadLengthFor(float width) => MathF.Max(14f, width * 4f);
+
+    /// <summary>The copy a transform made; one with a new id, an independent duplicate, has its ends free.</summary>
+    /// <param name="transformed">The transformed copy.</param>
+    /// <param name="newId">The id given for a duplicate, or null.</param>
+    /// <returns>The copy.</returns>
+    private protected static BoardObject Kept(SpanObject transformed, Guid? newId) =>
+        newId is not null && transformed is LinkObject link ? link.WithAttachments(default) : transformed;
 
     /// <summary>A shape of the same type and kind with these values.</summary>
     /// <param name="corners">Its two corners, or its two ends.</param>

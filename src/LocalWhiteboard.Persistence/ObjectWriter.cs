@@ -71,10 +71,29 @@ internal static class ObjectWriter
         writer.WriteNumber("width", Finite(shape.Width));
         writer.WriteBoolean("fill", shape.Fill);
         WriteAngle(writer, shape.Angle);
+        if (shape is LinkObject link)
+        {
+            WriteAttachment(writer, "from", link.From);
+            WriteAttachment(writer, "to", link.To);
+        }
+
         if (shape is MultiLineObject multiLine)
         {
             WriteNodesBetween(writer, multiLine.Nodes);
         }
+    }
+
+    private static void WriteAttachment(Utf8JsonWriter writer, string key, Attachment? attachment)
+    {
+        if (attachment is not { } end)
+        {
+            return;
+        }
+
+        writer.WriteStartObject(key);
+        writer.WriteString("id", end.ObjectId.ToString());
+        writer.WriteString("at", FileNames.Of(end.Side));
+        writer.WriteEndObject();
     }
 
     private static void WriteNodesBetween(Utf8JsonWriter writer, IReadOnlyList<(float X, float Y)> nodes)

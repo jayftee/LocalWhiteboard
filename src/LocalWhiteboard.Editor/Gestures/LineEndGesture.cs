@@ -27,7 +27,7 @@ internal sealed class LineEndGesture : HandleDragGesture
 
     /// <inheritdoc/>
     protected override BoardObject MovedTo((float X, float Y) place, Modifiers modifiers) =>
-        _original.WithEnd(_end, modifiers.HasFlag(Modifiers.Shift) ? AngleConstraint.Apply(_fixedEnd, place) : place);
+        _original.WithEnd(_end, modifiers.HasFlag(Modifiers.Shift) ? AngleConstraint.Apply(_fixedEnd, place) : place).Detached(_end);
 
     /// <inheritdoc/>
     protected override float LengthOf(BoardObject moved)

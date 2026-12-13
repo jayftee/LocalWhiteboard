@@ -1,5 +1,6 @@
 using System.Text.Json;
 using LocalWhiteboard.Domain.Geometry;
+using LocalWhiteboard.Domain.Objects;
 using LocalWhiteboard.Domain.Objects.Styles;
 
 namespace LocalWhiteboard.Persistence;
@@ -25,6 +26,12 @@ internal sealed class ObjectEntry
     /// <summary>Gets a value indicating whether there is a <c>pts</c> value that could not be read as points.</summary>
     public bool HasDamagedPoints { get; private set; }
 
+    /// <summary>Gets what the first end of a line or arrow is attached to, or null when <c>from</c> is missing or damaged.</summary>
+    public Attachment? From { get; private set; }
+
+    /// <summary>Gets what the second end of a line or arrow is attached to, or null when <c>to</c> is missing or damaged.</summary>
+    public Attachment? To { get; private set; }
+
     /// <summary>Gets the id written in the entry, or null when it is missing or not an id.</summary>
     public Guid? Id => _values.TryGetValue("id", out var value) && value.Unreadable is false && Guid.TryParse(value.Text, out var id) ? id : null;
 
@@ -42,6 +49,10 @@ internal sealed class ObjectEntry
             if (key is null)
             {
                 reader.Skip();
+            }
+            else if (key is "from" or "to" && reader.TokenType == JsonTokenType.StartObject)
+            {
+                entry.Attach(key, AttachmentOf(Read(ref reader)));
             }
             else if (key == "pts" && reader.TokenType == JsonTokenType.StartArray)
             {
@@ -95,6 +106,11 @@ internal sealed class ObjectEntry
     /// <summary>Bold, italic, underline and alignment; anything missing or unreadable is plain and left-aligned.</summary>
     /// <returns>The style.</returns>
     public TextStyle Style() => new(Flag("bold") == true, Flag("italic") == true, Flag("underline") == true, FileNames.TextAlignNamed(Text("align")));
+
+    private static Attachment? AttachmentOf(ObjectEntry end) =>
+        end.Id is { } objectId && FileNames.AnchorSideNamed(end._values.GetValueOrDefault("at").Text) is { } side
+            ? new Attachment(objectId, side)
+            : null;
 
     private static Value ReadValue(ref Utf8JsonReader reader)
     {
@@ -178,6 +194,18 @@ internal sealed class ObjectEntry
             reader.Skip();
         }
         while (reader.Read() && (reader.TokenType != JsonTokenType.EndArray || reader.CurrentDepth >= depth));
+    }
+
+    private void Attach(string key, Attachment? attachment)
+    {
+        if (key == "from")
+        {
+            From = attachment;
+        }
+        else
+        {
+            To = attachment;
+        }
     }
 
     private float? TryNumber(string key) => _values.TryGetValue(key, out var value) ? value.Number : null;

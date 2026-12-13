@@ -52,6 +52,9 @@ public abstract class BoardObject
     /// <summary>Gets the four corners of the rotated frame grown by the reach, or null when the object is upright.</summary>
     public IReadOnlyList<(float X, float Y)>? Outline => Angle == 0f ? null : GeometryMath.FrameCorners(Grown(Frame, Reach), Angle);
 
+    /// <summary>Gets where a line or arrow can attach: the middle of each side of the frame, turned with the object.</summary>
+    public virtual IReadOnlyList<Anchor> Anchors => AnchorsAt((0.5f, 0f), (1f, 0.5f), (0.5f, 1f), (0f, 0.5f));
+
     /// <summary>Gets the main colour, or null when the object has none.</summary>
     public virtual Rgb? PrimaryColor => null;
 
@@ -179,6 +182,22 @@ public abstract class BoardObject
     /// <param name="kept">The dimension a side handle left alone.</param>
     /// <returns>The copy.</returns>
     protected abstract BoardObject Reframed((float X, float Y) middle, (float Width, float Height) size, KeptDimension kept);
+
+    /// <summary>The four anchors at these fractions of the frame's width and height (0, 0 is its top-left corner).</summary>
+    /// <param name="top">The top anchor's fractions.</param>
+    /// <param name="right">The right anchor's fractions.</param>
+    /// <param name="bottom">The bottom anchor's fractions.</param>
+    /// <param name="left">The left anchor's fractions.</param>
+    /// <returns>The anchors, turned with the object.</returns>
+    protected IReadOnlyList<Anchor> AnchorsAt((float X, float Y) top, (float X, float Y) right, (float X, float Y) bottom, (float X, float Y) left)
+    {
+        var frame = Frame;
+        var middle = frame.Middle;
+        Anchor At(AnchorSide side, (float X, float Y) fraction) =>
+            new(side, GeometryMath.Rotate((frame.X + (frame.Width * fraction.X), frame.Y + (frame.Height * fraction.Y)), middle, Angle));
+
+        return [At(AnchorSide.Top, top), At(AnchorSide.Right, right), At(AnchorSide.Bottom, bottom), At(AnchorSide.Left, left)];
+    }
 
     private static Bounds Grown(Bounds box, float reach) => new(box.X - reach, box.Y - reach, box.Width + (2 * reach), box.Height + (2 * reach));
 

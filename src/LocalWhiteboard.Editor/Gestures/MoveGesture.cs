@@ -1,3 +1,4 @@
+using LocalWhiteboard.Domain.Document;
 using LocalWhiteboard.Domain.Geometry;
 using LocalWhiteboard.Domain.Objects;
 using LocalWhiteboard.Editor.Cursor;
@@ -47,10 +48,11 @@ internal sealed class MoveGesture : IGesture
     public void Move(PointerInput input)
     {
         var (shiftX, shiftY) = _shift.ShiftFor(_session.Viewport.ToBoard(input.Position));
-        var translation = Affine.Translate(shiftX, shiftY);
-        _working.Show([.. _working.Originals.Select(original => original.Transformed(translation))]);
-
         _moved = shiftX != 0 || shiftY != 0;
+        var translation = Affine.Translate(shiftX, shiftY);
+        _working.Show(_moved
+            ? [.. Following.DetachedFromTheRest(_working.Originals).Select(original => original.Transformed(translation))]
+            : _working.Originals);
     }
 
     /// <inheritdoc/>

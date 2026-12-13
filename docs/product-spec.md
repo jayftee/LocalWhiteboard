@@ -35,7 +35,7 @@ There are 11 tools. Exactly one is active, and its toolbar button is checked. Th
 | Pencil | N | Ink at 0.6× width, 85% opacity. |
 | Highlighter | L | Ink at 3.5× width, 35% opacity, flat caps. Has its own colour (starts yellow) so it never hands a pale colour to the pen. |
 | Eraser | E | Removes every object the eraser ring (14 screen px) touches, as one undo step per drag. The pen's eraser end erases whatever tool is active. |
-| Shape | S | Drag from corner to corner (or end to end). Kinds: rectangle, ellipse, triangle, diamond, line, arrow, multi-line, multi-arrow. A multi-line or multi-arrow is drawn like a line, as a single segment. Shift: square or a 15° line. Shapes shorter than 4 screen px are dropped. |
+| Shape | S | Drag from corner to corner (or end to end). Kinds: rectangle, ellipse, triangle, diamond, line, arrow, multi-line, multi-arrow. A multi-line or multi-arrow is drawn like a line, as a single segment. A line, arrow, multi-line or multi-arrow attaches to the anchors it is drawn onto (see 2.3). Shift: square or a 15° line; a line is not held when either end attaches. Shapes shorter than 4 screen px are dropped, and so is a line whose start is on an anchor when the pointer moved no farther than that. |
 | Text | T | Click places a new text and opens the edit box; a click on an existing text or note edits it instead. |
 | Note | M | Click places a 180×180 sticky note centred on the click and opens the edit box; a click on an existing text or note edits it instead. |
 | Image | I | Click opens a file picker (multi-select); the pictures are placed at the click, each 30 units further down and right. |
@@ -95,6 +95,23 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
     applies first, as for a line end.
   - On a multi-line that is not the only thing selected, neither click does anything of its own, and nor does Alt+click
     with Shift or Ctrl held as well.
+- **Anchors**: spots that the start or end of a line, arrow, multi-line or multi-arrow attaches to.
+  - A rectangle, ellipse, diamond, note, text and picture have one at the middle of each side of the frame, turned with
+    the object. A triangle has its top corner, the middle of each slanted side and the middle of its base. Strokes,
+    lines, arrows and groups have none; an object inside a group can be attached to.
+  - While a start or end is being drawn and comes within 12 screen px of an anchor, it jumps onto it and the anchor is
+    highlighted; farther than that lets go. Releasing while snapped attaches the end. The nearer anchor wins, and at
+    equal distance the frontmost object's. An object's anchors are shown while the start or end is within that distance
+    of its bounds.
+  - It works with Snap to grid on or off, and wins over it. Shift's 15° constraint applies only when neither end
+    attaches. Both ends may attach to one object, on different anchors.
+- **Following**: after any change to an object, every attached end is put back on its anchor, live during a gesture and
+  as part of the same undo step.
+  - The nodes between the ends stay, unless both ends move by the same offset, which moves the whole path. They stay
+    too when moving them would take the path past the workspace edge.
+  - Moving or nudging a line detaches each end whose object is not moving with it. Dragging an attached end, by its end
+    or node handle, detaches it.
+  - An end whose object is removed stays where it is, free. A copy of a line has both ends free.
 - **Resizing**:
   - One object resizes along its own sides at any angle, with the opposite shape handle (the opposite corner, or the
     middle of the opposite side) fixed. Dragging past it grows the box on the other side.
@@ -254,7 +271,8 @@ A drawing aid, toggled by R or a toolbar button. It is never saved or exported.
 Toggled by G or a toolbar button, and **saved with the board**.
 
 - **What snaps**:
-  - both ends of a shape while it is drawn (Shift's square or 15° constraint applies after snapping);
+  - both ends of a shape while it is drawn (Shift's square or 15° constraint applies after snapping), except an end of a
+    line or arrow that is on an anchor, which wins over the grid;
   - the top-left of a new text;
   - the corner of a new note;
   - the top-left of a placed picture;
@@ -371,7 +389,7 @@ object at a time, so huge boards don't need a full DOM. Each pen point is writte
 ```jsonc
 {
   "format": "local-whiteboard",          // required: anything else is refused
-  "version": 1,                          // 2 when the board has a multi-line; the file's layout, not the app's version; see "Newer versions" below
+  "version": 1,                          // 2 when the board has a multi-line or an attached end; the file's layout, not the app's version; see "Newer versions" below
   "appUrl": "https://github.com/jayftee/LocalWhiteboard",  // where to get the app; written, never read
   "objs": [
     { "id": "…", "type": "stroke", "tool": "pen|pencil|highlighter", "color": "#rrggbb", "width": 4, "alpha": 1,
@@ -379,7 +397,9 @@ object at a time, so huge boards don't need a full DOM. Each pen point is writte
     { "id": "…", "type": "shape", "kind": "rect|ellipse|triangle|diamond|line|arrow",
       "x1": 0, "y1": 0, "x2": 0, "y2": 0, "color": "#rrggbb", "width": 4, "fill": false, "angle": 0 },
     { "id": "…", "type": "shape", "kind": "multiline|multiarrow",
-      "x1": 0, "y1": 0, "x2": 0, "y2": 0, "color": "#rrggbb", "width": 4, "fill": false, "pts": [[x, y], …] },
+      "x1": 0, "y1": 0, "x2": 0, "y2": 0, "color": "#rrggbb", "width": 4, "fill": false,
+      "from": { "id": "<object id>", "at": "top|right|bottom|left" }, "to": { "id": "…", "at": "…" },
+      "pts": [[x, y], …] },
     { "id": "…", "type": "text", "x": 0, "y": 0, "text": "…", "size": 18, "color": "#rrggbb",
       "w": 300, "bold": true, "italic": true, "underline": true, "align": "center|right", "angle": 0 },
     { "id": "…", "type": "note", "x": 0, "y": 0, "w": 180, "h": 180, "color": "#rrggbb", "text": "…", "size": 18,
@@ -410,6 +430,7 @@ Optional keys are written only when they differ from the default:
 | `align` | not left |
 | `snap` | on |
 | `pts` on a multi-line | it has nodes between its two ends |
+| `from`, `to` on a line, arrow or multi-line | that end is attached |
 
 Reading is lenient:
 
@@ -418,15 +439,17 @@ Reading is lenient:
 - NaN and infinity are written as 0;
 - colours accept `#rgb`;
 - an object that fails to parse is skipped and counted;
+- an attachment that is damaged, or names an object that isn't on the board or has no anchors, is dropped, and the line
+  is kept with that end free;
 - in `groups`, a member that isn't on the board, or is already a member of an earlier group, is dropped, and a group
   left with fewer than two members, or inside itself, is dropped and counted as a skipped object is; so is a group whose
   entry is damaged, whose id is an object's, or whose id an earlier group already has. A group that is dropped claims no
   members, so a later group can still have them.
 
 **Multi-lines.** `x1`, `y1`, `x2`, `y2` are the two ends and `pts` the nodes between them, all board positions, so there
-is no `angle`. A multi-line whose `pts` are damaged is skipped and counted. Only a board with a multi-line is written as
-version 2; others stay version 1. Releases up to 1.2.0 leave multi-lines out, counting them as damaged, without a warning
-about the version, so saving there loses them.
+is no `angle`. A multi-line whose `pts` are damaged is skipped and counted. Only a board with a multi-line or an attached
+end is written as version 2; others stay version 1. Releases up to 1.2.0 leave multi-lines out, counting them as damaged,
+and forget attachments, without a warning about the version, so saving there loses both.
 
 **Newer versions.** The app understands version 2. A file whose `version` is a higher number opens with the same lenient
 reading, and with a warning that saving it may lose content; without a `version`, or with one that is not a number, there

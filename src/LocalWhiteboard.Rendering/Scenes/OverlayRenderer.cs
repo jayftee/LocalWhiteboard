@@ -17,6 +17,8 @@ internal sealed class OverlayRenderer : IDisposable
     private const float EraserRingPixels = 14f;
     private const float EraserLinePixels = 1.5f;
     private const float ReferenceLinePixels = 3f;
+    private const float AnchorPixels = 4f;
+    private const float HighlightedAnchorPixels = 7f;
     private static readonly Color _selectionBlue = Color.FromArgb(255, 0x25, 0x63, 0xeb);
     private static readonly Color _white = Color.FromArgb(255, 255, 255, 255);
     private static readonly Color _lassoFill = Color.FromArgb(28, 37, 99, 235);
@@ -24,6 +26,24 @@ internal sealed class OverlayRenderer : IDisposable
     private static readonly Color _eraserRing = Color.FromArgb(200, 70, 70, 70);
     private readonly CanvasStrokeStyle _dashed = new() { DashStyle = CanvasDashStyle.Dash };
     private readonly CanvasStrokeStyle _solid = new();
+
+    /// <summary>Draws the anchors as small rings, and those a start or end is on as larger filled dots.</summary>
+    /// <param name="session">The session, transformed from the board to the screen.</param>
+    /// <param name="marks">The anchors to show.</param>
+    /// <param name="zoom">The view's zoom.</param>
+    public static void DrawAnchors(CanvasDrawingSession session, AnchorMarks marks, float zoom)
+    {
+        foreach (var (across, down) in marks.ShownAnchors)
+        {
+            session.FillCircle(across, down, AnchorPixels / zoom, _white);
+            session.DrawCircle(across, down, AnchorPixels / zoom, _selectionBlue, 1.5f / zoom);
+        }
+
+        foreach (var (across, down) in marks.HighlightedAnchors)
+        {
+            session.FillCircle(across, down, HighlightedAnchorPixels / zoom, _selectionBlue);
+        }
+    }
 
     /// <summary>Draws the marquee being dragged out, filled faintly.</summary>
     /// <param name="session">The session, transformed from the board to the screen.</param>

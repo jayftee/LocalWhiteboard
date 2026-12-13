@@ -7,7 +7,7 @@ namespace LocalWhiteboard.Domain.Objects;
 /// A straight line or arrow between two ends. A rotated one is stored straight: horizontal through its middle, with the
 /// angle carrying its direction (ADR 0007).
 /// </summary>
-public sealed class LineObject : SpanObject
+public sealed class LineObject : LinkObject
 {
     /// <summary>Initializes a new instance of the <see cref="LineObject"/> class.</summary>
     /// <param name="kind">Line or arrow.</param>
@@ -45,25 +45,24 @@ public sealed class LineObject : SpanObject
         return (GeometryMath.Rotate((X1, Y1), middle, Angle), GeometryMath.Rotate((X2, Y2), middle, Angle));
     }
 
-    /// <summary>Where one of the two ends appears on the board.</summary>
-    /// <param name="which">The end.</param>
-    /// <returns>The point.</returns>
-    public (float X, float Y) PositionOf(LineEnd which)
+    /// <inheritdoc/>
+    public override (float X, float Y) PositionOf(LineEnd which)
     {
         var (start, end) = Ends();
         return which == LineEnd.Start ? start : end;
     }
 
-    /// <summary>A copy with one end moved; the other stays where it appears on the board.</summary>
-    /// <param name="which">The end to move.</param>
-    /// <param name="position">Where it goes, on the board.</param>
-    /// <returns>The copy, with no angle of its own, as a line is drawn.</returns>
-    public LineObject WithEnd(LineEnd which, (float X, float Y) position)
+    /// <inheritdoc/>
+    /// <remarks>The copy has no angle of its own, as a line is drawn.</remarks>
+    public override LineObject WithEnd(LineEnd which, (float X, float Y) position)
     {
         var (start, end) = Ends();
         (start, end) = which == LineEnd.Start ? (position, end) : (start, position);
-        return new LineObject(Kind, new ShapeCorners(start.X, start.Y, end.X, end.Y), Appearance, Id);
+        return new LineObject(Kind, new ShapeCorners(start.X, start.Y, end.X, end.Y), Appearance, Id) { Attachments = Attachments };
     }
+
+    /// <inheritdoc/>
+    public override LineObject WithAttachments(EndAttachments attachments) => new(Kind, Corners, Appearance, Id, Angle) { Attachments = attachments };
 
     /// <inheritdoc/>
     public override bool HitTest((float X, float Y) point, float tolerance) =>
@@ -82,7 +81,7 @@ public sealed class LineObject : SpanObject
     {
         var (middleX, middleY) = Middle;
         var halfLength = GeometryMath.Hypot(X2 - X1, Y2 - Y1) / 2;
-        return new LineObject(Kind, new ShapeCorners(middleX - halfLength, middleY, middleX + halfLength, middleY), Appearance, Id);
+        return new LineObject(Kind, new ShapeCorners(middleX - halfLength, middleY, middleX + halfLength, middleY), Appearance, Id) { Attachments = Attachments };
     }
 
     /// <summary>Whether the kind is a line or arrow.</summary>
@@ -106,13 +105,13 @@ public sealed class LineObject : SpanObject
 
     /// <inheritdoc/>
     private protected override SpanObject Remade(ShapeCorners corners, ShapeAppearance appearance, Guid id, float angle) =>
-        new LineObject(Kind, corners, appearance, id, angle);
+        new LineObject(Kind, corners, appearance, id, angle) { Attachments = Attachments };
 
     private LineObject Straight((float X, float Y) start, (float X, float Y) end)
     {
         float middleX = (start.X + end.X) / 2, middleY = (start.Y + end.Y) / 2;
         var length = GeometryMath.Hypot(end.X - start.X, end.Y - start.Y);
         var direction = length == 0f ? 0f : MathF.Atan2(end.Y - start.Y, end.X - start.X);
-        return new LineObject(Kind, new ShapeCorners(middleX - (length / 2), middleY, middleX + (length / 2), middleY), Appearance, Id, direction);
+        return new LineObject(Kind, new ShapeCorners(middleX - (length / 2), middleY, middleX + (length / 2), middleY), Appearance, Id, direction) { Attachments = Attachments };
     }
 }

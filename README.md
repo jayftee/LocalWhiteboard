@@ -12,7 +12,7 @@ service to be retired.
 - **Ink that follows your pen.** Pen, pencil and marker (highlighter) strokes, with the line width following the pen's
   pressure. Hold Shift for a straight line. The pen's eraser end erases, whatever tool is active.
 - **Shapes, text, sticky notes and pictures.** Rectangles, ellipses, triangles, diamonds, lines, arrows and multi-segment paths, with
-  optional fill. Free text and notes in bold, italic and underline, aligned left, centre or right. Pictures come from a
+  optional fill. A line or arrow drawn onto an object stays attached to it. Free text and notes in bold, italic and underline, aligned left, centre or right. Pictures come from a
   file, a drop or the clipboard.
 - **An infinite board.** Pan with the Pan tool, Space or the middle button, and zoom with the wheel or a pinch, from 0.5%
   to 2,000%. Fit brings all your work back into view.

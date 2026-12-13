@@ -27,8 +27,16 @@ internal sealed class NodeGesture : HandleDragGesture
     }
 
     /// <inheritdoc/>
-    protected override BoardObject MovedTo((float X, float Y) place, Modifiers modifiers) =>
-        _original.WithNodeMoved(_node, modifiers.HasFlag(Modifiers.Shift) && IsBeyondASlip(place) ? Constrained(place) : place);
+    protected override BoardObject MovedTo((float X, float Y) place, Modifiers modifiers)
+    {
+        var moved = _original.WithNodeMoved(_node, modifiers.HasFlag(Modifiers.Shift) && IsBeyondASlip(place) ? Constrained(place) : place);
+        if (_original.IsBetweenEnds(_node))
+        {
+            return moved;
+        }
+
+        return moved.Detached(_node == 0 ? LineEnd.Start : LineEnd.End);
+    }
 
     /// <inheritdoc/>
     protected override float LengthOf(BoardObject moved) => ((MultiLineObject)moved).PathLength;

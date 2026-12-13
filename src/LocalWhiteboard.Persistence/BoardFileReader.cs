@@ -207,7 +207,7 @@ public sealed class BoardFileReader
         public BoardDocument ToDocument()
         {
             var grouping = Groups.Resolve(_objects.Select(boardObject => boardObject.Id).ToHashSet(), out var skippedGroups);
-            return new(_objects, _assets)
+            return new(Following.WithoutStrays(_objects), _assets)
             {
                 Grouping = grouping,
                 View = View,

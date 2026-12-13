@@ -1,6 +1,7 @@
 using LocalWhiteboard.Domain.Objects;
 using LocalWhiteboard.Editor.Cursor;
 using LocalWhiteboard.Editor.Input;
+using LocalWhiteboard.Editor.Viewing;
 
 namespace LocalWhiteboard.Editor.Gestures;
 
@@ -21,6 +22,9 @@ public interface IGesture
     /// leave the board as it was; ink, shapes, the eraser, panning and the ruler carry on.
     /// </summary>
     bool EscapeCancels => false;
+
+    /// <summary>Gets the anchors to show while the gesture places a start or end, or null.</summary>
+    AnchorMarks? Anchors => null;
 
     /// <summary>Follows the pointer.</summary>
     /// <param name="input">The pointer move.</param>

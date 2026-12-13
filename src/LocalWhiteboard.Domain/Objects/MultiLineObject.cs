@@ -7,7 +7,7 @@ namespace LocalWhiteboard.Domain.Objects;
 /// A multi-line or multi-arrow: straight segments from its first end, through the nodes between, to its second. Every node
 /// is a position on the board and there is no angle of its own (ADR 0012). It is never filled.
 /// </summary>
-public sealed class MultiLineObject : SpanObject
+public sealed class MultiLineObject : LinkObject
 {
     private readonly (float X, float Y)[] _nodes;
     private readonly Bounds _frame;
@@ -97,6 +97,16 @@ public sealed class MultiLineObject : SpanObject
     public static bool IsMultiLineKind(ShapeKind kind) => kind is ShapeKind.MultiLine or ShapeKind.MultiArrow;
 
     /// <inheritdoc/>
+    public override (float X, float Y) PositionOf(LineEnd which) => which == LineEnd.Start ? _nodes[0] : _nodes[^1];
+
+    /// <inheritdoc/>
+    public override MultiLineObject WithEnd(LineEnd which, (float X, float Y) position) =>
+        WithNodeMoved(which == LineEnd.Start ? 0 : _nodes.Length - 1, position);
+
+    /// <inheritdoc/>
+    public override MultiLineObject WithAttachments(EndAttachments attachments) => new(Kind, Corners, _nodes[1..^1], Appearance, Id) { Attachments = attachments };
+
+    /// <inheritdoc/>
     public override bool HitTest((float X, float Y) point, float tolerance) => SegmentAt(point, tolerance) is not null;
 
     /// <summary>Whether a marquee reaches the drawn path; the empty part of the frame does not count.</summary>
@@ -181,7 +191,7 @@ public sealed class MultiLineObject : SpanObject
 
     /// <inheritdoc/>
     public override BoardObject Transformed(Affine transform, Guid? newId = null) =>
-        Mapped(node => (transform.MapX(node.X), transform.MapY(node.Y)), newId ?? Id);
+        Kept(Mapped(node => (transform.MapX(node.X), transform.MapY(node.Y)), newId ?? Id), newId);
 
     /// <inheritdoc/>
     public override BoardObject Rotated((float X, float Y) pivot, float radians) =>
@@ -207,13 +217,13 @@ public sealed class MultiLineObject : SpanObject
 
     /// <inheritdoc/>
     private protected override SpanObject Remade(ShapeCorners corners, ShapeAppearance appearance, Guid id, float angle) =>
-        new MultiLineObject(Kind, corners, _nodes[1..^1], appearance, id);
+        new MultiLineObject(Kind, corners, _nodes[1..^1], appearance, id) { Attachments = Attachments };
 
     private MultiLineObject Mapped(Func<(float X, float Y), (float X, float Y)> map, Guid id) => Through([.. _nodes.Select(map)], id);
 
     private MultiLineObject Through((float X, float Y)[] nodes, Guid id)
     {
         var ends = new ShapeCorners(nodes[0].X, nodes[0].Y, nodes[^1].X, nodes[^1].Y);
-        return new MultiLineObject(Kind, ends, nodes[1..^1], Appearance, id);
+        return new MultiLineObject(Kind, ends, nodes[1..^1], Appearance, id) { Attachments = Attachments };
     }
 }

@@ -51,6 +51,9 @@ public sealed record Scene
     /// <summary>Gets the lasso loop being drawn, on the board, or null.</summary>
     public IReadOnlyList<(float X, float Y)>? LassoLoop { get; init; }
 
+    /// <summary>Gets the anchors to show around the start or end being placed, or null.</summary>
+    public AnchorMarks? Anchors { get; init; }
+
     /// <summary>Gets where the ruler lies, or null while it is off.</summary>
     public RulerPose? Ruler { get; init; }
 

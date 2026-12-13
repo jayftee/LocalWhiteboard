@@ -58,9 +58,10 @@ internal sealed class ObjectReader(ITextMeasurer measurer)
 
         var corners = new ShapeCorners(entry.RequiredNumber("x1"), entry.RequiredNumber("y1"), entry.RequiredNumber("x2"), entry.RequiredNumber("y2"));
         var appearance = new ShapeAppearance(ColourOf(entry), entry.Number("width", DefaultLineWidth), entry.Truthy("fill"));
-        return MultiLineObject.IsMultiLineKind(kind)
+        var shape = MultiLineObject.IsMultiLineKind(kind)
             ? ReadMultiLine(entry, kind, corners, appearance, id)
             : SpanObject.Of(kind, corners, appearance, id, entry.Angle());
+        return shape is LinkObject link ? link.WithAttachments(new EndAttachments(entry.From, entry.To)) : shape;
     }
 
     private static MultiLineObject? ReadMultiLine(ObjectEntry entry, ShapeKind kind, ShapeCorners ends, ShapeAppearance appearance, Guid? id)

@@ -112,6 +112,23 @@ public sealed class SceneRendererTests
     }
 
     [GraphicsFact]
+    public void Each_anchor_shown_is_a_ring_and_a_highlighted_one_is_filled()
+    {
+        using var renderer = NewRenderer();
+        using var canvas = new Offscreen();
+        var scene = Plain(new BoardView(0, 0, 1f), new BoardLook(Backgrounds.None)) with
+        {
+            Anchors = new AnchorMarks(new (float X, float Y)[] { (50f, 100f), (150f, 100f) }, new (float X, float Y)[] { (150f, 100f) }),
+        };
+
+        canvas.Draw(session => renderer.Draw(session, scene), Offscreen.White);
+
+        Assert.NotEqual(Offscreen.White, canvas.PixelAt(54, 100));
+        Assert.Equal(Offscreen.White, canvas.PixelAt(50, 100));
+        Assert.NotEqual(Offscreen.White, canvas.PixelAt(150, 100));
+    }
+
+    [GraphicsFact]
     public void A_selected_group_is_outlined_by_its_bounds()
     {
         using var renderer = NewRenderer();
@@ -229,6 +246,7 @@ public sealed class SceneRendererTests
             LassoLoop = new (float X, float Y)[] { (0f, 0f), (40f, 10f), (20f, 50f) },
             Ruler = new RulerPose((0f, 0f), 0.3f),
             EraserRing = (60f, 60f),
+            Anchors = new AnchorMarks(new (float X, float Y)[] { (20f, 40f), (80f, 40f) }, new (float X, float Y)[] { (80f, 40f) }),
         };
     }
 }

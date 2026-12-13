@@ -24,6 +24,10 @@ public sealed class ShapeObject : SpanObject
         }
     }
 
+    /// <summary>Gets its anchors: a triangle's are its top corner and the middles of its slanted sides and base.</summary>
+    public override IReadOnlyList<Anchor> Anchors =>
+        Kind == ShapeKind.Triangle ? AnchorsAt((0.5f, 0f), (0.75f, 0.5f), (0.5f, 1f), (0.25f, 0.5f)) : base.Anchors;
+
     /// <summary>The corners of a rectangle, triangle or diamond, before rotating.</summary>
     /// <returns>The corners in order around the shape.</returns>
     public IReadOnlyList<(float X, float Y)> Vertices()

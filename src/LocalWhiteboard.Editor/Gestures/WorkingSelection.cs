@@ -10,6 +10,7 @@ internal sealed class WorkingSelection
     private readonly Board _board;
     private readonly BoardObject[] _objects;
     private readonly int[] _indexes;
+    private IReadOnlyList<BoardObject> _shownObjects;
 
     /// <summary>Initializes a new instance of the <see cref="WorkingSelection"/> class, from the board as it is now.</summary>
     /// <param name="session">The session whose selection is edited.</param>
@@ -17,6 +18,7 @@ internal sealed class WorkingSelection
     {
         _board = session.Board;
         _objects = [.. _board.Objects];
+        _shownObjects = _objects;
         _indexes = [.. Enumerable.Range(0, _objects.Length).Where(index => session.IsSelected(_objects[index]))];
         Originals = [.. _indexes.Select(index => _objects[index])];
     }
@@ -24,8 +26,8 @@ internal sealed class WorkingSelection
     /// <summary>Gets the selected objects as they were when the gesture began, in board order.</summary>
     public IReadOnlyList<BoardObject> Originals { get; }
 
-    /// <summary>Gets the whole board as the edit leaves it.</summary>
-    public IReadOnlyList<BoardObject> Objects => _objects;
+    /// <summary>Gets the whole board as the edit leaves it, attached ends following.</summary>
+    public IReadOnlyList<BoardObject> Objects => _shownObjects;
 
     /// <summary>Puts edited copies in place of the selected objects.</summary>
     /// <param name="edited">The edited copies, in the same order as <see cref="Originals"/>.</param>
@@ -35,6 +37,8 @@ internal sealed class WorkingSelection
         {
             _objects[_indexes[index]] = edited[index];
         }
+
+        _shownObjects = Following.Apply(_objects);
     }
 
     /// <summary>Commits the working copy to the board as one undo step.</summary>
