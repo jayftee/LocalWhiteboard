@@ -77,7 +77,7 @@ public abstract class SpanObject : BoardObject
     /// <param name="angle">How far it is rotated about the middle of its frame.</param>
     /// <returns>A <see cref="LineObject"/> for a line or arrow, otherwise a <see cref="ShapeObject"/>.</returns>
     public static SpanObject Of(ShapeKind kind, ShapeCorners corners, ShapeAppearance appearance, Guid? id = null, float angle = 0f) =>
-        LineObject.Draws(kind) ? new LineObject(kind, corners, appearance, id, angle) : new ShapeObject(kind, corners, appearance, id, angle);
+        LineObject.IsLineKind(kind) ? new LineObject(kind, corners, appearance, id, angle) : new ShapeObject(kind, corners, appearance, id, angle);
 
     /// <inheritdoc/>
     public override BoardObject Transformed(Affine transform, Guid? newId = null)

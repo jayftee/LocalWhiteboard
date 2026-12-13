@@ -18,7 +18,7 @@ public sealed class ShapeObject : SpanObject
     public ShapeObject(ShapeKind kind, ShapeCorners corners, ShapeAppearance appearance, Guid? id = null, float angle = 0f)
         : base(kind, corners, appearance, id, angle)
     {
-        if (LineObject.Draws(kind))
+        if (LineObject.IsLineKind(kind))
         {
             throw new ArgumentException("A line or arrow is a LineObject.", nameof(kind));
         }

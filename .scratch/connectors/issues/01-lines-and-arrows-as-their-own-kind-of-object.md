@@ -24,7 +24,7 @@
 
 **2026-12-13, closing:** the Domain's shapes are now three types. `SpanObject` (abstract) holds what every shape shares:
 its kind, two points, appearance, angle, moving and recolouring. `ShapeObject` is the closed shapes and `LineObject` the
-lines and arrows, with their ends, arrow head, hit-testing, turning, standing upright and stretching. Each refuses the
+lines and arrows, with their ends, arrow head, hit-testing, rotating, standing upright and stretching. Each refuses the
 other's kinds, and `SpanObject.Of` makes the right one from a kind. `IsLinear` is gone: ask whether the object is a
 `LineObject`. Line drawing moved from `ShapePainter` to `LinePainter`.
 

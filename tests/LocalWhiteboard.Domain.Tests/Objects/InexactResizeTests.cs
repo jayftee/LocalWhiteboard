@@ -17,7 +17,7 @@ public sealed class InexactResizeTests
     }
 
     [Fact]
-    public void Dragged_back_past_the_opposite_shape_handle_it_grows_away_from_the_opposite_shape_handle_on_the_other_side()
+    public void Dragged_back_past_the_opposite_shape_handle_it_grows_away_from_it_on_the_other_side()
     {
         var box = new WholeTensBox(new Bounds(0, 0, 100, 50));
 

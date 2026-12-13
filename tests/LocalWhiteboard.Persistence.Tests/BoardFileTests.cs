@@ -38,10 +38,10 @@ public sealed class BoardFileTests
         Assert.Equal(StrokeTool.Highlighter, highlighter.Tool);
         Assert.Equal(14, highlighter.Width);
 
-        var rectangle = Assert.IsAssignableFrom<SpanObject>(back.Objects[2]);
+        var rectangle = Assert.IsType<ShapeObject>(back.Objects[2]);
         Assert.Equal((ShapeKind.Rectangle, true, 100f), (rectangle.Kind, rectangle.Fill, rectangle.X2));
-        Assert.Equal(ShapeKind.Arrow, Assert.IsAssignableFrom<SpanObject>(back.Objects[3]).Kind);
-        Assert.Equal(-20, Assert.IsAssignableFrom<SpanObject>(back.Objects[4]).X1);
+        Assert.Equal(ShapeKind.Arrow, Assert.IsType<LineObject>(back.Objects[3]).Kind);
+        Assert.Equal(-20, Assert.IsType<ShapeObject>(back.Objects[4]).X1);
 
         var text = Assert.IsType<TextObject>(back.Objects[5]);
         Assert.Equal("Hello\nworld \"quoted\" é", text.Text);

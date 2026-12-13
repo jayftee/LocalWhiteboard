@@ -19,7 +19,7 @@ public sealed class LineObject : SpanObject
     public LineObject(ShapeKind kind, ShapeCorners ends, ShapeAppearance appearance, Guid? id = null, float angle = 0f)
         : base(kind, ends, appearance, id, angle)
     {
-        if (Draws(kind) == false)
+        if (IsLineKind(kind) == false)
         {
             throw new ArgumentException("A closed shape is a ShapeObject.", nameof(kind));
         }
@@ -62,10 +62,10 @@ public sealed class LineObject : SpanObject
         return new LineObject(Kind, new ShapeCorners(middleX - halfLength, middleY, middleX + halfLength, middleY), Appearance, Id);
     }
 
-    /// <summary>Whether the kind is one this class draws.</summary>
+    /// <summary>Whether the kind is a line or arrow.</summary>
     /// <param name="kind">The kind of shape.</param>
     /// <returns>True for a line or arrow.</returns>
-    internal static bool Draws(ShapeKind kind) => kind is ShapeKind.Line or ShapeKind.Arrow;
+    internal static bool IsLineKind(ShapeKind kind) => kind is ShapeKind.Line or ShapeKind.Arrow;
 
     /// <inheritdoc/>
     protected override BoardObject Reframed((float X, float Y) middle, (float Width, float Height) size, KeptDimension kept)

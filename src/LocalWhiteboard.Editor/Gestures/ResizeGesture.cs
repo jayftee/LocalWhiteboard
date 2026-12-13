@@ -103,8 +103,8 @@ internal sealed class ResizeGesture : IGesture
     {
         if (_session.SnapToGrid)
         {
-            var (oppositeX, oppositeY) = HandleLayout.OppositeFractions(Handle);
-            pointer = Snapped(pointer, (_uprightBox.X + (_uprightBox.Width * oppositeX), _uprightBox.Y + (_uprightBox.Height * oppositeY)));
+            var (fractionX, fractionY) = HandleLayout.OppositeFractions(Handle);
+            pointer = Snapped(pointer, (_uprightBox.X + (_uprightBox.Width * fractionX), _uprightBox.Y + (_uprightBox.Height * fractionY)));
         }
 
         var scaling = GroupResize.Scale(_uprightBox, Handle, _grab, pointer, proportion);
