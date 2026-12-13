@@ -214,6 +214,49 @@ public sealed class MultiLineObjectTests
         Assert.Throws<ArgumentException>(() => new ShapeObject(ShapeKind.MultiArrow, _ends, Appearance()));
     }
 
+    [Theory]
+    [InlineData(40, 40, 20, 20)]
+    [InlineData(101, 90, 20, 20)]
+    public void A_marquee_reaches_it_where_a_segment_is_drawn(float left, float top, float width, float height)
+    {
+        Assert.True(Diagonal().IsTouchedBy(new Bounds(left, top, width, height)));
+    }
+
+    [Theory]
+    [InlineData(60, 10, 30, 30)]
+    [InlineData(10, 60, 30, 30)]
+    [InlineData(103, 90, 20, 20)]
+    public void A_marquee_off_the_drawn_segments_does_not_reach_it(float left, float top, float width, float height)
+    {
+        Assert.False(Diagonal().IsTouchedBy(new Bounds(left, top, width, height)));
+    }
+
+    [Fact]
+    public void A_lasso_reaches_it_across_a_segment_with_no_node_inside()
+    {
+        Assert.True(Diagonal().IsCaughtBy([(40, 30), (60, 30), (60, 55), (40, 55)]));
+    }
+
+    [Fact]
+    public void A_lasso_beside_a_segment_does_not_reach_it()
+    {
+        Assert.False(Diagonal().IsCaughtBy([(60, 30), (90, 30), (90, 55), (60, 55)]));
+    }
+
+    [Fact]
+    public void A_lasso_reaches_it_when_the_segment_passes_through_the_loops_corners()
+    {
+        Assert.True(Diagonal().IsCaughtBy([(40, 40), (60, 40), (60, 60), (40, 60)]));
+    }
+
+    [Fact]
+    public void A_flat_lasso_with_nothing_inside_does_not_reach_it()
+    {
+        Assert.False(Diagonal().IsCaughtBy([(20, 50), (60, 50), (80, 50)]));
+    }
+
+    private static MultiLineObject Diagonal() => new(ShapeKind.MultiLine, new ShapeCorners(0, 0, 100, 100), [], Appearance());
+
     private static ShapeAppearance Appearance() => new(TestColors.Red, 4f, Fill: false);
 
     private static MultiLineObject Staircase(ShapeKind kind) => new(kind, _ends, _cornerNodes, Appearance());

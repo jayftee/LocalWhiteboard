@@ -70,6 +70,21 @@ public abstract class BoardObject
     /// <returns>True when the point is on the object.</returns>
     public abstract bool HitTest((float X, float Y) point, float tolerance);
 
+    /// <summary>Whether a marquee reaches the object: its box shares some area with the bounds.</summary>
+    /// <param name="marquee">The marquee, on the board.</param>
+    /// <returns>True when the marquee picks the object.</returns>
+    public virtual bool IsTouchedBy(Bounds marquee) => Bounds.Intersects(marquee);
+
+    /// <summary>Whether a lasso reaches the object: the middle or a corner of its bounds is inside the loop.</summary>
+    /// <param name="lassoPoints">The loop's points in order; it closes from the last back to the first.</param>
+    /// <returns>True when the lasso picks the object.</returns>
+    public virtual bool IsCaughtBy(IReadOnlyList<(float X, float Y)> lassoPoints)
+    {
+        var box = Bounds;
+        (float X, float Y)[] points = [box.Middle, (box.X, box.Y), (box.Right, box.Y), (box.X, box.Bottom), (box.Right, box.Bottom)];
+        return points.Any(point => GeometryMath.PointInPolygon(point, lassoPoints));
+    }
+
     /// <summary>A moved or resized copy. An upright object follows the transform exactly; a rotated one moves by its middle and scales evenly.</summary>
     /// <param name="transform">The move or resize.</param>
     /// <param name="newId">The id for an independent duplicate, or null to keep this object's id.</param>

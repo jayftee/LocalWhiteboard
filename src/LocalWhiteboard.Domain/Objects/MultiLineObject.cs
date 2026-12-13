@@ -89,6 +89,8 @@ public sealed class MultiLineObject : SpanObject
     /// <inheritdoc/>
     protected override bool KeepsFlatness => true;
 
+    private IEnumerable<((float X, float Y) Start, (float X, float Y) End)> Segments => _nodes.Zip(_nodes.Skip(1));
+
     /// <summary>Whether the kind is a multi-line or multi-arrow.</summary>
     /// <param name="kind">The kind of shape.</param>
     /// <returns>True for a multi-line or multi-arrow.</returns>
@@ -96,6 +98,25 @@ public sealed class MultiLineObject : SpanObject
 
     /// <inheritdoc/>
     public override bool HitTest((float X, float Y) point, float tolerance) => SegmentAt(point, tolerance) is not null;
+
+    /// <summary>Whether a marquee reaches the drawn path; the empty part of the frame does not count.</summary>
+    /// <param name="marquee">The marquee, on the board.</param>
+    /// <returns>True when a segment, at its line width, is in the marquee.</returns>
+    public override bool IsTouchedBy(Bounds marquee)
+    {
+        var half = Width / 2;
+        var widened = new Bounds(marquee.X - half, marquee.Y - half, marquee.Width + Width, marquee.Height + Width);
+        return Segments.Any(segment => GeometryMath.SegmentTouches(segment.Start, segment.End, widened));
+    }
+
+    /// <summary>Whether a lasso reaches the path: some part of a segment is inside the loop.</summary>
+    /// <param name="lassoPoints">The loop's points in order.</param>
+    /// <returns>True when some of the path is inside the loop.</returns>
+    public override bool IsCaughtBy(IReadOnlyList<(float X, float Y)> lassoPoints)
+    {
+        ArgumentNullException.ThrowIfNull(lassoPoints);
+        return Segments.Any(segment => GeometryMath.SegmentEnters(segment.Start, segment.End, lassoPoints));
+    }
 
     /// <summary>The segment under a point, or null; the nearest one wins.</summary>
     /// <param name="point">The point on the board.</param>

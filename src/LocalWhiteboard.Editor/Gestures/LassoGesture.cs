@@ -8,9 +8,9 @@ using LocalWhiteboard.Editor.Tools;
 namespace LocalWhiteboard.Editor.Gestures;
 
 /// <summary>
-/// Drawing a lasso loop. On release, a stroke is picked when any of its points is inside the loop, and any other object when
-/// its middle or a corner of its bounds is. What is picked is added to the selection. When anything is picked, the tool
-/// switches to Select.
+/// Drawing a lasso loop. On release, a stroke is picked when any of its points is inside the loop, a multi-line when any of
+/// its path is, and any other object when its middle or a corner of its bounds is. What is picked is added to the selection.
+/// When anything is picked, the tool switches to Select.
 /// </summary>
 internal sealed class LassoGesture : IGesture
 {
@@ -64,7 +64,7 @@ internal sealed class LassoGesture : IGesture
         }
 
         var selection = _session.Selection;
-        var pickedObjects = _session.Board.Objects.Where(IsPicked).ToList();
+        var pickedObjects = _session.Board.Objects.Where(boardObject => boardObject.IsCaughtBy(_loopPoints)).ToList();
         foreach (var boardObject in pickedObjects)
         {
             selection.Add(_session.OutermostIdOf(boardObject.Id));
@@ -83,16 +83,5 @@ internal sealed class LassoGesture : IGesture
     /// <inheritdoc/>
     public void Cancel()
     {
-    }
-
-    private static IEnumerable<(float X, float Y)> MiddleAndCorners(Bounds box) =>
-        [box.Middle, (box.X, box.Y), (box.Right, box.Y), (box.X, box.Bottom), (box.Right, box.Bottom)];
-
-    private bool IsPicked(BoardObject boardObject)
-    {
-        var points = boardObject is StrokeObject stroke
-            ? stroke.WorldPoints().Select(point => (point.X, point.Y))
-            : MiddleAndCorners(boardObject.Bounds);
-        return points.Any(point => GeometryMath.PointInPolygon(point, _loopPoints));
     }
 }

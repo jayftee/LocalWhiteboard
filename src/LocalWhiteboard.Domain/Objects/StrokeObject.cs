@@ -91,6 +91,12 @@ public sealed class StrokeObject : BoardObject
         return rotatedPoints;
     }
 
+    /// <summary>Whether a lasso reaches the stroke: any of its points is inside the loop.</summary>
+    /// <param name="lassoPoints">The loop's points in order.</param>
+    /// <returns>True when the lasso picks the stroke.</returns>
+    public override bool IsCaughtBy(IReadOnlyList<(float X, float Y)> lassoPoints) =>
+        WorldPoints().Any(point => GeometryMath.PointInPolygon((point.X, point.Y), lassoPoints));
+
     /// <inheritdoc/>
     public override bool HitTest((float X, float Y) point, float tolerance)
     {

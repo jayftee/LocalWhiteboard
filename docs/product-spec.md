@@ -28,8 +28,8 @@ There are 11 tools. Exactly one is active, and its toolbar button is checked. Th
 
 | Tool | Key | What a press/drag does |
 |---|---|---|
-| Select | V | Click picks the top-most object under the pointer. Shift+click or Ctrl+click adds it, or takes it out when it is already selected and the click does not move. A drag on an object moves the selection, even with Shift; with Ctrl it copies the selection instead (see 2.3); a drag on empty board draws a marquee that selects everything whose bounds it touches, in place of the selection, or added to it with Shift or Ctrl. A double-click on a text or note edits it. |
-| Lasso | Q | Draw a loop. On release, a stroke is selected if any of its points is inside the loop; any other object is selected if its centre or a corner is inside. What it picks replaces the selection, or is added to it with Shift or Ctrl; choosing the tool keeps the selection, and the panels show it as they do with Select, without handles. If anything is picked, the tool switches to Select. |
+| Select | V | Click picks the top-most object under the pointer. Shift+click or Ctrl+click adds it, or takes it out when it is already selected and the click does not move. A drag on an object moves the selection, even with Shift; with Ctrl it copies the selection instead (see 2.3); a drag on empty board draws a marquee that selects everything whose bounds it touches, or a multi-line whose path it touches, in place of the selection, or added to it with Shift or Ctrl. A double-click on a text or note edits it. |
+| Lasso | Q | Draw a loop. On release, a stroke is selected if any of its points is inside the loop, and a multi-line if any of its path is; any other object is selected if its centre or a corner is inside. What it picks replaces the selection, or is added to it with Shift or Ctrl; choosing the tool keeps the selection, and the panels show it as they do with Select, without handles. If anything is picked, the tool switches to Select. |
 | Pan (Hand) | H | Drag pans. Space (held), the middle button and the Hand tool all pan. |
 | Pen | P | Freehand ink. With a real pen it records pressure (variable width); otherwise the width is constant and the line smoothed. |
 | Pencil | N | Ink at 0.6× width, 85% opacity. |
@@ -101,12 +101,15 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
   - Pictures and text keep their proportions on a corner handle unless Shift is held. Other objects are free unless
     Shift is held.
   - Several objects, or a group, scale along the screen's axes and never shrink below 5% of their size.
+  - A multi-line selected alone is not resized: its nodes are dragged. In a group or a selection of several, its nodes
+    scale with the rest, and its line width stays.
 - **Turning**: a round handle sits 28 screen px above the top edge and turns the selection about the box's centre.
   - A line, arrow or multi-line selected alone is not rotated: it has no round handle, the Turn buttons are greyed out,
     and the rotation shortcuts and Ctrl+Up do nothing. In a group or a selection of several it rotates with the rest.
   - With Shift, one object snaps to face a multiple of 15°; several objects turn by a multiple of 15° together.
   - The quarter-turn buttons in the actions panel turn ±90°.
-  - Rotating a multi-line with other objects rotates its nodes; it has no angle of its own.
+  - Rotating a multi-line with other objects rotates its nodes; it has no angle of its own, and Ctrl+Up does nothing
+    to it.
 - **Moving**: drag, or the arrow keys (1 unit, or 10 with Shift). A run of arrow-key presses is merged into one undo
   step.
 - **Workspace**: the board runs from −50,000 to +50,000 on both axes.
@@ -457,7 +460,8 @@ The MIME type in a data URL is sniffed from magic bytes (JPEG, GIF, BMP, else PN
 
 ## 6. Known limitations
 
-1. **The lasso and marquee select by upright bounds**, so a turned object is a little easier to catch than it looks.
+1. **The lasso and marquee select by upright bounds**, so a turned object is a little easier to catch than it looks. A
+   multi-line is the exception: its path is what counts.
 2. **The underline isn't visible while editing**, a limitation of `TextBox`; `RichEditBox` would show it.
 
 ## 7. Backlog (not built)

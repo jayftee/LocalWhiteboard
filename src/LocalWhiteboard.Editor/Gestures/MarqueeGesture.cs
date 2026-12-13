@@ -6,7 +6,7 @@ using LocalWhiteboard.Editor.Session;
 
 namespace LocalWhiteboard.Editor.Gestures;
 
-/// <summary>Dragging a marquee on empty board: on release it adds every object whose bounds it touches to the selection.</summary>
+/// <summary>Dragging a marquee on empty board: on release it adds every object it touches to the selection: by its bounds, or a multi-line by its path.</summary>
 internal sealed class MarqueeGesture : IGesture
 {
     private const float MaxIgnoredSize = 2f;
@@ -51,7 +51,7 @@ internal sealed class MarqueeGesture : IGesture
     {
         if (Box.Width > MaxIgnoredSize || Box.Height > MaxIgnoredSize)
         {
-            foreach (var boardObject in _session.Board.Objects.Where(boardObject => boardObject.Bounds.Intersects(Box)))
+            foreach (var boardObject in _session.Board.Objects.Where(boardObject => boardObject.IsTouchedBy(Box)))
             {
                 _session.Selection.Add(_session.OutermostIdOf(boardObject.Id));
             }
