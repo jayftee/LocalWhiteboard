@@ -192,6 +192,14 @@ public sealed class Board
                 BoardLimits.MaxPoints);
         }
 
+        if (next.SurplusNodes > current.SurplusNodes)
+        {
+            return string.Format(
+                CultureInfo.CurrentCulture,
+                "This line has as many nodes as it can hold ({0:N0} between its ends).",
+                BoardLimits.MaxNodesBetweenEnds);
+        }
+
         return null;
     }
 

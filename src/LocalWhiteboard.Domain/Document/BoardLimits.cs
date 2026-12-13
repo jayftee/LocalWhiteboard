@@ -17,6 +17,9 @@ public static class BoardLimits
     /// <summary>The most points in one unbroken stroke.</summary>
     public const int MaxPointsPerStroke = 50_000;
 
+    /// <summary>The most nodes a multi-line holds between its two ends.</summary>
+    public const int MaxNodesBetweenEnds = 100;
+
     /// <summary>The most encoded bytes of all pictures on the board together.</summary>
     public const long MaxPictureBytes = 128L * 1024 * 1024;
 

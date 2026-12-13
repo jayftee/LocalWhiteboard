@@ -1,4 +1,6 @@
+using LocalWhiteboard.Domain.Document;
 using LocalWhiteboard.Domain.Objects;
+using LocalWhiteboard.Domain.Snapping;
 using LocalWhiteboard.Domain.Transform;
 using LocalWhiteboard.Editor.Cursor;
 using LocalWhiteboard.Editor.Gestures;
@@ -8,8 +10,9 @@ using LocalWhiteboard.Editor.Session;
 namespace LocalWhiteboard.Editor.Tools;
 
 /// <summary>
-/// The Select tool: a drag on the selection's rotation handle rotates it, one on a resize handle resizes it, and one on an
-/// end handle of a line or arrow moves that end. Otherwise a click picks the top-most object, a drag on an object moves the selection, and a drag on empty board draws a marquee.
+/// The Select tool: a drag on the selection's rotation handle rotates it, one on a resize handle resizes it, one on an end
+/// handle of a line or arrow moves that end, and one on a node handle of a multi-line moves that node. An Alt+click on a
+/// segment of a multi-line selected alone adds a node there. Otherwise a click picks the top-most object, a drag on an object moves the selection, and a drag on empty board draws a marquee.
 /// With Shift or Ctrl, a click adds the object, or takes it out when it is already selected. A drag with Ctrl copies the
 /// selection.
 /// </summary>
@@ -44,6 +47,11 @@ public sealed class SelectTool : ITool
         if (HandleGesture(session, point) is { } transform)
         {
             return transform;
+        }
+
+        if (input.Modifiers == Modifiers.Alt && AddsNode(session, point))
+        {
+            return null;
         }
 
         var selection = session.Selection;
@@ -87,10 +95,39 @@ public sealed class SelectTool : ITool
 
         if (box.LineEndAt(point, zoom, HandleRadiusPixels) is { } end)
         {
-            return new LineEndGesture(session, end, point);
+            return new LineEndGesture(session, (LineObject)session.SelectedObjects()[0], end, point);
+        }
+
+        if (box.NodeAt(point, zoom, HandleRadiusPixels) is { } node)
+        {
+            return new NodeGesture(session, (MultiLineObject)session.SelectedObjects()[0], node, point);
         }
 
         return box.HandleAt(point, zoom, HandleRadiusPixels) is { } handle ? new ResizeGesture(session, handle, point) : null;
+    }
+
+    /// <summary>
+    /// Adds a node where an Alt+click falls on a segment of the multi-line that is the only thing selected; a press on one of
+    /// its node handles never gets here. The board refuses a node past the limit, and says so.
+    /// </summary>
+    /// <returns>True when the point was on a segment, so the press is used up.</returns>
+    private static bool AddsNode(EditorSession session, (float X, float Y) point)
+    {
+        if (session.SelectedObjects() is not [MultiLineObject multiLine]
+            || multiLine.SegmentAt(point, HitTolerancePixels / session.Viewport.View.Scale) is not { } segment)
+        {
+            return false;
+        }
+
+        var added = multiLine.WithNodeAdded(segment, session.SnapToGrid ? GridSnap.To(point) : point);
+        if (Workspace.Contains(added.Bounds))
+        {
+            var working = new WorkingSelection(session);
+            working.Show([added]);
+            working.Commit();
+        }
+
+        return true;
     }
 
     private static BoardObject? TopMostAt(EditorSession session, (float X, float Y) point)

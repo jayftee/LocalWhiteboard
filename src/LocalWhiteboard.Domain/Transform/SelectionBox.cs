@@ -154,6 +154,33 @@ public readonly record struct SelectionBox((float X, float Y) Middle, (float Wid
         return toStart < toEnd ? LineEnd.Start : LineEnd.End;
     }
 
+    /// <summary>The node handle of a multi-line under a point, or null; the nearest node wins.</summary>
+    /// <param name="point">The point on the board.</param>
+    /// <param name="zoom">The view's zoom.</param>
+    /// <param name="radiusPixels">How far from a handle a press still picks it, in screen pixels.</param>
+    /// <returns>The index of the node, or null.</returns>
+    public int? NodeAt((float X, float Y) point, float zoom, float radiusPixels)
+    {
+        if (Nodes is not { } nodes)
+        {
+            return null;
+        }
+
+        int? best = null;
+        var bestDistance = radiusPixels;
+        for (var index = 0; index < nodes.Count; index++)
+        {
+            var distance = ScreenDistance(nodes[index], point, zoom);
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                best = index;
+            }
+        }
+
+        return best;
+    }
+
     /// <summary>Where the square handles to draw are: the two ends of a line or arrow, the nodes of a multi-line, otherwise the visible resize handles.</summary>
     /// <param name="zoom">The view's zoom.</param>
     /// <returns>The places on the board.</returns>

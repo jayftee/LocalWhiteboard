@@ -38,6 +38,21 @@ public sealed class MultiLineObject : SpanObject
     /// <summary>Gets the smallest upright box around every node.</summary>
     public override Bounds Frame => _frame;
 
+    /// <summary>Gets how long the path is, over all its segments.</summary>
+    public float PathLength
+    {
+        get
+        {
+            var length = 0f;
+            for (var index = 1; index < _nodes.Length; index++)
+            {
+                length += GeometryMath.Hypot(_nodes[index].X - _nodes[index - 1].X, _nodes[index].Y - _nodes[index - 1].Y);
+            }
+
+            return length;
+        }
+    }
+
     /// <summary>Gets how long a multi-arrow's head is: four line widths, but at least 14.</summary>
     public float ArrowHeadLength => HeadLengthFor(Width);
 
@@ -80,18 +95,49 @@ public sealed class MultiLineObject : SpanObject
     public static bool IsMultiLineKind(ShapeKind kind) => kind is ShapeKind.MultiLine or ShapeKind.MultiArrow;
 
     /// <inheritdoc/>
-    public override bool HitTest((float X, float Y) point, float tolerance)
+    public override bool HitTest((float X, float Y) point, float tolerance) => SegmentAt(point, tolerance) is not null;
+
+    /// <summary>The segment under a point, or null; the nearest one wins.</summary>
+    /// <param name="point">The point on the board.</param>
+    /// <param name="tolerance">How far off the drawn line the point may be and still count.</param>
+    /// <returns>The index in <see cref="Nodes"/> of the node the segment ends at, or null.</returns>
+    public int? SegmentAt((float X, float Y) point, float tolerance)
     {
-        var radius = (Width / 2) + tolerance;
+        int? nearest = null;
+        var nearestDistance = (Width / 2) + tolerance;
         for (var index = 1; index < _nodes.Length; index++)
         {
-            if (GeometryMath.DistanceToSegment(point, _nodes[index - 1], _nodes[index]) <= radius)
+            var distance = GeometryMath.DistanceToSegment(point, _nodes[index - 1], _nodes[index]);
+            if (distance <= nearestDistance)
             {
-                return true;
+                nearest = index;
+                nearestDistance = distance;
             }
         }
 
-        return false;
+        return nearest;
+    }
+
+    /// <summary>A copy with a node added within a segment, splitting it in two.</summary>
+    /// <param name="segment">The segment, as <see cref="SegmentAt"/> numbers it.</param>
+    /// <param name="position">Where the node goes, on the board.</param>
+    /// <returns>The copy.</returns>
+    public MultiLineObject WithNodeAdded(int segment, (float X, float Y) position)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(segment, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(segment, _nodes.Length);
+        return Through([.. _nodes[..segment], position, .. _nodes[segment..]], Id);
+    }
+
+    /// <summary>A copy with one node moved; every other stays.</summary>
+    /// <param name="node">The index of the node in <see cref="Nodes"/>, an end included.</param>
+    /// <param name="position">Where it goes, on the board.</param>
+    /// <returns>The copy.</returns>
+    public MultiLineObject WithNodeMoved(int node, (float X, float Y) position)
+    {
+        (float X, float Y)[] movedNodes = [.. _nodes];
+        movedNodes[node] = position;
+        return Through(movedNodes, Id);
     }
 
     /// <inheritdoc/>
@@ -124,10 +170,11 @@ public sealed class MultiLineObject : SpanObject
     private protected override SpanObject Remade(ShapeCorners corners, ShapeAppearance appearance, Guid id, float angle) =>
         new MultiLineObject(Kind, corners, _nodes[1..^1], appearance, id);
 
-    private MultiLineObject Mapped(Func<(float X, float Y), (float X, float Y)> map, Guid id)
+    private MultiLineObject Mapped(Func<(float X, float Y), (float X, float Y)> map, Guid id) => Through([.. _nodes.Select(map)], id);
+
+    private MultiLineObject Through((float X, float Y)[] nodes, Guid id)
     {
-        (float X, float Y)[] movedNodes = [.. _nodes.Select(map)];
-        var ends = new ShapeCorners(movedNodes[0].X, movedNodes[0].Y, movedNodes[^1].X, movedNodes[^1].Y);
-        return new MultiLineObject(Kind, ends, movedNodes[1..^1], Appearance, id);
+        var ends = new ShapeCorners(nodes[0].X, nodes[0].Y, nodes[^1].X, nodes[^1].Y);
+        return new MultiLineObject(Kind, ends, nodes[1..^1], Appearance, id);
     }
 }

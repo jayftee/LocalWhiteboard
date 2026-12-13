@@ -1,0 +1,30 @@
+using LocalWhiteboard.Domain.Objects;
+using LocalWhiteboard.Editor.Input;
+using LocalWhiteboard.Editor.Session;
+
+namespace LocalWhiteboard.Editor.Gestures;
+
+/// <summary>Dragging one node of the selected multi-line, an end included; every other node stays.</summary>
+internal sealed class NodeGesture : PointDragGesture
+{
+    private readonly MultiLineObject _original;
+    private readonly int _node;
+
+    /// <summary>Initializes a new instance of the <see cref="NodeGesture"/> class.</summary>
+    /// <param name="session">The session whose only selected object is a multi-line.</param>
+    /// <param name="original">That multi-line.</param>
+    /// <param name="node">The node whose handle was pressed.</param>
+    /// <param name="press">Where the press was, on the board.</param>
+    public NodeGesture(EditorSession session, MultiLineObject original, int node, (float X, float Y) press)
+        : base(session, original.Nodes[node], press)
+    {
+        _original = original;
+        _node = node;
+    }
+
+    /// <inheritdoc/>
+    protected override BoardObject MovedTo((float X, float Y) place, Modifiers modifiers) => _original.WithNodeMoved(_node, place);
+
+    /// <inheritdoc/>
+    protected override float LengthOf(BoardObject moved) => ((MultiLineObject)moved).PathLength;
+}

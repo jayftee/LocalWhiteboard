@@ -14,6 +14,49 @@ public sealed class MultiLineObjectTests
     private static readonly (float X, float Y)[] _cornerNodes = [(100, 0), (100, 80)];
     private static readonly (float X, float Y)[] _stairNodes = [(0, 0), (100, 0), (100, 80), (220, 140)];
 
+    [Theory]
+    [InlineData(50, 1, 1)]
+    [InlineData(99, 40, 2)]
+    [InlineData(160, 111, 3)]
+    public void The_segment_under_a_point_is_numbered_by_the_node_it_ends_at(float pointX, float pointY, int segment)
+    {
+        Assert.Equal(segment, Staircase(ShapeKind.MultiLine).SegmentAt((pointX, pointY), 2));
+    }
+
+    [Fact]
+    public void Off_the_path_there_is_no_segment()
+    {
+        Assert.Null(Staircase(ShapeKind.MultiLine).SegmentAt((50, 40), 6));
+    }
+
+    [Fact]
+    public void A_node_added_within_a_segment_splits_it_and_keeps_the_rest()
+    {
+        var multiLine = Staircase(ShapeKind.MultiArrow);
+
+        var added = multiLine.WithNodeAdded(2, (130, 40));
+
+        Assert.Equal([(0f, 0f), (100f, 0f), (130f, 40f), (100f, 80f), (220f, 140f)], added.Nodes);
+        Assert.Equal((multiLine.Id, multiLine.Kind, multiLine.Appearance), (added.Id, added.Kind, added.Appearance));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(4)]
+    public void A_node_cannot_be_added_outside_the_segments(int segment)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => Staircase(ShapeKind.MultiLine).WithNodeAdded(segment, (0, 0)));
+    }
+
+    [Fact]
+    public void A_moved_end_moves_the_corners_with_it_and_no_other_node()
+    {
+        var moved = Staircase(ShapeKind.MultiLine).WithNodeMoved(3, (300, 200));
+
+        Assert.Equal([(0f, 0f), (100f, 0f), (100f, 80f), (300f, 200f)], moved.Nodes);
+        Assert.Equal(new ShapeCorners(0, 0, 300, 200), moved.Corners);
+    }
+
     [Fact]
     public void Its_nodes_run_from_the_first_end_through_those_between_to_the_second()
     {

@@ -29,8 +29,8 @@ already at the top of the history, so one undo reverts the whole run.
 _Avoid_: Merging, batching
 
 **Limit**:
-A maximum the board refuses to grow past: how many objects, how many pen points, how much picture data. Removing things is
-always allowed.
+A maximum the board refuses to grow past: how many objects, how many pen points, how many nodes on one multi-line, how
+much picture data. Removing things is always allowed.
 _Avoid_: Quota, cap
 
 **Autosave**:

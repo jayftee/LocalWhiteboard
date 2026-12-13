@@ -72,7 +72,7 @@ public static class CursorRules
             return CursorKind.Hand;
         }
 
-        if (situation.Over.HasFlag(PointerOver.LineEndHandle))
+        if (situation.Over.HasFlag(PointerOver.PointHandle))
         {
             return CursorKind.Move;
         }

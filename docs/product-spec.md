@@ -77,7 +77,14 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
     ignored, as for a resize. An end let go 4 screen px or less from the other leaves the line as it was.
   - The pointer over an end handle, and during the drag, is the move cursor.
 - **Node handles**: a multi-line selected alone has a handle on each of its nodes, and neither resize handles nor the
-  rotation handle.
+  rotation handle. Segments have no handles, there is no selected node, and no key acts on one.
+  - Dragging a handle moves that node alone, an end included, and the two segments that meet there follow. Snap to grid,
+    undo, Escape, the workspace edge and the shortest length kept work as for an end handle; the length is that of the
+    whole path.
+  - Alt+click on a segment, away from its nodes, adds a node there, on the grid when Snap to grid is on, as one undo
+    step. A multi-line holds at most 100 nodes between its ends; one more is refused with a notice.
+  - On a multi-line that is not the only thing selected, and with Shift or Ctrl held as well, Alt+click does nothing of
+    its own.
 - **Resizing**:
   - One object resizes along its own sides at any angle, with the opposite shape handle (the opposite corner, or the
     middle of the opposite side) fixed. Dragging past it grows the box on the other side.
@@ -288,6 +295,7 @@ Toggled by G or a toolbar button, and **saved with the board**.
 | Pieces on the board | 50,000 |
 | Pen points over all strokes | 4,000,000 |
 | Points in one stroke | 50,000 |
+| Nodes between a multi-line's ends | 100; a file with more opens as it is, and no more can be added |
 | Pictures in total (on the board) | 128 MB encoded |
 | One picture | 32 MB encoded |
 | Largest file Open will read | 400 MB |
@@ -318,6 +326,7 @@ while typing.
 | Ctrl+Left / Ctrl+Right | Rotate a quarter turn left / right | | Ctrl+Shift+Left / Right | Rotate 15° left / right |
 | Ctrl+Up | Set angle to 0° (a line or arrow among several points right; nothing for one alone, or for a multi-line) | | Ctrl+Down | Nothing |
 | Shift+click, Ctrl+click | Add an object to the selection, or take it out | | Ctrl+drag | Copy the selection |
+| Alt+click | Add a node to a multi-line selected alone | | | |
 | Ctrl+Shift+G | Group | | Ctrl+Shift+U | Ungroup |
 
 Shortcuts are ignored while a `Slider` or `TextBox` has focus, except F1 and Ctrl+B/I/U inside the editor.
@@ -327,7 +336,7 @@ Shortcuts are ignored while a `Slider` or `TextBox` has focus, except F1 and Ctr
 - **`Board`** holds the undo history as a list of **snapshots**, each an immutable `IReadOnlyList<BoardObject>`.
   - Undo and redo move an index. A commit truncates the redo tail and appends.
   - The history holds at most 200 steps; the oldest is dropped.
-  - Each snapshot carries a cached `BoardUsage` (object count and point count) for the limit checks.
+  - Each snapshot carries a cached `BoardUsage` (object count, point count and nodes past the limit) for the limit checks.
 - **Coalescing**: commits with the same key replace the current step instead of adding one. The keys in use are
   `"width"` (slider drag) and `"nudge"` (arrow keys). Undo and redo break a run.
 - **Drags edit a working copy**: move, resize, turn and erase work on a private list that is shown while dragging and
