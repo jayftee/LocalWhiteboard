@@ -53,7 +53,7 @@ public static class Following
         return changedObjects.SequenceEqual(objects) ? objects : changedObjects;
     }
 
-    private static bool IsAttached(BoardObject boardObject) => boardObject is LinkObject link && link.Attachments != default;
+    private static bool IsAttached(BoardObject boardObject) => boardObject is LinkObject { IsAttached: true };
 
     private static Targets TargetsOf(LinkObject link, Dictionary<Guid, BoardObject> boardObjects) =>
         new(AnchorOf(link.From, boardObjects), AnchorOf(link.To, boardObjects));

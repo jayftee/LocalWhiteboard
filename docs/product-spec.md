@@ -115,7 +115,18 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
     too when moving them would take the path past the workspace edge.
   - Moving or nudging a line detaches each end whose object is not moving with it. Dragging an attached end, by its end
     or node handle, moves it to another anchor or, away from every anchor, detaches it.
-  - An end whose object is removed stays where it is, free. A copy of a line has both ends free.
+  - A copy of a line has both ends free.
+  - What each command does to attached lines, in the same undo step:
+    - Resize, of one object or several, and turn, by the round handle, the Turn buttons or the rotation shortcuts: the
+      ends follow, live during a drag. A line resized or turned with the rest keeps its attached ends on their anchors.
+    - Ctrl+Up points a line with one attached end right from that end, which stays on its anchor, and leaves a line
+      attached at both ends as it is.
+    - Align and Distribute do not move attached lines and do not count them as items; the lines follow their objects.
+    - Delete, Cut and the eraser leave the lines of a removed object where they are, with that end free. A line removed
+      along with its object is gone too.
+    - Snap to grid never moves an attached end.
+    - Arrange, Group, Ungroup and the properties panel move no end off its anchor: where a change of text or size moves
+      an anchor, the end goes with it.
 - **Resizing**:
   - One object resizes along its own sides at any angle, with the opposite shape handle (the opposite corner, or the
     middle of the opposite side) fixed. Dragging past it grows the box on the other side.
@@ -151,19 +162,20 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
 - **Align**: the Align menu in the actions panel lines the selection up by its left, centre, right, top, middle or bottom,
   by bounds (a turned object by its upright box as drawn, a line by its painted edge, a group by the box around all its
   members). With several objects or groups selected, every one but the reference moves to line up with the reference,
-  which stays where it is; with one selected, it lines up with the box around everything else on the board. A group moves
-  as a whole, its members all by the same amount. The menu is greyed out when there is nothing to line up with. Snap
+  which stays where it is; with one selected, it lines up with the box around everything else on the board, leaving out
+  the lines attached to it. An attached line, or a group made only of attached lines, is not counted among the selected:
+  it follows its objects instead. A group moves as a whole, its members all by the same amount. The menu is greyed out when there is nothing to line up with. Snap
   doesn't apply. Each align is one undo step, and is refused with a warning if anything would go past the workspace edge.
   With several selected, the reference is outlined solid and heavier than the others: an object by its own outline, a
   group by the box around its members.
 - **Distribute**: the Distribute menu in the actions panel, horizontally or vertically, makes the gaps between the bounds
-  of three or more selected objects or groups equal; a group counts as one and moves as a whole. The two ends stay:
+  of three or more selected objects or groups, counted as for Align, equal; a group counts as one and moves as a whole. The two ends stay:
   across, the one reaching furthest left and, of the others, the one reaching furthest right; down, top and bottom in the
   same way (a tie goes to the backmost for the first end and to the frontmost for the last). The rest keep the order of
   the middles of their bounds and move only along that direction. When they don't fit, neighbours overlap by equal
   amounts, without a warning. The pick order makes no difference and the stacking order doesn't change. Snap doesn't
   apply. Each distribute is one undo step, and is refused with a warning if anything would go past the workspace edge.
-  The menu is greyed out with fewer than three selected.
+  The menu is greyed out with fewer than three of them.
 - **Arrange**: bring to front, bring forward one step, send backward one step, send to back.
 - **Copy by dragging**: Ctrl+drag on an object copies the selection, adding the object first if it isn't selected. The
   copies follow the pointer, snapped and stopped at the workspace edge as a move is, and the originals stay. On release
@@ -176,7 +188,8 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
   backmost first, after what was already selected when Shift or Ctrl adds, and Shift+click and Ctrl+click add to the
   end. Shift+click or Ctrl+click on a selected object takes it out; a drag that starts with Shift or Ctrl held still
   moves the selection and takes nothing out. The first object is the **reference**; when it leaves the selection, the
-  next one becomes the reference.
+  next one becomes the reference. An attached line, or a group made only of
+  attached lines, is passed over, as Align does not count it.
 
 ### 2.4 Properties (bottom panel)
 

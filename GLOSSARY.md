@@ -134,7 +134,7 @@ _Avoid_: Highlight, focus
 
 **Reference**:
 The first object or group in the selection, which the others are aligned to. If it leaves the selection, the next one
-becomes the reference.
+becomes the reference. An attached line, or a group of nothing but attached lines, is never the reference.
 _Avoid_: Anchor, primary, key object, first selected
 
 **Selection box**:
@@ -178,12 +178,13 @@ _Avoid_: Jog
 **Align**:
 Moving objects and groups so their left, centre, right, top, middle or bottom lines up, by their bounds. With several
 selected, each lines up with the reference. With one selected, it lines up with the box around everything else on the
-board. Not to be confused with a text's alignment, which is part of its style.
+board but the lines attached to it. Attached lines are not moved, nor counted among the selected: they follow their
+objects. Not to be confused with a text's alignment, which is part of its style.
 _Avoid_: Snap, justify, line up
 
 **Distribute**:
 Moving objects and groups along one direction, horizontal or vertical, so the gaps between their bounds are equal. The
-two at the ends stay where they are. It takes at least three.
+two at the ends stay where they are. It takes at least three, attached lines not counted.
 _Avoid_: Space out, spread, align
 
 ## Working on the board

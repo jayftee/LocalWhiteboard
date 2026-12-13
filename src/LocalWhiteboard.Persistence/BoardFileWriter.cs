@@ -68,7 +68,7 @@ public static class BoardFileWriter
     private static int VersionFor(BoardDocument document) => document.Objects.Any(NeedsVersion2) ? 2 : 1;
 
     private static bool NeedsVersion2(BoardObject boardObject) =>
-        boardObject is MultiLineObject || (boardObject is LinkObject { Attachments: var attachments } && attachments != default);
+        boardObject is MultiLineObject or LinkObject { IsAttached: true };
 
     private static List<string> WriteObjects(Utf8JsonWriter writer, IReadOnlyList<BoardObject> objects)
     {

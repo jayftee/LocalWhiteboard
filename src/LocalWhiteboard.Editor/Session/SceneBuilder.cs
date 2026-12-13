@@ -21,7 +21,7 @@ internal static class SceneBuilder
         var visibleArea = viewport.VisibleArea;
         IReadOnlyList<BoardObject> selectedObjects = [.. boardObjects.Where(session.IsSelected)];
         var crowding = LevelOfDetail.Crowding(boardObjects, visibleArea);
-        var referenceId = session.Selection.Count > 1 ? session.Selection.ReferenceId : null;
+        var referenceId = session.Commands.ReferenceId;
         return new Scene
         {
             View = viewport.View,

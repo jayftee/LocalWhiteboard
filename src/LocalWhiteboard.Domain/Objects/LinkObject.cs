@@ -22,6 +22,12 @@ public abstract class LinkObject : SpanObject
     /// <summary>Gets what the two ends are attached to; both are free unless said otherwise.</summary>
     public EndAttachments Attachments { get; init; }
 
+    /// <summary>Gets a value indicating whether either end is attached.</summary>
+    public bool IsAttached => Attachments != default;
+
+    /// <summary>Gets a value indicating whether both ends are attached.</summary>
+    public bool IsAttachedAtBothEnds => From is not null && To is not null;
+
     /// <summary>Gets what the first end is attached to, or null when it is free.</summary>
     public Attachment? From => Attachments.From;
 

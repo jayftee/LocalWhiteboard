@@ -76,12 +76,22 @@ public sealed class LineObject : LinkObject
     }
 
     /// <inheritdoc/>
-    /// <remarks>A line or arrow, which is judged by its direction, ends up pointing right, horizontal through its middle.</remarks>
+    /// <remarks>
+    /// A line or arrow, which is judged by its direction, ends up pointing right: horizontal through its middle, or through
+    /// its attached end, which stays where it is. One attached at both ends is left as it is.
+    /// </remarks>
     public override BoardObject Upright()
     {
+        if (IsAttachedAtBothEnds)
+        {
+            return this;
+        }
+
+        var (start, end) = Ends();
+        var length = GeometryMath.Hypot(X2 - X1, Y2 - Y1);
         var (middleX, middleY) = Middle;
-        var halfLength = GeometryMath.Hypot(X2 - X1, Y2 - Y1) / 2;
-        return new LineObject(Kind, new ShapeCorners(middleX - halfLength, middleY, middleX + halfLength, middleY), Appearance, Id) { Attachments = Attachments };
+        (float X, float Y) left = From is not null ? start : To is not null ? (end.X - length, end.Y) : (middleX - (length / 2), middleY);
+        return new LineObject(Kind, new ShapeCorners(left.X, left.Y, left.X + length, left.Y), Appearance, Id) { Attachments = Attachments };
     }
 
     /// <summary>Whether the kind is a line or arrow.</summary>
