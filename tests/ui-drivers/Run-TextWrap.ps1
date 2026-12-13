@@ -132,6 +132,11 @@ try {
     CursorIsNot 'nothing across it at the left' $lm[0] $lm[1] 'SizeWE'
     CursorIs 'where a corner would be, the end handle answers' $tl2[0] $tl2[1] 'SizeAll'
     Save-Capture "$s\w10_vline.png"
+    Pull $bot2[0] $bot2[1] 60 40                                             # the line's body shows the same cursor, so the drag proves the handle
+    Snap 'w11_vline_end_moved'
+    $line = (Objects 'w11_vline_end_moved') | Where-Object { $_.type -eq 'shape' -and $_.kind -eq 'line' -and $_.x1 -gt 500 }
+    Expect 'the bottom end went with the pointer' (([Math]::Abs($line.x2 - 660) -lt 1) -and ([Math]::Abs($line.y2 - 540) -lt 1)) "to $($line.x2), $($line.y2)"
+    Expect 'and the top end stayed' (([Math]::Abs($line.x1 - 600) -lt 1) -and ([Math]::Abs($line.y1 - 300) -lt 1)) "from $($line.x1), $($line.y1)"
 }
 finally { Stop-App }
 

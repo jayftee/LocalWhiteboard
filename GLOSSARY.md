@@ -142,7 +142,8 @@ _Avoid_: Freeform selection
 
 **Shape handle**:
 A spot on the selection box that a drag acts on: one of the eight on its corners and the middles of its sides, which
-resize, or the round one above it, which rotates.
+resize, or the round one above it, which rotates. A line or arrow selected alone has, instead of the eight, one on each
+of its ends, which moves that end.
 _Avoid_: Grip, knob, control point
 
 **Opposite shape handle**:

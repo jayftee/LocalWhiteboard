@@ -1,4 +1,5 @@
 ﻿using LocalWhiteboard.Domain.Document;
+using LocalWhiteboard.Domain.Geometry;
 using LocalWhiteboard.Domain.Objects;
 using LocalWhiteboard.Domain.Snapping;
 using LocalWhiteboard.Editor.Cursor;
@@ -15,7 +16,8 @@ internal sealed class LineEndGesture : IGesture
     private readonly LineObject _original;
     private readonly LineEnd _end;
     private readonly (float X, float Y) _grab;
-    private bool _changed;
+    private readonly (float X, float Y) _fixedEnd;
+    private LineObject? _moved;
 
     /// <summary>Initializes a new instance of the <see cref="LineEndGesture"/> class.</summary>
     /// <param name="session">The session whose only selected object is a line or arrow.</param>
@@ -27,8 +29,9 @@ internal sealed class LineEndGesture : IGesture
         _end = end;
         _working = new WorkingSelection(session);
         _original = (LineObject)_working.Originals[0];
-        var (endX, endY) = _original.At(end);
+        var (endX, endY) = _original.PositionOf(end);
         _grab = (press.X - endX, press.Y - endY);
+        _fixedEnd = _original.PositionOf(end == LineEnd.Start ? LineEnd.End : LineEnd.Start);
     }
 
     /// <inheritdoc/>
@@ -50,14 +53,14 @@ internal sealed class LineEndGesture : IGesture
         if (Workspace.Contains(moved.Bounds))
         {
             _working.Show([moved]);
-            _changed = true;
+            _moved = moved;
         }
     }
 
     /// <inheritdoc/>
     public void Release(PointerInput input)
     {
-        if (_changed)
+        if (_moved is not null && LongEnough(_moved))
         {
             _working.Commit();
         }
@@ -66,6 +69,12 @@ internal sealed class LineEndGesture : IGesture
     /// <inheritdoc/>
     public void Cancel()
     {
+    }
+
+    private bool LongEnough(LineObject line)
+    {
+        var (start, end) = line.Ends();
+        return GeometryMath.Hypot(end.X - start.X, end.Y - start.Y) * _session.Viewport.View.Scale > ShapeGesture.MinScreenLength;
     }
 
     private (float X, float Y) PlaceFor(PointerInput input)
@@ -77,7 +86,6 @@ internal sealed class LineEndGesture : IGesture
             place = GridSnap.To(place);
         }
 
-        var fixedEnd = _original.At(_end == LineEnd.Start ? LineEnd.End : LineEnd.Start);
-        return input.Modifiers.HasFlag(Modifiers.Shift) ? AngleConstraint.Apply(fixedEnd, place) : place;
+        return input.Modifiers.HasFlag(Modifiers.Shift) ? AngleConstraint.Apply(_fixedEnd, place) : place;
     }
 }

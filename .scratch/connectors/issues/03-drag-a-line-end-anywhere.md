@@ -18,7 +18,7 @@ one moves that end to wherever the pointer is, not only along the line. The othe
 
 ## Comments
 
-**2026-12-13, closing:** every straight line or arrow selected alone now has two handles, on its ends, plus the turning
-handle. That includes a diagonal one that was never turned, which before showed the eight box handles. An end handle
+**2026-12-13, closing:** every straight line or arrow selected alone now has two handles, on its ends, plus the rotation
+handle. That includes a diagonal one that was never rotated, which before showed the eight box handles. An end handle
 shows the move cursor. A moved line is stored like a drawn one, as its two ends with no angle. The UI driver
 `Run-TextWrap.ps1` is updated to match, and has not been run. The quality gate passes.

@@ -69,10 +69,11 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
   - a flat stroke shows only its two end handles;
   - a single point shows none.
 - **End handles**: a line or arrow selected alone has, instead of the eight, a handle on each of its two ends, plus the
-  turning handle. Dragging one moves that end to wherever the pointer is, and the other end stays.
+  rotation handle. Dragging one moves that end to wherever the pointer is, and the other end stays.
   - With Snap to grid on, the dragged end goes to the grid.
   - With Shift, the direction from the other end is held to a multiple of 15°, as when drawing.
-  - One drag is one undo step, Escape cancels it, and it stops at the workspace edge.
+  - One drag is one undo step, and Escape cancels it. A move that would take the line past the workspace edge is
+    ignored, as for a resize. An end let go 4 screen px or less from the other leaves the line as it was.
   - The pointer over an end handle, and during the drag, is the move cursor.
 - **Resizing**:
   - One object resizes along its own sides at any angle, with the opposite shape handle (the opposite corner, or the

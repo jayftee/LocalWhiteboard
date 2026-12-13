@@ -45,7 +45,7 @@ public sealed class LineObject : SpanObject
     /// <summary>Where one of the two ends appears on the board.</summary>
     /// <param name="which">The end.</param>
     /// <returns>The point.</returns>
-    public (float X, float Y) At(LineEnd which)
+    public (float X, float Y) PositionOf(LineEnd which)
     {
         var (start, end) = Ends();
         return which == LineEnd.Start ? start : end;

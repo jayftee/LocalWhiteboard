@@ -1,4 +1,4 @@
-using LocalWhiteboard.Domain.Document;
+﻿using LocalWhiteboard.Domain.Document;
 using LocalWhiteboard.Domain.Objects;
 using LocalWhiteboard.Domain.Objects.Styles;
 using LocalWhiteboard.Domain.Tests.Support;
@@ -75,7 +75,7 @@ public sealed class LineEndTests : IDisposable
     }
 
     [Fact]
-    public void Shift_holds_the_segment_to_a_multiple_of_15_degrees_from_the_other_end()
+    public void Shift_holds_the_line_to_a_multiple_of_15_degrees_from_the_other_end()
     {
         Selected(Line(ShapeKind.Line, 100, 100, 300, 100));
 
@@ -125,6 +125,17 @@ public sealed class LineEndTests : IDisposable
         var line = Selected(Line(ShapeKind.Line, 100, 100, 300, 100));
 
         _harness.Click(303, 100);
+
+        Assert.Equal([line], _harness.Session.Board.Objects);
+        Assert.False(_harness.Session.Board.CanUndo);
+    }
+
+    [Fact]
+    public void An_end_dropped_on_the_other_leaves_the_line_as_it_was_as_drawing_drops_a_line_that_short()
+    {
+        var line = Selected(Line(ShapeKind.Line, 100, 100, 300, 100));
+
+        _harness.Drag((300, 100), (104, 100));
 
         Assert.Equal([line], _harness.Session.Board.Objects);
         Assert.False(_harness.Session.Board.CanUndo);

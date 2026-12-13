@@ -11,7 +11,8 @@ namespace LocalWhiteboard.Editor.Gestures;
 /// <summary>Drawing a shape: a preview follows the pointer, and it is added to the board on release.</summary>
 internal sealed class ShapeGesture : IGesture
 {
-    private const float MinScreenLength = 4f;
+    /// <summary>A line or shape no longer than this on the screen is dropped.</summary>
+    internal const float MinScreenLength = 4f;
 
     private readonly EditorSession _session;
     private readonly ShapeKind _kind;
