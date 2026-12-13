@@ -61,16 +61,6 @@ public sealed class SelectionRotationTests
     }
 
     [Fact]
-    public void A_line_that_was_never_rotated_snaps_by_its_direction_not_by_its_angle_of_zero()
-    {
-        var diagonal = new LineObject(ShapeKind.Line, new ShapeCorners(0, 0, 30, 40), new ShapeAppearance(TestColors.Red, 4, Fill: false));
-
-        var delta = SelectionRotation.SnappedDelta([diagonal], 0f);
-
-        Near.Equal(60f * MathF.PI / 180, SelectionRotation.Direction(diagonal) + delta);
-    }
-
-    [Fact]
     public void An_arrow_pointing_left_has_a_direction_of_half_a_rotation()
     {
         var arrow = new LineObject(ShapeKind.Arrow, new ShapeCorners(100, 0, 0, 0), new ShapeAppearance(TestColors.Red, 4, Fill: false));

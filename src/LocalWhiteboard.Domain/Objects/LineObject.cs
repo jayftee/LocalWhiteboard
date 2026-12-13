@@ -31,6 +31,9 @@ public sealed class LineObject : SpanObject
     /// <inheritdoc/>
     public override float Reach => base.Reach + (Kind == ShapeKind.Arrow ? ArrowHeadLength : 0f);
 
+    /// <summary>Gets a value indicating whether it can be rotated alone: it cannot, as its ends set its direction.</summary>
+    public override bool RotatesAlone => false;
+
     /// <inheritdoc/>
     protected override bool KeepsFlatness => true;
 

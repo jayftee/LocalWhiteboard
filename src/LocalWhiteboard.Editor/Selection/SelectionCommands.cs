@@ -28,6 +28,9 @@ public sealed class SelectionCommands
     /// <param name="session">The session the commands act on.</param>
     internal SelectionCommands(EditorSession session) => _session = session;
 
+    /// <summary>Gets a value indicating whether there is something to rotate: not a line or multi-line on its own.</summary>
+    internal bool CanRotate => SelectionBox.Of(_session.SelectedObjects()) is { CanRotate: true };
+
     /// <summary>Gets a value indicating whether there is something to group: two or more objects or groups selected.</summary>
     internal bool CanGroup => Selection.Count > 1;
 
@@ -190,6 +193,11 @@ public sealed class SelectionCommands
     /// </summary>
     public void SetAngleToZero()
     {
+        if (CanRotate is false)
+        {
+            return;
+        }
+
         var uprightObjects = _session.SelectedObjects()
             .Where(boardObject => SelectionRotation.Direction(boardObject) != 0f)
             .Select(boardObject => boardObject.Upright())
@@ -302,6 +310,11 @@ public sealed class SelectionCommands
 
     private void RotateSelection(float radians)
     {
+        if (CanRotate is false)
+        {
+            return;
+        }
+
         var rotatedObjects = SelectionRotation.Rotate(_session.SelectedObjects(), radians);
         if (InsideWorkspaceOrSay(rotatedObjects, PastTheEdge, NoticeSeverity.Warning))
         {

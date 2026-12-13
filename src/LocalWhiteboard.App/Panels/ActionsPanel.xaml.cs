@@ -28,11 +28,13 @@ public sealed partial class ActionsPanel : UserControl
         _focusCanvas = focusCanvas;
     }
 
-    /// <summary>Enables Group, Ungroup and the Align and Distribute menus only when each can act.</summary>
+    /// <summary>Enables the Turn buttons, Group, Ungroup and the Align and Distribute menus only when each can act.</summary>
     /// <param name="state">The panel state.</param>
     public void Apply(PanelState state)
     {
         ArgumentNullException.ThrowIfNull(state);
+        BtnTurnLeft.IsEnabled = BtnTurnRight.IsEnabled = state.CanRotate;
+        TurnLeftIcon.Opacity = TurnRightIcon.Opacity = _iconOpacities[state.CanRotate];
         BtnGroup.IsEnabled = state.CanGroup;
         GroupIcon.Opacity = _iconOpacities[state.CanGroup];
         BtnUngroup.IsEnabled = state.CanUngroup;

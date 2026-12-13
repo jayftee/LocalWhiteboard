@@ -45,6 +45,9 @@ public sealed record PanelState
     /// <summary>Gets a value indicating whether the actions panel shows: with Select or Lasso, when something is selected.</summary>
     public required bool ShowsActions { get; init; }
 
+    /// <summary>Gets a value indicating whether the Turn left and Turn right buttons are enabled: the selection can be rotated.</summary>
+    public required bool CanRotate { get; init; }
+
     /// <summary>Gets a value indicating whether the Group button is enabled: two or more objects or groups are selected.</summary>
     public required bool CanGroup { get; init; }
 
@@ -117,6 +120,7 @@ public sealed record PanelState
             ShowsActions = selectedObjects.Count > 0,
             CanAlign = tool.Picks && session.Commands.CanAlign,
             CanDistribute = tool.Picks && session.Commands.CanDistribute,
+            CanRotate = tool.Picks && session.Commands.CanRotate,
             CanGroup = tool.Picks && session.Commands.CanGroup,
             CanUngroup = tool.Picks && session.Commands.CanUngroup,
             FillChecked = selectedObjects.Where(CanBeFilled).Cast<SpanObject>().FirstOrDefault()?.Fill ?? settings.ShapeFill,

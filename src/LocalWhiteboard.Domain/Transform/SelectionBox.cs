@@ -7,7 +7,7 @@ namespace LocalWhiteboard.Domain.Transform;
 /// <summary>
 /// The box a selection is shown with, and where its handles are. One selected object has its own rotated box; several have
 /// the upright box around all of them. A line or arrow selected alone has a handle on each end in place of the eight, and a
-/// multi-line one on each node.
+/// multi-line one on each node. None of those has a rotation handle.
 /// </summary>
 /// <param name="Middle">The middle of the box, which is also the pivot it rotates about.</param>
 /// <param name="Size">The width and height of the box, before it is rotated.</param>
@@ -22,6 +22,9 @@ public readonly record struct SelectionBox((float X, float Y) Middle, (float Wid
     public const float MinSideForHandlePixels = 24f;
 
     private static readonly Handle[] _corners = [Handle.TopLeft, Handle.TopRight, Handle.BottomRight, Handle.BottomLeft];
+
+    /// <summary>Gets a value indicating whether the box has a rotation handle and its selection can be rotated.</summary>
+    public bool CanRotate { get; init; } = true;
 
     /// <summary>Gets the two ends of the line or arrow that is the only thing selected, or null for anything else.</summary>
     public ((float X, float Y) Start, (float X, float Y) End)? LineEnds { get; init; }
@@ -50,6 +53,7 @@ public readonly record struct SelectionBox((float X, float Y) Middle, (float Wid
             {
                 LineEnds = only is LineObject line ? line.Ends() : null,
                 Nodes = only is MultiLineObject multiLine ? multiLine.Nodes : null,
+                CanRotate = only.RotatesAlone,
             };
         }
 
@@ -173,8 +177,8 @@ public readonly record struct SelectionBox((float X, float Y) Middle, (float Wid
     /// <param name="point">The point on the board.</param>
     /// <param name="zoom">The view's zoom.</param>
     /// <param name="radiusPixels">How far from the handle a press still hits it, in screen pixels.</param>
-    /// <returns>True when the point is on the handle.</returns>
-    public bool HitRotateHandle((float X, float Y) point, float zoom, float radiusPixels) => ScreenDistance(RotateHandle(zoom), point, zoom) <= radiusPixels;
+    /// <returns>True when the point is on the handle; never when there is none.</returns>
+    public bool HitRotateHandle((float X, float Y) point, float zoom, float radiusPixels) => CanRotate && ScreenDistance(RotateHandle(zoom), point, zoom) <= radiusPixels;
 
     /// <summary>The rotation handle: beyond the middle of the top edge, away from the box, at a fixed distance on the screen.</summary>
     /// <param name="zoom">The view's zoom.</param>

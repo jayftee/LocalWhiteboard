@@ -69,15 +69,15 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
   - text has no top or bottom handle;
   - a flat stroke shows only its two end handles;
   - a single point shows none.
-- **End handles**: a line or arrow selected alone has, instead of the eight, a handle on each of its two ends, plus the
+- **End handles**: a line or arrow selected alone has, instead of the eight, a handle on each of its two ends, and no
   rotation handle. Dragging one moves that end to wherever the pointer is, and the other end stays.
   - With Snap to grid on, the dragged end goes to the grid.
   - With Shift, the direction from the other end is held to a multiple of 15°, as when drawing.
   - One drag is one undo step, and Escape cancels it. A move that would take the line past the workspace edge is
     ignored, as for a resize. An end let go 4 screen px or less from the other leaves the line as it was.
   - The pointer over an end handle, and during the drag, is the move cursor.
-- **Node handles**: a multi-line selected alone has a handle on each of its nodes, plus the rotation handle, and no
-  resize handles.
+- **Node handles**: a multi-line selected alone has a handle on each of its nodes, and neither resize handles nor the
+  rotation handle.
 - **Resizing**:
   - One object resizes along its own sides at any angle, with the opposite shape handle (the opposite corner, or the
     middle of the opposite side) fixed. Dragging past it grows the box on the other side.
@@ -85,10 +85,11 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
     Shift is held.
   - Several objects, or a group, scale along the screen's axes and never shrink below 5% of their size.
 - **Turning**: a round handle sits 28 screen px above the top edge and turns the selection about the box's centre.
-  - With Shift, one object snaps to face a multiple of 15° (a line by its direction); several objects turn by a
-    multiple of 15° together.
+  - A line, arrow or multi-line selected alone is not rotated: it has no round handle, the Turn buttons are greyed out,
+    and the rotation shortcuts and Ctrl+Up do nothing. In a group or a selection of several it rotates with the rest.
+  - With Shift, one object snaps to face a multiple of 15°; several objects turn by a multiple of 15° together.
   - The quarter-turn buttons in the actions panel turn ±90°.
-  - Rotating a multi-line rotates its nodes, and it keeps an upright selection box.
+  - Rotating a multi-line with other objects rotates its nodes; it has no angle of its own.
 - **Moving**: drag, or the arrow keys (1 unit, or 10 with Shift). A run of arrow-key presses is merged into one undo
   step.
 - **Workspace**: the board runs from −50,000 to +50,000 on both axes.
@@ -315,7 +316,7 @@ while typing.
 | Ctrl+0 | Zoom to 100% | | `]` / `[` | Bring to front / Send to back |
 | Ctrl+] / Ctrl+[ | Forward / Backward one step | | F1 | About (works everywhere) |
 | Ctrl+Left / Ctrl+Right | Rotate a quarter turn left / right | | Ctrl+Shift+Left / Right | Rotate 15° left / right |
-| Ctrl+Up | Set angle to 0° (lines and arrows point right; nothing for a multi-line) | | Ctrl+Down | Nothing |
+| Ctrl+Up | Set angle to 0° (a line or arrow among several points right; nothing for one alone, or for a multi-line) | | Ctrl+Down | Nothing |
 | Shift+click, Ctrl+click | Add an object to the selection, or take it out | | Ctrl+drag | Copy the selection |
 | Ctrl+Shift+G | Group | | Ctrl+Shift+U | Ungroup |
 

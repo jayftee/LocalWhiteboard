@@ -45,8 +45,11 @@ For later tickets:
 
 - Rotating, moving and resizing several objects already carry the nodes; ticket 07 still has to test them. Marquee and
   lasso still pick a multi-line by its bounds.
-- A multi-line selected alone rotates about the middle of the box round its nodes, which moves once they have, so
-  rotating there and back can leave it shifted (recorded in ADR 0012). Keeping one pivot would be a change of behaviour
-  to decide on.
 - Pressing a node handle moves the whole line until ticket 05.
 - Nothing limits the number of nodes yet. Ticket 05 should also settle what a file with more than 100 does.
+
+**2026-12-13, changed after closing:** the owner decided that a line, arrow, multi-line or multi-arrow selected alone is
+not rotated (ADR 0013). This replaces "and the rotation handle" above: there is none, the Turn buttons are greyed out,
+and the rotation shortcuts and Ctrl+Up do nothing to it. With other objects it still rotates. Rotating a lone multi-line
+there and back could leave it shifted, which this also removes. A multi-line's direction can't be changed until ticket
+05.

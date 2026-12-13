@@ -2,7 +2,7 @@
 
 **What to build:** Every existing command treats a multi-line sensibly.
 
-- Turning it turns its nodes. Ctrl+Up does nothing to it, as it has no single direction.
+- Rotating it with other objects rotates its nodes. Alone it is not rotated (ADR 0013), and Ctrl+Up does nothing to it.
 - Resizing several objects scales its nodes with them.
 - Marquee and lasso pick it by its path.
 - Moving, nudging, aligning, distributing, grouping, duplicating, copying, pasting and erasing carry the whole path.

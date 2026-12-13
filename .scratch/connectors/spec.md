@@ -105,7 +105,9 @@ points at: move the box and every line to it has to be drawn or adjusted again.
 ### Editing with the Select tool
 - A straight line or arrow that is the only thing selected has its two end handles, as today. They can now be dragged
   anywhere, not only along the line, and snap to anchors.
-- A multi-line that is the only thing selected has a handle at each node, and the rotation handle. It has no resize
+- A line, arrow, multi-line or multi-arrow that is the only thing selected is not rotated: it has no rotation handle, and
+  the rotate buttons, the rotation shortcuts and Ctrl+Up do nothing to it. With other objects it rotates with them.
+- A multi-line that is the only thing selected has a handle at each node. It has no resize or rotation
   handles, and segments have no handles: a segment is reshaped by moving the nodes at its two ends.
 - **Alt+click on a segment** of that multi-line, away from its nodes, adds a node there.
 - **Ctrl+Alt+click on a node** between the ends removes it and joins its two neighbours with one segment. The ends are
@@ -132,8 +134,8 @@ points at: move the box and every line to it has to be drawn or adjusted again.
   Otherwise that end of the copy is free.
 - **Move and nudge**: moving a line detaches each end whose object is not moving with it.
 - **Align and Distribute** do not move attached lines, which follow their objects, and do not count them as items.
-- **Turning a multi-line** turns its nodes. Ctrl+Up does nothing to it, as it has no single direction. Attached ends
-  follow their objects in every case.
+- **Turning a multi-line** with other objects turns its nodes. Ctrl+Up does nothing to it, as it has no single
+  direction. Attached ends follow their objects in every case.
 - **Resizing several objects** scales the nodes with them.
 - **Snap to grid**: free ends and nodes snap, a new node included; attached ends never do.
 - **Marquee and lasso** pick a multi-line by its path.

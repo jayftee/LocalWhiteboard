@@ -14,10 +14,8 @@ to be changed, and moving one node would move the middle of the frame, and with 
 ## Consequences
 
 - **Rotating rewrites every node.** Repeated rotations can drift by rounding, which for other objects they can't.
-- **Rotating back need not bring it back.** Alone, it rotates about the middle of the box around its nodes, and that box
-  has another middle once they have moved. So rotating by 15° and then by -15° can leave it shifted, as it can a
-  selection of several objects.
-- **Nothing to stand upright.** Ctrl+Up does nothing to a multi-line, and its selection box is upright.
+- **It is not rotated on its own** ([ADR 0013](0013-lines-are-not-rotated-on-their-own.md)).
+- **Nothing to stand upright.** It has no angle to set to 0°, and its selection box is upright.
 - **Resizing several objects scales the nodes.** A multi-line selected alone has a handle on each node in place of the
   resize handles.
 - **Its frame is the box around its nodes,** and hit-testing, reach and bounds follow the path.

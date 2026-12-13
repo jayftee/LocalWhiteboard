@@ -140,7 +140,8 @@ public sealed class MultiLineObjectTests
         Assert.Empty(box.VisibleHandles(1f));
         Assert.Null(box.HandleAt((222, 142), 1f, 11f));
         Assert.Null(box.LineEndAt((0, 0), 1f, 11f));
-        Near.Point((110, -30), box.RotateHandle(1f));
+        Assert.False(box.CanRotate);
+        Assert.False(box.HitRotateHandle((110, -30), 1f, 11f));
     }
 
     [Fact]

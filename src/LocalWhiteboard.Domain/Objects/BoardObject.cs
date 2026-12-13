@@ -28,6 +28,9 @@ public abstract class BoardObject
     /// <summary>Gets how far the drawing extends beyond the frame on every side.</summary>
     public virtual float Reach => 0f;
 
+    /// <summary>Gets a value indicating whether it can be rotated when it is the only thing selected.</summary>
+    public virtual bool RotatesAlone => true;
+
     /// <summary>Gets a value indicating whether the object is a straight vertical line, which a resize never widens.</summary>
     public bool HasNoWidth => KeepsFlatness && Frame.Width == 0;
 

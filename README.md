@@ -30,7 +30,8 @@ service to be retired.
 ### Select, move, resize and rotate
 
 Pick the Select tool (V) and click an object, drag a box around several, or draw a loop around them with the Lasso
-(Q). A selected object shows eight resize handles and a round handle to rotate it; hold Shift to snap to 15°. The panel
+(Q). A selected object shows eight resize handles and a round handle to rotate it; hold Shift to snap to 15°. A line or arrow
+shows handles on its ends instead, and is not rotated on its own. The panel
 on the right appears with Duplicate, rotate left and right, the four arrange buttons, Group, Ungroup, the Align and
 Distribute menus and Delete. The bottom panel shows only the settings that apply to what is selected: here a note's
 colour and its text style.

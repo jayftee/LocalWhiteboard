@@ -43,7 +43,7 @@ internal sealed class OverlayRenderer : IDisposable
 
     /// <summary>
     /// Outlines each selected object, dashed, and the reference solid and heavier: a rotated one by its own rotated box. Each
-    /// selected group is outlined by its bounds, dashed. Then, when they show, the rotation handle on its stem above the box, and a square on each visible resize handle or line end.
+    /// selected group is outlined by its bounds, dashed. Then, when they show, the rotation handle on its stem above a box that can rotate, and a square on each visible resize handle or line end.
     /// </summary>
     /// <param name="session">The session, transformed from the board to the screen.</param>
     /// <param name="scene">The scene, with its selected objects, reference, handles and zoom.</param>
@@ -113,16 +113,27 @@ internal sealed class OverlayRenderer : IDisposable
     {
         var line = 1f / zoom;
         var size = HandlePixels / zoom;
-        var (stemX, stemY) = box.RotateStemStart;
-        var (rotateX, rotateY) = box.RotateHandle(zoom);
-        session.DrawLine(stemX, stemY, rotateX, rotateY, _selectionBlue, line);
-        session.FillCircle(rotateX, rotateY, size * RotateHandleShare, _white);
-        session.DrawCircle(rotateX, rotateY, size * RotateHandleShare, _selectionBlue, line);
+        if (box.CanRotate)
+        {
+            DrawRotateHandle(session, box, zoom);
+        }
+
         foreach (var (across, down) in box.HandlePlaces(zoom))
         {
             session.FillRectangle(across - (size / 2), down - (size / 2), size, size, _white);
             session.DrawRectangle(across - (size / 2), down - (size / 2), size, size, _selectionBlue, line);
         }
+    }
+
+    private static void DrawRotateHandle(CanvasDrawingSession session, SelectionBox box, float zoom)
+    {
+        var line = 1f / zoom;
+        var radius = HandlePixels / zoom * RotateHandleShare;
+        var (stemX, stemY) = box.RotateStemStart;
+        var (rotateX, rotateY) = box.RotateHandle(zoom);
+        session.DrawLine(stemX, stemY, rotateX, rotateY, _selectionBlue, line);
+        session.FillCircle(rotateX, rotateY, radius, _white);
+        session.DrawCircle(rotateX, rotateY, radius, _selectionBlue, line);
     }
 
     private static void DrawOutline(CanvasDrawingSession session, BoardObject selected, float line, CanvasStrokeStyle style)

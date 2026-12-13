@@ -8,7 +8,7 @@ using LocalWhiteboard.Editor.Tools;
 
 namespace LocalWhiteboard.Editor.Tests.Session;
 
-/// <summary>A multi-line or multi-arrow: drawn by one drag, then picked, moved, rotated, deleted and undone by its whole path.</summary>
+/// <summary>A multi-line or multi-arrow: drawn by one drag, then picked, moved, deleted and undone by its whole path.</summary>
 public sealed class MultiLineTests : IDisposable
 {
     private static readonly (float X, float Y)[] _staircaseNodes = [(100, 100), (100, 180), (200, 180), (300, 300)];
@@ -98,22 +98,6 @@ public sealed class MultiLineTests : IDisposable
         _harness.Session.Board.Undo();
         Assert.Equal([staircase], _harness.Session.Board.Objects);
         Assert.False(_harness.Session.Board.CanUndo);
-    }
-
-    [Fact]
-    public void Its_rotation_handle_swings_the_nodes_about_the_middle_of_its_box()
-    {
-        _harness.SelectOnNewBoard(OnBoard(ShapeKind.MultiLine));
-        var box = _harness.Session.Scene.SelectionBox!.Value;
-        var (handleX, handleY) = box.RotateHandle(1f);
-        var (middleX, middleY) = box.Middle;
-        var stem = middleY - handleY;
-
-        _harness.Drag((handleX, handleY), (middleX + stem, middleY), Modifiers.Shift);
-
-        Near.Point((300, 100), Single().Nodes[0]);
-        Near.Point((220, 200), Single().Nodes[2]);
-        Near.Point((100, 300), Single().Nodes[^1]);
     }
 
     [Fact]

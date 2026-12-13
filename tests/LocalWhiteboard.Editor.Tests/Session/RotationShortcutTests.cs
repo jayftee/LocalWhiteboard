@@ -111,7 +111,7 @@ public sealed class RotationShortcutTests : IDisposable
     [Fact]
     public void Setting_the_angle_to_0_twice_adds_only_one_undo_step()
     {
-        PutAndSelect(Line(ShapeKind.Line, 300, 0, 380, 60));
+        PutAndSelect(Line(ShapeKind.Line, 300, 0, 380, 60), Boxes.Filled(100, 100, 100, 50));
 
         _harness.Session.Commands.SetAngleToZero();
         _harness.Session.Commands.SetAngleToZero();
