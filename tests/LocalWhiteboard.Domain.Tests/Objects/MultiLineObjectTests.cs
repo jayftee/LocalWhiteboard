@@ -49,6 +49,25 @@ public sealed class MultiLineObjectTests
     }
 
     [Fact]
+    public void A_removed_node_leaves_its_neighbours_joined_by_one_segment()
+    {
+        var multiLine = Staircase(ShapeKind.MultiArrow);
+
+        var removed = multiLine.WithNodeRemoved(1);
+
+        Assert.Equal([(0f, 0f), (100f, 80f), (220f, 140f)], removed.Nodes);
+        Assert.Equal((multiLine.Id, multiLine.Kind, multiLine.Appearance), (removed.Id, removed.Kind, removed.Appearance));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(3)]
+    public void An_end_cannot_be_removed(int node)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => Staircase(ShapeKind.MultiLine).WithNodeRemoved(node));
+    }
+
+    [Fact]
     public void A_moved_end_moves_the_corners_with_it_and_no_other_node()
     {
         var moved = Staircase(ShapeKind.MultiLine).WithNodeMoved(3, (300, 200));

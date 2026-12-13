@@ -8,7 +8,10 @@ using LocalWhiteboard.Editor.Tests.Support;
 
 namespace LocalWhiteboard.Editor.Tests.Session;
 
-/// <summary>A multi-line selected alone is reshaped: Alt+click on a segment adds a node, and a drag on a node moves it.</summary>
+/// <summary>
+/// A multi-line selected alone is reshaped: Alt+click on a segment adds a node, Ctrl+Alt+click on a node between the ends
+/// removes it, and a drag on a node moves it, holding right angles or 15° with Shift.
+/// </summary>
 public sealed class MultiLineNodeTests : IDisposable
 {
     private readonly SessionHarness _harness = new();
@@ -269,6 +272,152 @@ public sealed class MultiLineNodeTests : IDisposable
 
         var autosaved = TestFolders.Read(_harness.Folders.Autosave.AutosavePath);
         Assert.Equal(5, Assert.IsType<MultiLineObject>(Assert.Single(autosaved.Objects)).Nodes.Count);
+    }
+
+    [Theory]
+    [InlineData(ShapeKind.MultiLine)]
+    [InlineData(ShapeKind.MultiArrow)]
+    public void Ctrl_Alt_click_on_a_node_removes_it_as_one_undo_step(ShapeKind kind)
+    {
+        var staircase = Selected(Staircase(kind));
+
+        _harness.Click(104, 183, Modifiers.Control | Modifiers.Alt);
+
+        Assert.Equal([(100f, 100f), (200f, 180f), (300f, 300f)], Single().Nodes);
+        Assert.Equal(staircase.Id, Single().Id);
+        Assert.Equal([staircase.Id], _harness.Session.Selection);
+        _harness.Session.Board.Undo();
+        Assert.Equal([staircase], _harness.Session.Board.Objects);
+        Assert.False(_harness.Session.Board.CanUndo);
+    }
+
+    [Theory]
+    [InlineData(100, 100)]
+    [InlineData(300, 300)]
+    [InlineData(150, 180)]
+    public void Ctrl_Alt_click_on_an_end_or_a_segment_removes_nothing_and_keeps_it_selected(float across, float down)
+    {
+        var staircase = Selected(Staircase());
+
+        _harness.Click(across, down, Modifiers.Control | Modifiers.Alt);
+
+        AssertUnchanged(staircase);
+        Assert.Equal([staircase.Id], _harness.Session.Selection);
+    }
+
+    [Fact]
+    public void A_drag_that_starts_as_a_Ctrl_Alt_click_on_a_segment_neither_copies_nor_moves()
+    {
+        var staircase = Selected(Staircase());
+
+        _harness.Drag((150, 180), (250, 260), Modifiers.Control | Modifiers.Alt);
+
+        AssertUnchanged(staircase);
+    }
+
+    [Fact]
+    public void Ctrl_Alt_click_on_a_node_of_a_multi_line_that_is_not_selected_only_selects_it()
+    {
+        var staircase = Selected(Staircase());
+        _harness.Session.Selection.Clear();
+
+        _harness.Click(100, 180, Modifiers.Control | Modifiers.Alt);
+
+        AssertUnchanged(staircase);
+        Assert.Equal([staircase.Id], _harness.Session.Selection);
+    }
+
+    [Fact]
+    public void Ctrl_Alt_click_on_a_node_of_one_of_two_selected_multi_lines_removes_nothing()
+    {
+        var other = new MultiLineObject(ShapeKind.MultiLine, new ShapeCorners(400, 100, 500, 100), [], new ShapeAppearance(TestColors.Red, 4f, Fill: false));
+        var staircase = Staircase();
+        _harness.SelectOnNewBoard(staircase, other);
+
+        _harness.Click(100, 180, Modifiers.Control | Modifiers.Alt);
+
+        Assert.Equal([staircase, other], _harness.Session.Board.Objects);
+        Assert.False(_harness.Session.Board.CanUndo);
+    }
+
+    [Fact]
+    public void Ctrl_Alt_click_keeps_a_node_without_which_there_would_be_nothing_to_see()
+    {
+        var loop = Selected(new MultiLineObject(ShapeKind.MultiLine, new ShapeCorners(100, 100, 100, 100), [(200, 100)], new ShapeAppearance(TestColors.Red, 4f, Fill: false)));
+
+        _harness.Click(200, 100, Modifiers.Control | Modifiers.Alt);
+
+        AssertUnchanged(loop);
+    }
+
+    [Theory]
+    [InlineData(250, 160, 300, 180)]
+    [InlineData(130, 260, 100, 300)]
+    public void With_Shift_a_node_between_two_segments_goes_to_the_nearer_right_angle(float across, float down, float cornerX, float cornerY)
+    {
+        Selected(new MultiLineObject(ShapeKind.MultiLine, new ShapeCorners(100, 180, 300, 300), [(200, 200)], new ShapeAppearance(TestColors.Red, 4f, Fill: false)));
+
+        _harness.Drag((200, 200), (across, down), Modifiers.Shift);
+
+        Assert.Equal([(100f, 180f), (cornerX, cornerY), (300f, 300f)], Single().Nodes);
+    }
+
+    [Fact]
+    public void With_Shift_a_node_between_two_level_neighbours_goes_where_the_pointer_is()
+    {
+        Selected(new MultiLineObject(ShapeKind.MultiLine, new ShapeCorners(100, 100, 300, 100), [(200, 100)], new ShapeAppearance(TestColors.Red, 4f, Fill: false)));
+
+        _harness.Drag((200, 100), (220, 170), Modifiers.Shift);
+
+        Assert.Equal((220f, 170f), Single().Nodes[1]);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public void With_Shift_an_end_node_holds_its_segment_to_a_multiple_of_15_degrees(int end)
+    {
+        var bent = Selected(new MultiLineObject(ShapeKind.MultiLine, new ShapeCorners(100, 100, 300, 100), [(200, 200)], new ShapeAppearance(TestColors.Red, 4f, Fill: false)));
+        var (across, down) = bent.Nodes[end];
+
+        _harness.Drag((across, down), (320, 207), Modifiers.Shift);
+
+        var moved = Single().Nodes[end];
+        var (acrossFrom, downFrom) = (moved.X - 200f, moved.Y - 200f);
+        var degrees = MathF.Atan2(downFrom, acrossFrom) * 180f / MathF.PI;
+        Assert.Equal(0f, degrees, 3);
+        Assert.Equal(MathF.Sqrt((120f * 120f) + (7f * 7f)), acrossFrom, 3);
+    }
+
+    [Fact]
+    public void Alt_click_and_Shift_drags_build_a_staircase_of_three_steps()
+    {
+        Selected(new MultiLineObject(ShapeKind.MultiLine, new ShapeCorners(100, 100, 400, 400), [], new ShapeAppearance(TestColors.Red, 4f, Fill: false)));
+
+        _harness.Click(200, 200, Modifiers.Alt);
+        _harness.Click(300, 300, Modifiers.Alt);
+        _harness.Click(150, 150, Modifiers.Alt);
+        _harness.Drag((150, 150), (190, 110), Modifiers.Shift);
+        _harness.Click(250, 250, Modifiers.Alt);
+        _harness.Drag((250, 250), (290, 210), Modifiers.Shift);
+        _harness.Click(350, 350, Modifiers.Alt);
+        _harness.Drag((350, 350), (390, 310), Modifiers.Shift);
+
+        Assert.Equal(
+            [(100f, 100f), (200f, 100f), (200f, 200f), (300f, 200f), (300f, 300f), (400f, 300f), (400f, 400f)],
+            Single().Nodes);
+    }
+
+    [Theory]
+    [InlineData(Modifiers.Shift)]
+    [InlineData(Modifiers.Control)]
+    public void Shift_click_and_Ctrl_click_on_a_node_change_nothing(Modifiers modifiers)
+    {
+        var staircase = Selected(Staircase());
+
+        _harness.Click(100, 180, modifiers);
+
+        AssertUnchanged(staircase);
     }
 
     /// <summary>A level path with this many nodes 4 apart from x 100, then one long last segment to x 700.</summary>

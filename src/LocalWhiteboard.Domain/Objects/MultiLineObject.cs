@@ -129,6 +129,16 @@ public sealed class MultiLineObject : SpanObject
         return Through([.. _nodes[..segment], position, .. _nodes[segment..]], Id);
     }
 
+    /// <summary>A copy without one of the nodes between the ends, its two neighbours joined by one segment.</summary>
+    /// <param name="node">The index of the node in <see cref="Nodes"/>; an end cannot be removed.</param>
+    /// <returns>The copy.</returns>
+    public MultiLineObject WithNodeRemoved(int node)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(node, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(node, _nodes.Length - 1);
+        return Through([.. _nodes[..node], .. _nodes[(node + 1)..]], Id);
+    }
+
     /// <summary>A copy with one node moved; every other stays.</summary>
     /// <param name="node">The index of the node in <see cref="Nodes"/>, an end included.</param>
     /// <param name="position">Where it goes, on the board.</param>

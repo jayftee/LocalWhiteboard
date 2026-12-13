@@ -84,8 +84,15 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
   - Alt+click on a segment, away from its nodes, adds a node there, on the grid when Snap to grid is on, as one undo
     step. None is added where that would put it on the end of its segment. A multi-line holds at most 100 nodes between its
     ends; one more is refused with a notice.
-  - On a multi-line that is not the only thing selected, and with Shift or Ctrl held as well, Alt+click does nothing of
-    its own.
+  - Ctrl+Alt+click on a node between the ends removes it and joins its two neighbours with one segment, as one undo
+    step. The ends are never removed, and a node stays when the path left without it would be 4 screen px long or less.
+    Ctrl+Alt+click elsewhere on that multi-line does nothing: the path is unchanged and the line stays selected.
+  - With Shift, a dragged node between two segments goes to the nearer of the two places that make one segment horizontal
+    and the other vertical; where its neighbours are level with or upright to each other there is no such place, and the
+    node follows the pointer. A dragged end node holds its segment to a multiple of 15°. With Snap to grid on, the grid
+    applies first, as for a line end.
+  - On a multi-line that is not the only thing selected, neither click does anything of its own, and nor does Alt+click
+    with Shift or Ctrl held as well.
 - **Resizing**:
   - One object resizes along its own sides at any angle, with the opposite shape handle (the opposite corner, or the
     middle of the opposite side) fixed. Dragging past it grows the box on the other side.
@@ -327,7 +334,7 @@ while typing.
 | Ctrl+Left / Ctrl+Right | Rotate a quarter turn left / right | | Ctrl+Shift+Left / Right | Rotate 15° left / right |
 | Ctrl+Up | Set angle to 0° (a line or arrow among several points right; nothing for one alone, or for a multi-line) | | Ctrl+Down | Nothing |
 | Shift+click, Ctrl+click | Add an object to the selection, or take it out | | Ctrl+drag | Copy the selection |
-| Alt+click | Add a node to a multi-line selected alone | | | |
+| Alt+click | Add a node to a multi-line selected alone | | Ctrl+Alt+click | Remove a node of a multi-line selected alone |
 | Ctrl+Shift+G | Group | | Ctrl+Shift+U | Ungroup |
 
 Shortcuts are ignored while a `Slider` or `TextBox` has focus, except F1 and Ctrl+B/I/U inside the editor.

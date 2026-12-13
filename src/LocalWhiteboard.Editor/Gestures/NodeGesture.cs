@@ -4,7 +4,10 @@ using LocalWhiteboard.Editor.Session;
 
 namespace LocalWhiteboard.Editor.Gestures;
 
-/// <summary>Dragging one node of the selected multi-line, an end included; every other node stays.</summary>
+/// <summary>
+/// Dragging one node of the selected multi-line, an end included; every other node stays. Shift holds a node between two
+/// segments to a right angle, and an end node's segment to a multiple of 15°.
+/// </summary>
 internal sealed class NodeGesture : HandleDragGesture
 {
     private readonly MultiLineObject _original;
@@ -23,8 +26,22 @@ internal sealed class NodeGesture : HandleDragGesture
     }
 
     /// <inheritdoc/>
-    protected override BoardObject MovedTo((float X, float Y) place, Modifiers modifiers) => _original.WithNodeMoved(_node, place);
+    protected override BoardObject MovedTo((float X, float Y) place, Modifiers modifiers) =>
+        _original.WithNodeMoved(_node, modifiers.HasFlag(Modifiers.Shift) ? Constrained(place) : place);
 
     /// <inheritdoc/>
     protected override float LengthOf(BoardObject moved) => ((MultiLineObject)moved).PathLength;
+
+    private (float X, float Y) Constrained((float X, float Y) place)
+    {
+        var nodes = _original.Nodes;
+        if (_node == 0)
+        {
+            return AngleConstraint.Apply(nodes[1], place);
+        }
+
+        return _node == nodes.Count - 1
+            ? AngleConstraint.Apply(nodes[^2], place)
+            : AngleConstraint.RightAngle(nodes[_node - 1], nodes[_node + 1], place);
+    }
 }

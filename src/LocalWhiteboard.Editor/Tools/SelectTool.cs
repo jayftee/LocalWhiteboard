@@ -11,10 +11,11 @@ namespace LocalWhiteboard.Editor.Tools;
 
 /// <summary>
 /// The Select tool: a drag on the selection's rotation handle rotates it, one on a resize handle resizes it, one on an end
-/// handle of a line or arrow moves that end, and one on a node handle of a multi-line moves that node. An Alt+click on a
-/// segment of a multi-line selected alone adds a node there. Otherwise a click picks the top-most object, a drag on an object moves the selection, and a drag on empty board draws a marquee.
-/// With Shift or Ctrl, a click adds the object, or takes it out when it is already selected. A drag with Ctrl copies the
-/// selection.
+/// handle of a line or arrow moves that end, and one on a node handle of a multi-line moves that node. On a multi-line
+/// selected alone, an Alt+click on a segment adds a node there, and a Ctrl+Alt+click on a node between the ends removes it.
+/// Otherwise a click picks the top-most object, a drag on an object moves the selection, and a drag on empty board draws a
+/// marquee. With Shift or Ctrl, a click adds the object, or takes it out when it is already selected. A drag with Ctrl
+/// copies the selection.
 /// </summary>
 public sealed class SelectTool : ITool
 {
@@ -44,6 +45,11 @@ public sealed class SelectTool : ITool
         ArgumentNullException.ThrowIfNull(input);
         var point = session.Viewport.ToBoard(input.Position);
         var addsOrTakesOut = input.AddsToSelection;
+        if (input.Modifiers == (Modifiers.Control | Modifiers.Alt) && TryPressToRemove(session, point))
+        {
+            return null;
+        }
+
         if (HandleGesture(session, point) is { } transform)
         {
             return transform;
@@ -121,15 +127,49 @@ public sealed class SelectTool : ITool
         }
 
         var place = session.SnapToGrid ? GridSnap.To(point) : point;
-        var added = multiLine.WithNodeAdded(segment, place);
-        if (place != multiLine.Nodes[segment - 1] && place != multiLine.Nodes[segment] && Workspace.Contains(added.Bounds))
+        if (place != multiLine.Nodes[segment - 1] && place != multiLine.Nodes[segment])
         {
-            var working = new WorkingSelection(session);
-            working.Show([added]);
-            working.Commit();
+            Reshape(session, multiLine.WithNodeAdded(segment, place));
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Removes the node between the ends that a Ctrl+Alt+click falls on, on the multi-line that is the only thing selected.
+    /// The node stays when the path left without it would be shorter than drawing one would keep.
+    /// </summary>
+    /// <returns>True when the point was anywhere on the multi-line, so that a near miss leaves it selected.</returns>
+    private static bool TryPressToRemove(EditorSession session, (float X, float Y) point)
+    {
+        if (session.SelectedObjects() is not [MultiLineObject multiLine])
+        {
+            return false;
+        }
+
+        var zoom = session.Viewport.View.Scale;
+        var node = SelectionBox.Of([multiLine])?.NodeAt(point, zoom, HandleRadiusPixels);
+        if (node is { } between && between > 0 && between < multiLine.Nodes.Count - 1)
+        {
+            var removed = multiLine.WithNodeRemoved(between);
+            if (removed.PathLength * zoom > ShapeGesture.MinScreenLength)
+            {
+                Reshape(session, removed);
+            }
+        }
+
+        return node is not null || multiLine.SegmentAt(point, HitTolerancePixels / zoom) is not null;
+    }
+
+    /// <summary>Puts the edited multi-line in place of the selected one as one undo step, unless it would leave the workspace.</summary>
+    private static void Reshape(EditorSession session, MultiLineObject edited)
+    {
+        if (Workspace.Contains(edited.Bounds))
+        {
+            var working = new WorkingSelection(session);
+            working.Show([edited]);
+            working.Commit();
+        }
     }
 
     private static BoardObject? TopMostAt(EditorSession session, (float X, float Y) point)
