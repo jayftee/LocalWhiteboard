@@ -16,7 +16,9 @@ service to be retired.
   file, a drop or the clipboard.
 - **An infinite board.** Pan with the Pan tool, Space or the middle button, and zoom with the wheel or a pinch, from 0.5%
   to 2,000%. Fit brings all your work back into view.
-- **Select, move, resize and rotate anything,** alone or in groups, with undo and redo for 200 steps.
+- **Select, move, resize and rotate anything,** with undo and redo for 200 steps.
+- **Group, align and distribute.** Group objects so they move as one, line them up by an edge or a centre, or space them
+  evenly.
 - **Snap to grid, a ruler, a dark board,** and four backgrounds: dots, grid, lines or none.
 - **Files that are yours.** Boards are saved as `.localwhiteboard` files, readable JSON with the pictures inside.
   Autosave keeps your work safe between sessions, and saving never leaves a half-written file.
@@ -34,6 +36,19 @@ Distribute menus and Delete. The bottom panel shows only the settings that apply
 colour and its text style.
 
 ![A rotated sticky note selected, with its handles, the actions panel and the note's colours](docs/images/selection.png)
+
+### Group, align and distribute
+
+Shift+click or Ctrl+click adds an object to the selection or takes it out, and holding either key while you drag a box
+or loop adds to what is already selected. Ctrl+drag the selection to drop a copy of it.
+
+- **Group** (Ctrl+Shift+G) makes the selection one group, which moves, copies, deletes and erases as a whole. Groups can
+  hold other groups, and are saved with the board. **Ungroup** (Ctrl+Shift+U) takes one level apart.
+- **Align** lines the selection up to its left, centre, right, top, middle or bottom. Everything aligns to the first
+  object or group you picked, which is outlined more heavily. With a single one selected, it aligns to the rest of the
+  board.
+- **Distribute** spaces three or more objects or groups evenly, horizontally or vertically. The two at the ends stay
+  where they are.
 
 ### Write on notes and text
 
@@ -70,6 +85,8 @@ the About box, with the version and build date.
 | Ctrl+Z, Ctrl+Y (Ctrl+Shift+Z) | Undo, Redo | Ctrl+A | Select all |
 | Ctrl+C, Ctrl+X, Ctrl+V | Copy, Cut, Paste | Ctrl+Shift+C | Copy as picture |
 | Ctrl+D | Duplicate | Delete, Backspace | Delete the selection |
+| Ctrl+Shift+G | Group | Ctrl+Shift+U | Ungroup |
+| Shift+click, Ctrl+click | Add to or remove from the selection | Ctrl+drag | Copy the selection |
 | Arrows (Shift for 10) | Nudge by 1 unit | Escape | Clear the selection, or finish an edit |
 | `]`, `[` | Bring to front, Send to back | Ctrl+], Ctrl+[ | Forward, Backward one step |
 | Ctrl+Left, Ctrl+Right | Rotate a quarter turn | Ctrl+Shift+Left, Ctrl+Shift+Right | Rotate by 15° |
