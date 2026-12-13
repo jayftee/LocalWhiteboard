@@ -87,7 +87,7 @@ internal sealed class ShapeGesture : IGesture
     private ((float X, float Y) Point, Attachment? Attachment) PlaceFor(PointerInput input, Attachment? taken)
     {
         var point = _session.Viewport.ToBoard(input.Position);
-        if (IsLink && AnchorSnap.Nearest(_session.Board.Objects, point, AnchorMarks.ReachOn(_session.Viewport.View.Scale), taken) is { } hit)
+        if (IsLink && AnchorSnap.Nearest(_session.Board.Objects, point, AnchorSnap.ReachOn(_session.Viewport.View.Scale), taken) is { } hit)
         {
             return (hit.Position, hit.Attachment);
         }

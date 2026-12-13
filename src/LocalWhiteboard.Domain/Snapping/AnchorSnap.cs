@@ -9,6 +9,11 @@ public static class AnchorSnap
     /// <summary>How near an anchor a start or end snaps to it, in screen pixels.</summary>
     public const float ReachPixels = 12f;
 
+    /// <summary>How near an anchor a start or end snaps to it, on the board, at a zoom.</summary>
+    /// <param name="zoom">The view's zoom.</param>
+    /// <returns>The distance.</returns>
+    public static float ReachOn(float zoom) => ReachPixels / zoom;
+
     /// <summary>The nearest anchor within reach of a point; at equal distance the frontmost object's.</summary>
     /// <param name="objects">The board's objects, backmost first.</param>
     /// <param name="point">Where the start or end is.</param>

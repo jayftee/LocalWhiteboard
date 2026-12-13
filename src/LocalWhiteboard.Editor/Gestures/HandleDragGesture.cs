@@ -129,8 +129,8 @@ internal abstract class HandleDragGesture : IGesture
                 return (_origin, held);
             }
 
-            var other = _original.Attachments.At(end == LineEnd.Start ? LineEnd.End : LineEnd.Start);
-            var reach = AnchorMarks.ReachOn(_session.Viewport.View.Scale);
+            var other = _original.Attachments.At(end.Opposite());
+            var reach = AnchorSnap.ReachOn(_session.Viewport.View.Scale);
             if (_isDrag && AnchorSnap.Nearest(_session.Board.Objects, place, reach, other) is { } hit)
             {
                 return (hit.Position, hit.Attachment);

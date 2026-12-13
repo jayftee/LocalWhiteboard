@@ -22,7 +22,7 @@ internal sealed class LineEndGesture : HandleDragGesture
     {
         _original = original;
         _end = end;
-        _fixedEnd = original.PositionOf(end == LineEnd.Start ? LineEnd.End : LineEnd.Start);
+        _fixedEnd = original.PositionOf(end.Opposite());
     }
 
     /// <inheritdoc/>

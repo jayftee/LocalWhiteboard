@@ -24,7 +24,7 @@ public sealed class AnchorDragTests : IDisposable
     [InlineData(ShapeKind.MultiArrow)]
     public void A_free_end_let_go_near_an_anchor_is_put_on_it_and_attached(ShapeKind kind)
     {
-        Selected(Link(kind, (250, 300), (300, 300)));
+        SelectLink(Link(kind, (250, 300), (300, 300)));
 
         _harness.Drag((300, 300), (395, 134));
 
@@ -37,7 +37,7 @@ public sealed class AnchorDragTests : IDisposable
     [InlineData(ShapeKind.MultiLine)]
     public void An_attached_end_let_go_near_another_anchor_moves_there(ShapeKind kind)
     {
-        Selected(Link(kind, (200, 130), (300, 300), On(_left, AnchorSide.Right)));
+        SelectLink(Link(kind, (200, 130), (300, 300), On(_left, AnchorSide.Right)));
 
         _harness.Drag((200, 130), (452, 165));
 
@@ -50,7 +50,7 @@ public sealed class AnchorDragTests : IDisposable
     [InlineData(ShapeKind.MultiArrow)]
     public void An_attached_end_let_go_away_from_every_anchor_is_detached(ShapeKind kind)
     {
-        Selected(Link(kind, (200, 130), (300, 300), On(_left, AnchorSide.Right)));
+        SelectLink(Link(kind, (200, 130), (300, 300), On(_left, AnchorSide.Right)));
 
         _harness.Drag((200, 130), (250, 250));
 
@@ -61,7 +61,7 @@ public sealed class AnchorDragTests : IDisposable
     [Fact]
     public void An_end_snaps_by_its_own_place_not_by_the_pointers()
     {
-        Selected(Link(ShapeKind.Line, (250, 300), (300, 300)));
+        SelectLink(Link(ShapeKind.Line, (250, 300), (300, 300)));
 
         _harness.Drag((308, 300), (418, 130));
 
@@ -74,7 +74,7 @@ public sealed class AnchorDragTests : IDisposable
     [InlineData(3f)]
     public void A_dragged_end_attaches_within_12_screen_pixels_at_any_zoom(float zoom)
     {
-        DragsTowardsTheBox(zoom, 11.9f);
+        DragTowardsTheBox(zoom, 11.9f);
 
         Assert.NotNull(Edited().To);
     }
@@ -84,7 +84,7 @@ public sealed class AnchorDragTests : IDisposable
     [InlineData(3f)]
     public void A_dragged_end_farther_than_12_screen_pixels_stays_free_at_any_zoom(float zoom)
     {
-        DragsTowardsTheBox(zoom, 12.1f);
+        DragTowardsTheBox(zoom, 12.1f);
 
         Assert.Null(Edited().To);
     }
@@ -92,7 +92,7 @@ public sealed class AnchorDragTests : IDisposable
     [Fact]
     public void An_anchor_wins_over_the_grid()
     {
-        Selected(Link(ShapeKind.Line, (240, 312), (312, 312)));
+        SelectLink(Link(ShapeKind.Line, (240, 312), (312, 312)));
         _harness.Session.ToggleSnap();
 
         _harness.Drag((312, 312), (395, 134));
@@ -104,7 +104,7 @@ public sealed class AnchorDragTests : IDisposable
     [Fact]
     public void An_end_does_not_move_onto_the_anchor_the_other_end_is_on()
     {
-        Selected(Link(ShapeKind.Line, (200, 130), (300, 300), On(_left, AnchorSide.Right)));
+        SelectLink(Link(ShapeKind.Line, (200, 130), (300, 300), On(_left, AnchorSide.Right)));
 
         _harness.Drag((300, 300), (205, 130));
 
@@ -116,7 +116,7 @@ public sealed class AnchorDragTests : IDisposable
     public void A_node_between_the_ends_never_attaches()
     {
         var path = AttachedPath(ShapeKind.MultiLine);
-        Selected(path);
+        SelectLink(path);
 
         _harness.Drag((300, 200), (397, 132));
 
@@ -130,7 +130,7 @@ public sealed class AnchorDragTests : IDisposable
     [InlineData(ShapeKind.MultiArrow)]
     public void The_anchors_show_during_the_drag_and_the_one_snapped_to_is_highlighted(ShapeKind kind)
     {
-        Selected(Link(kind, (250, 300), (300, 300)));
+        SelectLink(Link(kind, (250, 300), (300, 300)));
 
         _harness.Session.PointerPressed(Press.Mouse(300, 300));
         var away = _harness.Session.Scene.Anchors;
@@ -150,7 +150,7 @@ public sealed class AnchorDragTests : IDisposable
     [Fact]
     public void Pressing_an_attached_end_shows_its_objects_anchors_with_that_one_highlighted()
     {
-        Selected(Link(ShapeKind.Line, (200, 130), (300, 300), On(_left, AnchorSide.Right)));
+        SelectLink(Link(ShapeKind.Line, (200, 130), (300, 300), On(_left, AnchorSide.Right)));
 
         _harness.Session.PointerPressed(Press.Mouse(200, 130));
 
@@ -163,7 +163,7 @@ public sealed class AnchorDragTests : IDisposable
     [InlineData(ShapeKind.MultiLine)]
     public void Shift_does_not_pull_a_dragged_end_off_an_anchor(ShapeKind kind)
     {
-        Selected(Link(kind, (250, 300), (300, 300)));
+        SelectLink(Link(kind, (250, 300), (300, 300)));
 
         _harness.Drag((300, 300), (395, 134), Modifiers.Shift);
 
@@ -177,7 +177,7 @@ public sealed class AnchorDragTests : IDisposable
     public void Each_drag_is_one_undo_step_that_restores_the_earlier_attachment(ShapeKind kind)
     {
         var link = Link(kind, (200, 130), (300, 300), On(_left, AnchorSide.Right));
-        Selected(link);
+        SelectLink(link);
 
         _harness.Drag((200, 130), (452, 165));
         _harness.Session.Board.Undo();
@@ -192,7 +192,7 @@ public sealed class AnchorDragTests : IDisposable
     public void Escape_cancels_the_drag_and_keeps_the_attachment(ShapeKind kind)
     {
         var link = Link(kind, (200, 130), (300, 300), On(_left, AnchorSide.Right));
-        Selected(link);
+        SelectLink(link);
 
         _harness.Session.PointerPressed(Press.Mouse(200, 130));
         _harness.Session.PointerMoved(Press.Mouse(250, 250));
@@ -210,7 +210,7 @@ public sealed class AnchorDragTests : IDisposable
     public void A_slip_on_an_attached_end_leaves_it_attached_with_snap_to_grid_on_or_off(ShapeKind kind)
     {
         var link = Link(kind, (200, 130), (300, 300), On(_left, AnchorSide.Right));
-        Selected(link);
+        SelectLink(link);
 
         _harness.Drag((200, 130), (202, 132));
         _harness.Session.ToggleSnap();
@@ -223,7 +223,7 @@ public sealed class AnchorDragTests : IDisposable
     [Fact]
     public void A_slip_on_a_free_end_does_not_make_it_jump_onto_an_anchor()
     {
-        Selected(Link(ShapeKind.Line, (250, 300), (392, 130)));
+        SelectLink(Link(ShapeKind.Line, (250, 300), (392, 130)));
 
         _harness.Drag((392, 130), (393, 130));
 
@@ -234,7 +234,7 @@ public sealed class AnchorDragTests : IDisposable
     [Fact]
     public void A_free_end_lying_on_an_anchor_attaches_when_dragged_away_and_back()
     {
-        Selected(Link(ShapeKind.Line, (250, 300), (400, 130)));
+        SelectLink(Link(ShapeKind.Line, (250, 300), (400, 130)));
 
         _harness.Session.PointerPressed(Press.Mouse(400, 130));
         _harness.Session.PointerMoved(Press.Mouse(350, 250));
@@ -252,7 +252,7 @@ public sealed class AnchorDragTests : IDisposable
         foreach (var kind in (ShapeKind[])[ShapeKind.Line, ShapeKind.MultiLine])
         {
             var link = Link(kind, (200, 130), (300, 300), On(_left, AnchorSide.Right));
-            Selected(link);
+            SelectLink(link);
 
             _harness.Click(200, 130, modifiers);
 
@@ -265,7 +265,7 @@ public sealed class AnchorDragTests : IDisposable
     public void Alt_clicks_add_and_remove_nodes_on_a_line_with_both_ends_attached()
     {
         var path = AttachedPath(ShapeKind.MultiLine);
-        Selected(path);
+        SelectLink(path);
 
         _harness.Click(250, 165, Modifiers.Alt);
         var added = Assert.IsType<MultiLineObject>(Edited());
@@ -297,16 +297,16 @@ public sealed class AnchorDragTests : IDisposable
     };
 
     /// <summary>Drags the free end of a line to some screen pixels short of the right box's left anchor.</summary>
-    private void DragsTowardsTheBox(float zoom, float pixels)
+    private void DragTowardsTheBox(float zoom, float pixels)
     {
-        Selected(Link(ShapeKind.Line, (250, 300), (300, 300)));
+        SelectLink(Link(ShapeKind.Line, (250, 300), (300, 300)));
         _harness.Session.Viewport.Show(new BoardView(0, 0, zoom));
 
         _harness.Drag((300 * zoom, 300 * zoom), ((400 * zoom) - pixels, 130 * zoom));
     }
 
     /// <summary>Puts the two boxes and the line on a fresh board, with the line alone selected.</summary>
-    private void Selected(LinkObject link)
+    private void SelectLink(LinkObject link)
     {
         _harness.SelectOnNewBoard(_left, _right, link);
         _harness.Session.Selection.Clear();
