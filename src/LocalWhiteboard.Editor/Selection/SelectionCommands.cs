@@ -37,6 +37,9 @@ public sealed class SelectionCommands
     /// <summary>Gets a value indicating whether an align has something to line the selection up with.</summary>
     internal bool CanAlign => PlanAlign() is not null;
 
+    /// <summary>Gets a value indicating whether there is something to distribute: three or more objects or groups selected.</summary>
+    internal bool CanDistribute => Selection.Count > 2;
+
     private SelectionSet Selection => _session.Selection;
 
     private Board Board => _session.Board;
@@ -63,20 +66,25 @@ public sealed class SelectionCommands
             return;
         }
 
-        List<BoardObject> movedObjects = [];
-        foreach (var pickObjects in movingPicks)
+        MovePicks(movingPicks, [.. movingPicks.Select(pickObjects => Alignment.ShiftFor(BoundsOfPick(pickObjects), target, edge))]);
+    }
+
+    /// <summary>
+    /// Spaces three or more selected objects and groups along one direction so the gaps between their bounds are equal, as
+    /// one undo step. The two at the ends stay, and neither the pick order nor the stacking order changes anything. Snap does
+    /// not apply. Refused with a notice when anything would reach past the workspace edge.
+    /// </summary>
+    /// <param name="direction">The direction to space them along.</param>
+    public void Distribute(DistributeDirection direction)
+    {
+        if (CanDistribute is false)
         {
-            var (across, down) = Board.BoundsOf(pickObjects) is { } pickBounds ? Alignment.ShiftFor(pickBounds, target, edge) : (0f, 0f);
-            if (across != 0f || down != 0f)
-            {
-                movedObjects.AddRange(pickObjects.Select(boardObject => boardObject.Transformed(Affine.Translate(across, down))));
-            }
+            return;
         }
 
-        if (movedObjects.Count > 0 && InsideWorkspaceOrSay(movedObjects, PastTheEdge, NoticeSeverity.Warning))
-        {
-            ReplaceSelected(movedObjects);
-        }
+        var grouping = Board.Grouping;
+        List<IReadOnlyList<BoardObject>> picks = [.. InStackingOrder(Selection).Select(id => ObjectsIn(grouping.ObjectIdsIn(id)))];
+        MovePicks(picks, Distribution.ShiftsFor([.. picks.Select(BoundsOfPick)], direction));
     }
 
     /// <summary>
@@ -268,6 +276,29 @@ public sealed class SelectionCommands
 
         return inside;
     }
+
+    /// <summary>
+    /// Moves each pick's objects by its shift, as one undo step. Nothing is committed when none moves, and nothing moves when
+    /// any would reach past the workspace edge.
+    /// </summary>
+    private void MovePicks(IReadOnlyList<IReadOnlyList<BoardObject>> picks, IReadOnlyList<(float X, float Y)> shifts)
+    {
+        List<BoardObject> movedObjects = [];
+        foreach (var (pickObjects, (across, down)) in picks.Zip(shifts))
+        {
+            if (across != 0f || down != 0f)
+            {
+                movedObjects.AddRange(pickObjects.Select(boardObject => boardObject.Transformed(Affine.Translate(across, down))));
+            }
+        }
+
+        if (movedObjects.Count > 0 && InsideWorkspaceOrSay(movedObjects, PastTheEdge, NoticeSeverity.Warning))
+        {
+            ReplaceSelected(movedObjects);
+        }
+    }
+
+    private Bounds BoundsOfPick(IReadOnlyList<BoardObject> pickObjects) => Board.BoundsOf(pickObjects).GetValueOrDefault();
 
     private void RotateSelection(float radians)
     {

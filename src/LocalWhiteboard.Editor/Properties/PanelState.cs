@@ -54,6 +54,9 @@ public sealed record PanelState
     /// <summary>Gets a value indicating whether the Align menu is enabled: there is something to line the selection up with.</summary>
     public required bool CanAlign { get; init; }
 
+    /// <summary>Gets a value indicating whether the Distribute menu is enabled: three or more objects or groups are selected.</summary>
+    public required bool CanDistribute { get; init; }
+
     /// <summary>Gets a value indicating whether the fill check box is checked.</summary>
     public required bool FillChecked { get; init; }
 
@@ -113,6 +116,7 @@ public sealed record PanelState
             ShowsText = session.TextEdit.StyleApplies,
             ShowsActions = selectedObjects.Count > 0,
             CanAlign = tool.Picks && session.Commands.CanAlign,
+            CanDistribute = tool.Picks && session.Commands.CanDistribute,
             CanGroup = tool.Picks && session.Commands.CanGroup,
             CanUngroup = tool.Picks && session.Commands.CanUngroup,
             FillChecked = selectedObjects.OfType<ShapeObject>().FirstOrDefault()?.Fill ?? settings.ShapeFill,

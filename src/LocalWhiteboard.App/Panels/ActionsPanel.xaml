@@ -101,6 +101,22 @@
                         </MenuFlyout>
                     </Button.Flyout>
                 </Button>
+                <Button x:Name="BtnDistribute" Style="{StaticResource IconButton}" ToolTipService.ToolTip="Distribute: space three or more selected objects so the gaps between them are equal" AutomationProperties.Name="Distribute">
+                    <Viewbox x:Name="DistributeIcon" Width="20" Height="20"><Canvas Width="24" Height="24">
+                        <Path Data="M 3,2.5 L 3,21.5 M 21,2.5 L 21,21.5" Stroke="#2563EB" StrokeThickness="1.8" />
+                        <Rectangle Canvas.Left="9" Canvas.Top="6" Width="6" Height="12" Fill="White" Stroke="#6B7280" StrokeThickness="1.6" />
+                    </Canvas></Viewbox>
+                    <Button.Flyout>
+                        <MenuFlyout Placement="Left">
+                            <MenuFlyoutItem Text="Distribute Horizontally" AutomationProperties.Name="Distribute Horizontally" Click="DistributeHorizontally_Click">
+                                <MenuFlyoutItem.Icon><PathIcon Data="M1,1 H2.5 V15 H1 Z M13.5,1 H15 V15 H13.5 Z M6,4 H10 V12 H6 Z" /></MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutItem Text="Distribute Vertically" AutomationProperties.Name="Distribute Vertically" Click="DistributeVertically_Click">
+                                <MenuFlyoutItem.Icon><PathIcon Data="M1,1 H15 V2.5 H1 Z M1,13.5 H15 V15 H1 Z M4,6 H12 V10 H4 Z" /></MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
                 <Rectangle Style="{StaticResource HorizontalDivider}" />
                 <Button Style="{StaticResource IconButton}" ToolTipService.ToolTip="Delete (Del)" AutomationProperties.Name="Delete" Click="Delete_Click">
                     <Viewbox Width="20" Height="20"><Canvas Width="24" Height="24">
