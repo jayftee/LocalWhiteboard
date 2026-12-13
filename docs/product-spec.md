@@ -103,6 +103,14 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
   doesn't apply. Each align is one undo step, and is refused with a warning if anything would go past the workspace edge.
   With several selected, the reference is outlined solid and heavier than the others: an object by its own outline, a
   group by the box around its members.
+- **Distribute**: the Distribute menu in the actions panel, horizontally or vertically, makes the gaps between the bounds
+  of three or more selected objects or groups equal; a group counts as one and moves as a whole. The two ends stay:
+  across, the one reaching furthest left and, of the others, the one reaching furthest right; down, top and bottom in the
+  same way (a tie goes to the backmost for the first end and to the frontmost for the last). The rest keep the order of
+  the middles of their bounds and move only along that direction. When they don't fit, neighbours overlap by equal
+  amounts, without a warning. The pick order makes no difference and the stacking order doesn't change. Snap doesn't
+  apply. Each distribute is one undo step, and is refused with a warning if anything would go past the workspace edge.
+  The menu is greyed out with fewer than three selected.
 - **Arrange**: bring to front, bring forward one step, send backward one step, send to back.
 - **Copy by dragging**: Ctrl+drag on an object copies the selection, adding the object first if it isn't selected. The
   copies follow the pointer, snapped and stopped at the workspace edge as a move is, and the originals stay. On release
@@ -131,7 +139,7 @@ Lasso is the tool, so both show and change it in the same way:
 | Text (B, I, U, align ×3) | Text or Note tool, a text being edited, or a selected text or note | Applies to the text being edited, else to every selected text and note. With the Text or Note tool it also becomes the style for new text. Ctrl+B, Ctrl+I and Ctrl+U work too. |
 
 The right-hand **actions panel** shows only when something is selected. It has Duplicate, the four arrange buttons,
-Turn left, Turn right, Group, Ungroup, the Align menu and Delete.
+Turn left, Turn right, Group, Ungroup, the Align and Distribute menus and Delete.
 
 ### 2.5 Text editing
 

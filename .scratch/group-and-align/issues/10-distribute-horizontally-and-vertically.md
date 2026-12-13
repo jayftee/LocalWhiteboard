@@ -22,21 +22,33 @@
 
 **Blocked by:** none (04 and 08 are done).
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Reference:** `.scratch/group-and-align/spec.md`, stories 30–37; glossary "Distribute", "Bounds".
 
-- [ ] Both directions are tested with objects of different sizes: equal gaps, ends unmoved, other coordinate unchanged.
-- [ ] The result is the same whatever the pick order.
-- [ ] Turned objects and thick lines are spaced by their bounds.
-- [ ] A group counts as one, moves as a whole and keeps its members' positions relative to each other.
-- [ ] Items that don't fit overlap by equal amounts.
-- [ ] Ties for an end and in the order along the axis are tested.
-- [ ] Distributing again, after a distribute that left no overlap, commits nothing.
-- [ ] Distribute is greyed out exactly when fewer than three objects or groups are selected, through the panel state.
-- [ ] Snap on does not change the result.
-- [ ] The stacking order is the same before and after.
-- [ ] One undo step per distribute; the workspace-edge refusal and its notice.
-- [ ] A UI-driver script runs both directions in the real app and checks the greyed-out state.
-- [ ] `docs/product-spec.md` describes Distribute.
-- [ ] Meets the spec's Definition of Done.
+- [x] Both directions are tested with objects of different sizes: equal gaps, ends unmoved, other coordinate unchanged.
+- [x] The result is the same whatever the pick order.
+- [x] Turned objects and thick lines are spaced by their bounds.
+- [x] A group counts as one, moves as a whole and keeps its members' positions relative to each other.
+- [x] Items that don't fit overlap by equal amounts.
+- [x] Ties for an end and in the order along the axis are tested.
+- [x] Distributing again, after a distribute that left no overlap, commits nothing.
+- [x] Distribute is greyed out exactly when fewer than three objects or groups are selected, through the panel state.
+- [x] Snap on does not change the result.
+- [x] The stacking order is the same before and after.
+- [x] One undo step per distribute; the workspace-edge refusal and its notice.
+- [x] A UI-driver script runs both directions in the real app and checks the greyed-out state.
+- [x] `docs/product-spec.md` describes Distribute.
+- [x] Meets the spec's Definition of Done.
+
+## Comments
+
+**2026-12-12, closing:** the Domain has `DistributeDirection` and `Distribution.ShiftsFor`, which takes the bounds of the
+picks backmost first and says how far each moves; a shift of 0.01 or less is none. `SelectionCommands.Distribute` orders
+the picks by stacking order, so ties follow it, and moves them the same way Align does, through one shared step.
+`PanelState.CanDistribute` greys the Distribute menu out below three. In the App, the button sits after Align; being one
+more button in a centred panel, it moved the fixed positions of the others by 17 pixels in `AppDriver.ps1`.
+
+Tests: `DistributionTests` (Domain), `DistributeCommandTests` (session) and `Run-Distribute.ps1` (real app). The quality
+gate passes. `Run-Distribute`, `Run-Actions`, `Run-Groups`, `Run-CopyPicture` and `Run-Cursors2` report nothing wrong;
+the saved snapshots of `Run-Turning`, `Run-Turning2` and `Run-Handles` show the angles expected.

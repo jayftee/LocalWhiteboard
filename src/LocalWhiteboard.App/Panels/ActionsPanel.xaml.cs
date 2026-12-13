@@ -28,7 +28,7 @@ public sealed partial class ActionsPanel : UserControl
         _focusCanvas = focusCanvas;
     }
 
-    /// <summary>Enables Group, Ungroup and the Align menu only when each can act.</summary>
+    /// <summary>Enables Group, Ungroup and the Align and Distribute menus only when each can act.</summary>
     /// <param name="state">The panel state.</param>
     public void Apply(PanelState state)
     {
@@ -39,6 +39,8 @@ public sealed partial class ActionsPanel : UserControl
         UngroupIcon.Opacity = _iconOpacities[state.CanUngroup];
         BtnAlign.IsEnabled = state.CanAlign;
         AlignIcon.Opacity = _iconOpacities[state.CanAlign];
+        BtnDistribute.IsEnabled = state.CanDistribute;
+        DistributeIcon.Opacity = _iconOpacities[state.CanDistribute];
     }
 
     private void Then(Action command)
@@ -78,4 +80,8 @@ public sealed partial class ActionsPanel : UserControl
     private void AlignMiddle_Click(object sender, RoutedEventArgs args) => Then(() => Commands.Align(AlignEdge.Middle));
 
     private void AlignBottom_Click(object sender, RoutedEventArgs args) => Then(() => Commands.Align(AlignEdge.Bottom));
+
+    private void DistributeHorizontally_Click(object sender, RoutedEventArgs args) => Then(() => Commands.Distribute(DistributeDirection.Horizontal));
+
+    private void DistributeVertically_Click(object sender, RoutedEventArgs args) => Then(() => Commands.Distribute(DistributeDirection.Vertical));
 }

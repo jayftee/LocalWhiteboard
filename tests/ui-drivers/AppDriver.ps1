@@ -290,9 +290,9 @@ function Test-NamedEnabled([string]$Name) { return (Find-NamedElement $Name).Cur
 # The text buttons are where they are while a text (not a note) is selected: the bottom panel is centred, so its buttons
 # move with whatever else it shows.
 $UI = @{
-    Duplicate = @(1239, 224); TurnLeft = @(1239, 267); TurnRight = @(1239, 301)
-    ToFront = @(1239, 344); Forward = @(1239, 378); Backward = @(1239, 412); ToBack = @(1239, 446)
-    Delete = @(1239, 600)
+    Duplicate = @(1239, 207); TurnLeft = @(1239, 250); TurnRight = @(1239, 284)
+    ToFront = @(1239, 327); Forward = @(1239, 361); Backward = @(1239, 395); ToBack = @(1239, 429)
+    Delete = @(1239, 617)
     ExportPng = @(427, 68); CopyPicture = @(471, 68); SnapToggle = @(681, 68); DarkToggle = @(725, 68)
     Bold = @(786, 755); Italic = @(820, 755); Underline = @(854, 755); AlignLeft = @(899, 755); AlignCenter = @(932, 755); AlignRight = @(966, 755)
 }

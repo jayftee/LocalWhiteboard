@@ -29,8 +29,9 @@ service to be retired.
 
 Pick the Select tool (V) and click an object, drag a box around several, or draw a loop around them with the Lasso
 (Q). A selected object shows eight resize handles and a round handle to rotate it; hold Shift to snap to 15°. The panel
-on the right appears with Duplicate, rotate left and right, the four arrange buttons and Delete. The bottom panel shows
-only the settings that apply to what is selected: here a note's colour and its text style.
+on the right appears with Duplicate, rotate left and right, the four arrange buttons, Group, Ungroup, the Align and
+Distribute menus and Delete. The bottom panel shows only the settings that apply to what is selected: here a note's
+colour and its text style.
 
 ![A rotated sticky note selected, with its handles, the actions panel and the note's colours](docs/images/selection.png)
 
