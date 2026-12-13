@@ -94,6 +94,18 @@ public sealed class MultiLineNodeTests : IDisposable
     }
 
     [Fact]
+    public void With_snap_on_a_click_that_would_put_a_node_on_the_one_beside_it_adds_none()
+    {
+        var bent = Selected(new MultiLineObject(ShapeKind.MultiLine, new ShapeCorners(80, 200, 320, 200), [(160, 200)], new ShapeAppearance(TestColors.Red, 4f, Fill: false)));
+        _harness.Session.ToggleSnap();
+
+        _harness.Click(175, 200, Modifiers.Alt);
+
+        AssertUnchanged(bent);
+        Assert.Equal([bent.Id], _harness.Session.Selection);
+    }
+
+    [Fact]
     public void The_hundredth_node_is_added_and_one_more_is_refused_with_a_notice()
     {
         Selected(WithNodesBetween(99));

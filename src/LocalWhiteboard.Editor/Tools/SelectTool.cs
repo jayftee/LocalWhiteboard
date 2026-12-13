@@ -49,7 +49,7 @@ public sealed class SelectTool : ITool
             return transform;
         }
 
-        if (input.Modifiers == Modifiers.Alt && AddsNode(session, point))
+        if (input.Modifiers == Modifiers.Alt && TryPressSegment(session, point))
         {
             return null;
         }
@@ -108,10 +108,11 @@ public sealed class SelectTool : ITool
 
     /// <summary>
     /// Adds a node where an Alt+click falls on a segment of the multi-line that is the only thing selected; a press on one of
-    /// its node handles never gets here. The board refuses a node past the limit, and says so.
+    /// its node handles never gets here. Snap can carry the new node onto the end of its segment, and then none is added. The
+    /// board refuses a node past the limit, and says so.
     /// </summary>
     /// <returns>True when the point was on a segment, so the press is used up.</returns>
-    private static bool AddsNode(EditorSession session, (float X, float Y) point)
+    private static bool TryPressSegment(EditorSession session, (float X, float Y) point)
     {
         if (session.SelectedObjects() is not [MultiLineObject multiLine]
             || multiLine.SegmentAt(point, HitTolerancePixels / session.Viewport.View.Scale) is not { } segment)
@@ -119,8 +120,9 @@ public sealed class SelectTool : ITool
             return false;
         }
 
-        var added = multiLine.WithNodeAdded(segment, session.SnapToGrid ? GridSnap.To(point) : point);
-        if (Workspace.Contains(added.Bounds))
+        var place = session.SnapToGrid ? GridSnap.To(point) : point;
+        var added = multiLine.WithNodeAdded(segment, place);
+        if (place != multiLine.Nodes[segment - 1] && place != multiLine.Nodes[segment] && Workspace.Contains(added.Bounds))
         {
             var working = new WorkingSelection(session);
             working.Show([added]);

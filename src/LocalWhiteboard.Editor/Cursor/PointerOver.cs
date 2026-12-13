@@ -14,5 +14,5 @@ public enum PointerOver
     RotateHandle = 2,
 
     /// <summary>Over an end handle of a line or arrow, or a node handle of a multi-line.</summary>
-    PointHandle = 4,
+    EndOrNodeHandle = 4,
 }

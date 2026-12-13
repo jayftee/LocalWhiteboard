@@ -6,7 +6,7 @@ using LocalWhiteboard.Editor.Session;
 namespace LocalWhiteboard.Editor.Gestures;
 
 /// <summary>Dragging one end of the selected line or arrow; the other end stays. Shift holds the line to a multiple of 15°.</summary>
-internal sealed class LineEndGesture : PointDragGesture
+internal sealed class LineEndGesture : HandleDragGesture
 {
     private readonly LineObject _original;
     private readonly LineEnd _end;

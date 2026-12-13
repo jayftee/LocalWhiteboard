@@ -82,7 +82,8 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
     undo, Escape, the workspace edge and the shortest length kept work as for an end handle; the length is that of the
     whole path.
   - Alt+click on a segment, away from its nodes, adds a node there, on the grid when Snap to grid is on, as one undo
-    step. A multi-line holds at most 100 nodes between its ends; one more is refused with a notice.
+    step. None is added where that would put it on the end of its segment. A multi-line holds at most 100 nodes between its
+    ends; one more is refused with a notice.
   - On a multi-line that is not the only thing selected, and with Shift or Ctrl held as well, Alt+click does nothing of
     its own.
 - **Resizing**:

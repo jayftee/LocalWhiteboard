@@ -75,6 +75,21 @@ public sealed class LineEndTests : IDisposable
     }
 
     [Fact]
+    public void An_end_off_the_grid_dragged_back_to_where_it_was_stays_there_with_snap_on()
+    {
+        var line = Selected(Line(ShapeKind.Line, 100, 100, 310, 110));
+        _harness.Session.ToggleSnap();
+
+        _harness.Session.PointerPressed(Press.Mouse(310, 110));
+        _harness.Session.PointerMoved(Press.Mouse(350, 220));
+        _harness.Session.PointerMoved(Press.Mouse(310, 110));
+        _harness.Session.PointerReleased(Press.Mouse(310, 110));
+
+        Assert.Equal([line], _harness.Session.Board.Objects);
+        Assert.False(_harness.Session.Board.CanUndo);
+    }
+
+    [Fact]
     public void Shift_holds_the_line_to_a_multiple_of_15_degrees_from_the_other_end()
     {
         Selected(Line(ShapeKind.Line, 100, 100, 300, 100));

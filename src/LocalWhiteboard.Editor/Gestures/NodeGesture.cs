@@ -5,7 +5,7 @@ using LocalWhiteboard.Editor.Session;
 namespace LocalWhiteboard.Editor.Gestures;
 
 /// <summary>Dragging one node of the selected multi-line, an end included; every other node stays.</summary>
-internal sealed class NodeGesture : PointDragGesture
+internal sealed class NodeGesture : HandleDragGesture
 {
     private readonly MultiLineObject _original;
     private readonly int _node;

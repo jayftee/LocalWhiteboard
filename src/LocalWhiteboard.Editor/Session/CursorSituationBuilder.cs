@@ -64,7 +64,7 @@ internal static class CursorSituationBuilder
         var over = session.SelectedObjects().Any(selected => selected.HitTest(point, tolerance)) ? PointerOver.Selection : PointerOver.None;
         if (box.LineEndAt(point, zoom, SelectTool.HandleRadiusPixels) is not null || box.NodeAt(point, zoom, SelectTool.HandleRadiusPixels) is not null)
         {
-            over |= PointerOver.PointHandle;
+            over |= PointerOver.EndOrNodeHandle;
         }
 
         return box.HitRotateHandle(point, zoom, SelectTool.HandleRadiusPixels) ? over | PointerOver.RotateHandle : over;

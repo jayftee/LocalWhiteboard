@@ -33,7 +33,8 @@ the window to the front. Ticket 12 should cover it.
 
 Choices the ticket did not settle:
 
-- A node is added on the press, where the pointer is (or the nearest grid point), not moved onto the segment.
+- A node is added on the press, where the pointer is (or the nearest grid point), not moved onto the segment. When the
+  grid point is an end of that segment, none is added.
 - Alt+click with Shift or Ctrl also held adds nothing, which leaves Ctrl+Alt+click to ticket 06.
 - A file with more than 100 nodes opens as it is. Its nodes can be dragged, and no more can be added.
 - As for a line end, a drag that leaves the whole path 4 screen px long or less changes nothing.

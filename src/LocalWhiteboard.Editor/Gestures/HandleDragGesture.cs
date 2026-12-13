@@ -8,28 +8,28 @@ using LocalWhiteboard.Editor.Session;
 namespace LocalWhiteboard.Editor.Gestures;
 
 /// <summary>
-/// Dragging one point of the only selected object to anywhere: it keeps the distance it was grabbed at, goes to the grid
+/// Dragging the handle of an end or node of the only selected object to anywhere: it keeps the distance it was grabbed at, goes to the grid
 /// when snap is on, and stops at the workspace edge. A drag that ends where it began, or that leaves the object shorter
 /// than drawing one would keep, changes nothing.
 /// </summary>
-internal abstract class PointDragGesture : IGesture
+internal abstract class HandleDragGesture : IGesture
 {
     private readonly EditorSession _session;
     private readonly WorkingSelection _working;
-    private readonly (float X, float Y) _point;
+    private readonly (float X, float Y) _origin;
     private readonly (float X, float Y) _grab;
     private BoardObject? _moved;
 
-    /// <summary>Initializes a new instance of the <see cref="PointDragGesture"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="HandleDragGesture"/> class.</summary>
     /// <param name="session">The session with one object selected.</param>
-    /// <param name="point">Where the dragged point is, on the board.</param>
+    /// <param name="origin">Where the dragged handle is, on the board.</param>
     /// <param name="press">Where the press was, on the board.</param>
-    protected PointDragGesture(EditorSession session, (float X, float Y) point, (float X, float Y) press)
+    protected HandleDragGesture(EditorSession session, (float X, float Y) origin, (float X, float Y) press)
     {
         _session = session;
         _working = new WorkingSelection(session);
-        _point = point;
-        _grab = (press.X - point.X, press.Y - point.Y);
+        _origin = origin;
+        _grab = (press.X - origin.X, press.Y - origin.Y);
     }
 
     /// <inheritdoc/>
@@ -48,7 +48,7 @@ internal abstract class PointDragGesture : IGesture
     public void Move(PointerInput input)
     {
         var place = PlaceFor(input);
-        if (place == _point)
+        if (place == _origin)
         {
             _working.Show(_working.Originals);
             _moved = null;
@@ -77,8 +77,8 @@ internal abstract class PointDragGesture : IGesture
     {
     }
 
-    /// <summary>The object with the dragged point at a place.</summary>
-    /// <param name="place">Where the point goes, on the board, already on the grid when snap is on.</param>
+    /// <summary>The object with the dragged end or node at a place.</summary>
+    /// <param name="place">Where it goes, on the board, already on the grid when snap is on.</param>
     /// <param name="modifiers">The modifier keys held.</param>
     /// <returns>The edited object.</returns>
     protected abstract BoardObject MovedTo((float X, float Y) place, Modifiers modifiers);
@@ -92,6 +92,6 @@ internal abstract class PointDragGesture : IGesture
     {
         var (pointerX, pointerY) = _session.Viewport.ToBoard(input.Position);
         var place = (X: pointerX - _grab.X, Y: pointerY - _grab.Y);
-        return _session.SnapToGrid && place != _point ? GridSnap.To(place) : place;
+        return _session.SnapToGrid && place != _origin ? GridSnap.To(place) : place;
     }
 }
