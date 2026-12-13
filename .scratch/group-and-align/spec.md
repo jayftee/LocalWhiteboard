@@ -22,6 +22,7 @@ build up a selection a piece at a time, or to take one piece out of it.
   drawn differently.
 - **Align**: six commands that line the selection up with the reference by left, centre, right, top, middle or bottom.
 - **Copy by dragging**: Ctrl+drag on the selection drags copies of it and leaves the originals where they were.
+- **Distribute**: two commands that space the selection evenly, horizontally or vertically.
 
 ## User Stories
 
@@ -89,6 +90,22 @@ build up a selection a piece at a time, or to take one piece out of it.
 29. As a board user, I want a copy-drag to be one undo step, to select the copies, to stop at the workspace edge as a move
     does, and to be refused like Duplicate on a full board, so that it behaves as moving and duplicating do.
 
+### Distribute
+30. As a board user, I want Distribute Horizontally and Distribute Vertically to make the gaps between the bounds of the
+    selected objects and groups equal, so that they are evenly spaced even when their sizes differ.
+31. As a board user, I want the two outermost along that direction to stay where they are, whatever order I picked things
+    in, so that I set the space to be shared by placing the ends.
+32. As a board user, I want neighbours to overlap by equal amounts when there is not room for them all, so that the
+    result is still even.
+33. As a board user, I want Distribute greyed out with fewer than three objects or groups selected, so that I don't press
+    a button that can do nothing.
+34. As a board user, I want a group to be spaced as one item, so that its parts stay together.
+35. As a board user, I want a distribute to be exact even with snap on, one undo step, and refused with a warning at the
+    workspace edge, so that it behaves as Align does.
+36. As a board user, I want a Distribute menu beside the Align menu, so that I find the two together.
+37. As a board user, I want distributing never to change what is drawn over what, so that nothing is hidden or uncovered
+    by a change of stacking order.
+
 ## Implementation Decisions
 
 - **Domain: groups are part of the board.**
@@ -131,12 +148,21 @@ build up a selection a piece at a time, or to take one piece out of it.
   - The eraser removes the outermost item of every object its ring touches.
   - The arrange commands, rotation, resizing, nudging and the properties panel act on the member objects of the selected
     items, exactly as on several selected objects.
+  - `Distribute(direction)`, horizontal or vertical: refused with fewer than three selected items. Along the direction,
+    the first end is the item whose bounds start lowest and the last end is, of the others, the one whose bounds end
+    highest; a tie goes to the backmost for the first and the frontmost for the last. Both stay. The rest are ordered by
+    the middles of their bounds (a tie puts the backmost first) and moved along that direction only, so that all gaps are
+    equal; the gap is negative when they don't fit. A group moves its members all by the same offset. The stacking
+    order does not change. Snap is not applied. A move past the workspace edge refuses the whole distribute with Duplicate's warning. A distribute that
+    moves nothing commits nothing.
 - **Scene**: the reference is outlined more heavily than the rest of the selection when two or more items are selected.
   Each selected group is outlined by its bounds.
 - **Panel state**: Group, Ungroup and an **Align ▾** menu (Align Left, Align Center, Align Right, Align Top, Align Middle,
   Align Bottom) sit beside the stacking buttons. Group is enabled with two or more selected items, Ungroup with at least
   one selected group, Align with two or more selected items, or with one when the board holds another outermost item.
   The tooltips name the keys.
+  A **Distribute ▾** menu (Distribute Horizontally, Distribute Vertically) sits beside Align, enabled with three or
+  more selected items.
 - **File format** (`docs/product-spec.md` section 4): a top-level `"groups"` array, written only when the board has groups:
   `"groups": [ { "id": "…", "members": ["<object or group id>", …] } ]`. The version stays 1, since a reader that skips the
   key still gets every object. Reading is lenient: a member id that is unknown, or already a member of an earlier group,
@@ -166,5 +192,5 @@ build up a selection a piece at a time, or to take one piece out of it.
 - Picking or changing one member inside a group without ungrouping, other than editing a text's or note's words.
 - Adding a member to a group or taking one out.
 - A group with its own angle, text or style.
-- Distributing or spacing objects evenly, and keys for the align commands.
+- Spacing by a typed amount, and keys for the align and distribute commands.
 - Connectors that stay attached to objects.

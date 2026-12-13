@@ -159,6 +159,11 @@ selected, each lines up with the reference. With one selected, it lines up with 
 board. Not to be confused with a text's alignment, which is part of its style.
 _Avoid_: Snap, justify, line up
 
+**Distribute**:
+Moving objects and groups along one direction, horizontal or vertical, so the gaps between their bounds are equal. The
+two at the ends stay where they are. It takes at least three.
+_Avoid_: Space out, spread, align
+
 ## Working on the board
 
 **Tool**:
