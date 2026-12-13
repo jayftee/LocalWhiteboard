@@ -26,10 +26,7 @@ public sealed record BoardDocument(IReadOnlyList<BoardObject> Objects, IReadOnly
     /// <summary>Gets, in the autosave only, whether the board has changes that are not in <see cref="SourceFile"/>; null when unknown.</summary>
     public bool? Unsaved { get; init; }
 
-    /// <summary>
-    /// Gets a value indicating whether a newer version of the app saved the board, so that what was read may not be all of
-    /// it. Writing such a document gives it a version higher than the app understands, which keeps the mark in the autosave.
-    /// </summary>
+    /// <summary>Gets a value indicating whether a newer version of the app saved the board, so what was read may not be all of it.</summary>
     public bool SavedByNewerVersion { get; init; }
 
     /// <summary>

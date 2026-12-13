@@ -80,7 +80,7 @@ public sealed class DocumentSession : IDisposable
 
     /// <summary>
     /// Launch. A board named on the command line is opened, after the autosave left by the last session is kept as the
-    /// previous autosave, so that it is not lost. Otherwise the autosave is restored, if it has anything on it.
+    /// previous autosave, so that it is not lost. Otherwise the autosave is restored, if it has anything on it or is from a newer version.
     /// </summary>
     /// <param name="boardToOpen">The board file named on the command line, or null.</param>
     /// <returns>A task that completes when the board is shown.</returns>
@@ -281,7 +281,7 @@ public sealed class DocumentSession : IDisposable
         _session.Load(board);
         BecomeFile(path);
         Notifier.Notify(OpenedMessage(board.SkippedObjects), NoticeSeverity.Informational);
-        NoteVersion(board);
+        MarkIfFromNewerVersion(board);
     }
 
     /// <summary>Writes the board to its file, and logs how big it is and how long it took.</summary>
@@ -346,11 +346,11 @@ public sealed class DocumentSession : IDisposable
         IsDirty = FilePath is null || (autosave.Unsaved ?? true);
         _session.DocumentChanged();
         Notifier.Notify(FilePath is null ? "Restored your last session" : $"Reopened {BoardName}", NoticeSeverity.Informational);
-        NoteVersion(autosave);
+        MarkIfFromNewerVersion(autosave);
     }
 
     /// <summary>Warns about a board from a newer version, and keeps that with it until it is saved or another takes its place.</summary>
-    private void NoteVersion(BoardDocument board)
+    private void MarkIfFromNewerVersion(BoardDocument board)
     {
         _savedByNewerVersion = board.SavedByNewerVersion;
         if (_savedByNewerVersion)

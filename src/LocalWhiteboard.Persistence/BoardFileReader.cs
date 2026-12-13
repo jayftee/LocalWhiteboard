@@ -116,7 +116,8 @@ public sealed class BoardFileReader
         switch (name)
         {
             case "format": parts.Format = TextValue(ref reader); break;
-            case "version": parts.SavedByNewerVersion = IsNewerVersion(ref reader); break;
+            case "version": parts.HasNewerVersionNumber = IsNewerVersion(ref reader); break;
+            case "newerVersion": parts.MarkedAsNewer = FlagValue(ref reader) == true; break;
             case "bg": parts.Background = TextValue(ref reader); break;
             case "sourceFile": parts.SourceFile = TextValue(ref reader); break;
             case "dark": parts.Dark = FlagValue(ref reader); break;
@@ -184,7 +185,9 @@ public sealed class BoardFileReader
 
         public bool Snap { get; set; }
 
-        public bool SavedByNewerVersion { get; set; }
+        public bool HasNewerVersionNumber { get; set; }
+
+        public bool MarkedAsNewer { get; set; }
 
         public bool? Unsaved { get; set; }
 
@@ -211,7 +214,7 @@ public sealed class BoardFileReader
                 Look = new BoardLook(Background ?? BoardLook.DefaultBackground, Dark ?? false, Snap),
                 SourceFile = SourceFile,
                 Unsaved = Unsaved,
-                SavedByNewerVersion = SavedByNewerVersion,
+                SavedByNewerVersion = HasNewerVersionNumber || MarkedAsNewer,
                 SkippedObjects = _skippedObjects + skippedGroups,
             };
         }

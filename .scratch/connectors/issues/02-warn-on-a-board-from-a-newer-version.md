@@ -20,6 +20,7 @@ saving it may lose content. The board still opens, with the same lenient reading
 **2026-12-13, closing:** the reader marks a board whose `version` is a number above `BoardFile.NewestVersion` (1) as
 `SavedByNewerVersion`, and the session warns after opening it or restoring it. Ticket 04 raises `NewestVersion` to 2.
 
-One addition: until such a board is saved, the session keeps the mark in the autosave, which is written with
-`NewestVersion + 1`. Without it, the next launch would restore the board without a warning, and saving it would
-overwrite the newer file. The quality gate passes.
+One addition: until such a board is saved, the session keeps the mark in the autosave, as the autosave-only key
+`newerVersion`. Without it, the next launch would restore the board without a warning, and saving it would overwrite the
+newer file. For the same reason a newer autosave is restored even when none of its objects could be read. The version
+the writer writes is separate from `NewestVersion`. The quality gate passes.

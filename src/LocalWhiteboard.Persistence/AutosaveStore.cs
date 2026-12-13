@@ -48,13 +48,13 @@ public sealed class AutosaveStore
     }
 
     /// <summary>Opens the autosave, if there is one worth carrying on with.</summary>
-    /// <returns>The board, or null when there is no autosave, it cannot be read for any reason, or its board is empty.</returns>
+    /// <returns>The board, or null when there is no autosave, it cannot be read for any reason, or its board is empty and not from a newer version.</returns>
     public BoardDocument? TryRestore()
     {
         try
         {
             var autosave = File.Exists(AutosavePath) ? _reader.Read(File.ReadAllBytes(AutosavePath)) : null;
-            return autosave?.Objects.Count > 0 ? autosave : null;
+            return autosave is { Objects.Count: > 0 } or { SavedByNewerVersion: true } ? autosave : null;
         }
 #pragma warning disable CA1031 // Whatever is wrong with the autosave, the app must still start, with a new board.
         catch (Exception failure)

@@ -254,7 +254,7 @@ Toggled by G or a toolbar button, and **saved with the board**.
 - **Startup**:
   - A board file named on the command line opens it, after backing up the current autosave to
     `autosave-previous.localwhiteboard`.
-  - Otherwise the last autosave is restored, if it has any objects.
+  - Otherwise the last autosave is restored, if it has any objects or is from a newer version.
 - **Close**: with unsaved work (dirty and not empty), it asks Save / Don't save / Cancel.
   - "Don't save" deletes the autosave and stops any further autosaving.
   - A cancelled Save As keeps the window open.
@@ -358,7 +358,8 @@ object at a time, so huge boards don't need a full DOM. Each pen point is writte
   "dark": false,
   "snap": true,                          // only when on
   "sourceFile": "C:\\…",                 // autosave only
-  "unsaved": true                        // autosave only
+  "unsaved": true,                       // autosave only
+  "newerVersion": true                   // autosave only, and only when on; see "Newer versions" below
 }
 ```
 
@@ -386,8 +387,8 @@ Reading is lenient:
 
 **Newer versions.** The app understands version 1. A file whose `version` is a higher number opens with the same lenient
 reading, and with a warning that saving it may lose content; without a `version`, or with one that is not a number, there
-is no warning. Until the board is saved, the autosave of such a board is written with version 2, so it is warned about
-again when it is restored.
+is no warning. Until the board is saved, the autosave of such a board keeps `newerVersion`, so it is warned about again
+when it is restored.
 
 The MIME type in a data URL is sniffed from magic bytes (JPEG, GIF, BMP, else PNG). It is ignored on read.
 

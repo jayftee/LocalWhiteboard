@@ -262,6 +262,15 @@ public sealed class BoardFileLeniencyTests
         Assert.Equal("lines", back.Look.Background);
     }
 
+    [Fact]
+    public void The_mark_of_a_newer_version_is_kept_by_its_own_key_beside_the_version_of_the_layout_written()
+    {
+        var json = BoardFiles.Save(OpenWithVersion("7"));
+
+        Assert.Contains("\"version\": 1,", json, StringComparison.Ordinal);
+        Assert.True(BoardFiles.Open(json).SavedByNewerVersion);
+    }
+
     private static BoardDocument OpenWithVersion(string version) =>
         BoardFiles.Open("{\"format\":\"local-whiteboard\",\"version\":" + version + ",\"bg\":\"lines\"}");
 

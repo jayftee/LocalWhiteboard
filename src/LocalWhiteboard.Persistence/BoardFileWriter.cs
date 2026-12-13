@@ -44,7 +44,7 @@ public static class BoardFileWriter
         using var writer = new Utf8JsonWriter(output, Options);
         writer.WriteStartObject();
         writer.WriteString("format", BoardFile.FormatName);
-        writer.WriteNumber("version", document.SavedByNewerVersion ? BoardFile.NewestVersion + 1 : BoardFile.NewestVersion);
+        writer.WriteNumber("version", 1);
         writer.WriteString("appUrl", BoardFile.AppUrl);
         var assetIds = WriteObjects(writer, document.Objects);
         WriteGroups(writer, document.Grouping);
@@ -147,6 +147,11 @@ public static class BoardFileWriter
         if (document.Unsaved is { } unsaved)
         {
             writer.WriteBoolean("unsaved", unsaved);
+        }
+
+        if (document.SavedByNewerVersion)
+        {
+            writer.WriteBoolean("newerVersion", true);
         }
     }
 }

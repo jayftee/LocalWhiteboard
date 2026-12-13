@@ -223,6 +223,16 @@ public sealed class AutosaveTests : IDisposable
     }
 
     [Fact]
+    public void A_newer_autosave_with_nothing_readable_on_it_is_restored_so_that_it_is_warned_about()
+    {
+        _harness.Folders.Autosave.Write(new BoardDocument([], TestBoards.NoAssets) { SavedByNewerVersion = true });
+
+        Assert.True(Document.StartAsync(null).IsCompletedSuccessfully);
+
+        Assert.Equal(NoticeSeverity.Warning, _harness.Notifier.Notices[^1].Severity);
+    }
+
+    [Fact]
     public void A_restored_board_from_a_newer_version_is_still_marked_as_such_in_the_next_autosave()
     {
         _harness.Folders.Autosave.Write(Autosave(SavedSource()) with { SavedByNewerVersion = true, Unsaved = false });
