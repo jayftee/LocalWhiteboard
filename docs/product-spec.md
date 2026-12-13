@@ -334,7 +334,8 @@ object at a time, so huge boards don't need a full DOM. Each pen point is writte
 ```jsonc
 {
   "format": "local-whiteboard",          // required: anything else is refused
-  "version": 1,
+  "version": 1,                          // the file's layout, not the app's version
+  "appUrl": "https://github.com/jayftee/LocalWhiteboard",  // where to get the app; written, never read
   "objs": [
     { "id": "…", "type": "stroke", "tool": "pen|pencil|highlighter", "color": "#rrggbb", "width": 4, "alpha": 1,
       "pressure": false, "angle": 30, "pts": [[x, y, p], …] },

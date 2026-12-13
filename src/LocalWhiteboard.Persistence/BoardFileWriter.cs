@@ -45,6 +45,7 @@ public static class BoardFileWriter
         writer.WriteStartObject();
         writer.WriteString("format", BoardFile.FormatName);
         writer.WriteNumber("version", 1);
+        writer.WriteString("appUrl", BoardFile.AppUrl);
         var assetIds = WriteObjects(writer, document.Objects);
         WriteGroups(writer, document.Grouping);
         WriteAssets(writer, assetIds, document.Assets);

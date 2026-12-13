@@ -66,6 +66,15 @@ public sealed class BoardFileTests
     }
 
     [Fact]
+    public void A_saved_file_says_where_to_get_the_app()
+    {
+        using var file = System.Text.Json.JsonDocument.Parse(BoardFiles.Save(Empty));
+
+        Assert.Equal(["format", "version", "appUrl"], file.RootElement.EnumerateObject().Take(3).Select(property => property.Name));
+        Assert.Equal("https://github.com/jayftee/LocalWhiteboard", file.RootElement.GetProperty("appUrl").GetString());
+    }
+
+    [Fact]
     public void Only_pictures_still_on_the_board_are_saved()
     {
         var sample = Sample.Make();

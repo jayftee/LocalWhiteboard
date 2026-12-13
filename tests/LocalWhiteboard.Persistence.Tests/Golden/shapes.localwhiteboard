@@ -1,6 +1,7 @@
 {
     "format": "local-whiteboard",
     "version": 1,
+    "appUrl": "https://github.com/jayftee/LocalWhiteboard",
     "objs": [
         {
             "id": "709b4b42-daab-41a9-8f18-ad7cf3146245",

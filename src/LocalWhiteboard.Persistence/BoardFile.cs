@@ -6,6 +6,9 @@ public static class BoardFile
     /// <summary>The value of the <c>format</c> key. A file with any other value is refused.</summary>
     public const string FormatName = "local-whiteboard";
 
+    /// <summary>The value of the <c>appUrl</c> key: where someone who finds a board file can get the app.</summary>
+    public const string AppUrl = "https://github.com/jayftee/LocalWhiteboard";
+
     /// <summary>
     /// The only extension the app saves and opens. ".whiteboard" belongs to Microsoft Whiteboard, which Windows hands to
     /// OneDrive's launcher, so a file with it could never be double-clicked open in this app.
