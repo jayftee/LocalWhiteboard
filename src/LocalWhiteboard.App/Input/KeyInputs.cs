@@ -34,6 +34,7 @@ internal static class KeyInputs
             [VirtualKey.Delete] = Key.Delete,
             [VirtualKey.Back] = Key.Backspace,
             [VirtualKey.Escape] = Key.Escape,
+            [VirtualKey.Enter] = Key.Enter,
             [VirtualKey.F2] = Key.F2,
             [VirtualKey.Left] = Key.Left,
             [VirtualKey.Up] = Key.Up,

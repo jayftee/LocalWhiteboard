@@ -195,7 +195,8 @@ picture.
 _Avoid_: Mode, brush
 
 **Gesture**:
-One press-drag-release on the board, from the moment it starts to the moment it is committed or cancelled.
+One press-drag-release on the board, from the moment it starts to the moment it is committed or cancelled. A multi-line
+drawn click by click takes several, and is added to the board only when it is finished.
 _Avoid_: Drag (on its own), interaction, operation
 
 **Ruler**:

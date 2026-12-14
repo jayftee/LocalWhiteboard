@@ -241,9 +241,13 @@ public sealed class SelectionCommands
     internal bool AddAndSelect(Copies added)
     {
         var addedObjects = added.Objects;
-        if (addedObjects.Count > 0
-            && InsideWorkspaceOrSay(addedObjects, PastTheEdge, NoticeSeverity.Warning)
-            && Board.Commit([.. Board.Objects, .. addedObjects], added.Groups.Aggregate(Board.Grouping, (grouping, group) => grouping.With(group))))
+        if (addedObjects.Count == 0 || InsideWorkspaceOrSay(addedObjects, PastTheEdge, NoticeSeverity.Warning) is false)
+        {
+            return false;
+        }
+
+        _session.Drawing.Finish();
+        if (Board.Commit([.. Board.Objects, .. addedObjects], added.Groups.Aggregate(Board.Grouping, (grouping, group) => grouping.With(group))))
         {
             SelectOnly(addedObjects);
             return true;

@@ -30,6 +30,7 @@ public sealed class EditorSession : IDisposable
     private readonly KeyMap _editKeys = new();
     private readonly Contacts _contacts = new();
     private IGesture? _gesture;
+    private IGesture? _lastStarted;
     private Pinch? _pinch;
     private (float X, float Y)? _hover;
 
@@ -46,6 +47,7 @@ public sealed class EditorSession : IDisposable
         _refine.Due += (_, _) => Redraw();
         Board.Changed += (_, _) => OnBoardChanged();
         Board.LimitReached += (_, refusal) => _notifier.Notify(refusal.Message, NoticeSeverity.Warning);
+        Drawing = new MultiLineDrawing(this);
         Commands = new SelectionCommands(this);
         PanelCommands = new PanelCommands(this);
         TextEdit = new TextEditSession(this, ports.Clock);
@@ -122,8 +124,14 @@ public sealed class EditorSession : IDisposable
         ? [.. Board.Objects.Where(boardObject => boardObject.Id != edited)]
         : _gesture?.ShownObjects ?? Board.Objects;
 
-    /// <summary>Gets the object being made, drawn on top of the others until the release adds it, or null.</summary>
-    public BoardObject? LiveObject => _gesture?.LiveObject;
+    /// <summary>
+    /// Gets the object being made, drawn on top of the others until it is added to the board, or null: what the gesture is
+    /// drawing, or else the multi-line being drawn click by click.
+    /// </summary>
+    public BoardObject? LiveObject => _gesture?.LiveObject ?? Drawing.Preview;
+
+    /// <summary>Gets the anchors to show around a start or end being placed, or null.</summary>
+    public AnchorMarks? Anchors => _gesture?.Anchors ?? Drawing.Anchors;
 
     /// <summary>Gets the marquee being dragged out, on the board, or null.</summary>
     public Bounds? Marquee => (_gesture as MarqueeGesture)?.Box;
@@ -136,6 +144,9 @@ public sealed class EditorSession : IDisposable
 
     /// <summary>Gets the mouse cursor to show over the canvas.</summary>
     public CursorKind Cursor { get; private set; }
+
+    /// <summary>Gets the multi-line being drawn click by click.</summary>
+    internal MultiLineDrawing Drawing { get; }
 
     /// <summary>Gets the one channel for messages to the person, for the tools and gestures.</summary>
     internal INotifier Notifier => _notifier;
@@ -158,6 +169,11 @@ public sealed class EditorSession : IDisposable
     {
         ArgumentNullException.ThrowIfNull(tool);
         TextEdit.Commit();
+        if (tool != ActiveTool)
+        {
+            Drawing.Finish();
+        }
+
         ActiveTool = tool;
         if (tool.Picks == false)
         {
@@ -188,17 +204,24 @@ public sealed class EditorSession : IDisposable
         Redraw();
     }
 
-    /// <summary>Commits any edit, then steps the board back one change, if there is one.</summary>
+    /// <summary>
+    /// Commits any edit or line being drawn, then steps the board back one change, if there is one. A line with only its
+    /// start placed is dropped, and that is all.
+    /// </summary>
     public void Undo()
     {
-        TextEdit.Commit();
-        Board.Undo();
+        var onlyDropsTheStart = Drawing.HasOnlyTheStart;
+        CommitPending();
+        if (onlyDropsTheStart == false)
+        {
+            Board.Undo();
+        }
     }
 
-    /// <summary>Commits any edit, then steps the board forward one undone change, if there is one.</summary>
+    /// <summary>Commits any edit or line being drawn, then steps the board forward one undone change, if there is one.</summary>
     public void Redo()
     {
-        TextEdit.Commit();
+        CommitPending();
         Board.Redo();
     }
 
@@ -252,7 +275,7 @@ public sealed class EditorSession : IDisposable
 
     /// <summary>
     /// A pointer went down. A second finger starts a pinch, and any other extra pointer is ignored. Otherwise the ruler gets the
-    /// first claim on the press, and then it goes to the tool it is meant for (see <see cref="ToolFor"/>), which may start a
+    /// first claim on the press, and then it goes to the tool it is meant for (see <see cref="PressRouting"/>), which may start a
     /// gesture.
     /// </summary>
     /// <param name="input">The press.</param>
@@ -262,14 +285,25 @@ public sealed class EditorSession : IDisposable
         TextEdit.Commit();
         _contacts.Down(input);
         _hover = input.Position;
+        if (_contacts.Count == 1)
+        {
+            Drawing.PointAt(input);
+        }
+
         if (input.Device == PointerDevice.Touch && _contacts.TouchCount == 2 && _contacts.TwoTouches() is (var first, var second))
         {
             DropGesture();
             _pinch = Viewport.StartPinch(first, second);
         }
-        else if (_contacts.Count == 1 && ToolFor(input) is { } tool)
+        else if (_contacts.Count == 1 && PressRouting.ToolFor(this, input) is { } tool)
         {
+            if (tool == EraserTool.Instance)
+            {
+                Drawing.Finish();
+            }
+
             _gesture = Ruler.Claim(this, input, tool) ?? tool.Press(this, input);
+            _lastStarted = _gesture;
             UpdateCursor();
         }
         else
@@ -297,12 +331,13 @@ public sealed class EditorSession : IDisposable
             return;
         }
 
+        Drawing.PointAt(input);
         if (_gesture is not null)
         {
             _gesture.Move(input);
             Redraw();
         }
-        else if (ActiveTool == EraserTool.Instance)
+        else if (ActiveTool == EraserTool.Instance || Drawing.IsUnderWay)
         {
             Redraw();
         }
@@ -345,7 +380,10 @@ public sealed class EditorSession : IDisposable
         Redraw();
     }
 
-    /// <summary>A double-click with Select edits the text or note under it, if it is the top-most object there.</summary>
+    /// <summary>
+    /// A double-click with Select edits the text or note under it, if it is the top-most object there. With the Shape tool it
+    /// ends the multi-line being drawn.
+    /// </summary>
     /// <param name="position">Where it was, on the screen.</param>
     public void DoubleClicked((float X, float Y) position)
     {
@@ -353,13 +391,18 @@ public sealed class EditorSession : IDisposable
         {
             TextEdit.EditAt(Viewport.ToBoard(position));
         }
+        else if (ActiveTool == ShapeTool.Instance)
+        {
+            DoubleClickedWithShapeTool();
+        }
     }
 
     /// <summary>The pointer left the canvas: the cursor no longer depends on what it was over, and the eraser ring goes.</summary>
     public void PointerExited()
     {
         _hover = null;
-        if (ActiveTool == EraserTool.Instance)
+        Drawing.PointerLeft();
+        if (ActiveTool == EraserTool.Instance || Drawing.IsUnderWay)
         {
             Redraw();
         }
@@ -386,10 +429,21 @@ public sealed class EditorSession : IDisposable
     /// <returns>The outermost group's id, or the id itself.</returns>
     internal Guid OutermostIdOf(Guid id) => Board.Grouping.OutermostOf(id);
 
-    /// <summary>Escape: drops the gesture in progress when Escape cancels it, and then clears the selection.</summary>
+    /// <summary>Ends the line being drawn and commits any text being typed, so that the board holds both.</summary>
+    internal void CommitPending()
+    {
+        Drawing.Finish();
+        TextEdit.Commit();
+    }
+
+    /// <summary>
+    /// Escape: drops the line being drawn, and the gesture in progress when Escape cancels it, and then clears the selection.
+    /// </summary>
     internal void CancelGestureAndClearSelection()
     {
-        if (_gesture?.EscapeCancels == true)
+        var isPlacingNode = _gesture is NodeClickGesture;
+        Drawing.Drop();
+        if (isPlacingNode || _gesture?.EscapeCancels == true)
         {
             DropGesture();
         }
@@ -405,6 +459,9 @@ public sealed class EditorSession : IDisposable
         Redraw();
     }
 
+    /// <summary>The line being drawn gained or lost a node, or ended: the canvas shows it.</summary>
+    internal void DrawingChanged() => Redraw();
+
     /// <summary>The file or the unsaved state changed: the title shows it.</summary>
     internal void DocumentChanged() => RaisePanelStateChanged();
 
@@ -417,6 +474,7 @@ public sealed class EditorSession : IDisposable
     {
         TextEdit.Commit();
         DropGesture();
+        Drawing.Drop();
         Selection.Clear();
         Board.Reset(board.Objects, board.Grouping, board.Assets);
         Viewport.Show(board.View);
@@ -462,27 +520,34 @@ public sealed class EditorSession : IDisposable
     }
 
     /// <summary>
-    /// The tool a press goes to. A right press does nothing. The middle button, a held Space and the Pan tool pan. The pen's
-    /// eraser end erases. A mouse press without the left button does nothing. Anything else goes to the active tool.
+    /// The line under way ends at a double-click of presses that drew, not of ones that panned or moved the ruler. A first
+    /// press still down is the second click of a double-click whose first ended a line on an anchor, so it starts no line.
     /// </summary>
-    private ITool? ToolFor(PointerInput input)
+    private void DoubleClickedWithShapeTool()
     {
-        if (input.Buttons.HasFlag(PointerButtons.Right))
+        if (_lastStarted is not (NodeClickGesture or ShapeGesture))
         {
-            return null;
+            return;
         }
 
-        if (input.Buttons.HasFlag(PointerButtons.Middle) || SpaceHeld || ActiveTool == PanTool.Instance)
+        if (Drawing.IsUnderWay)
         {
-            return PanTool.Instance;
-        }
+            if (_gesture is NodeClickGesture)
+            {
+                DropGesture();
+            }
+            else
+            {
+                Drawing.TakeOutASecondTap();
+            }
 
-        if (input.IsEraser)
+            Drawing.Finish();
+        }
+        else if (_gesture is ShapeGesture { IsStartingClickByClick: true })
         {
-            return EraserTool.Instance;
+            DropGesture();
+            Redraw();
         }
-
-        return input.Buttons.HasFlag(PointerButtons.Left) || input.Device != PointerDevice.Mouse ? ActiveTool : null;
     }
 
     private void DropGesture()
@@ -524,6 +589,7 @@ public sealed class EditorSession : IDisposable
 
     private void ChangeLook(BoardLook look)
     {
+        Drawing.Finish();
         Document.BoardChanged();
         ShowLook(look);
     }

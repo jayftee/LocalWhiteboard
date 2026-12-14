@@ -41,7 +41,7 @@ internal static class SceneBuilder
                 : null,
             SelectionBox = session.ActiveTool == SelectTool.Instance && session.TextEdit.IsOpen == false ? SelectionBox.Of(selectedObjects) : null,
             LiveObject = session.LiveObject,
-            Anchors = session.Gesture?.Anchors,
+            Anchors = session.Anchors,
             Marquee = session.Marquee,
             LassoLoop = session.LassoLoop,
             Ruler = session.Ruler.IsOn ? new RulerPose(session.Ruler.Middle, session.Ruler.Angle) : null,

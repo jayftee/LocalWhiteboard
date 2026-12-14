@@ -22,8 +22,8 @@ points at: move the box and every line to it has to be drawn or adjusted again.
 
 ### Kinds
 1. As a board user, I want straight lines and arrows to keep working as they do now, so that simple links stay simple.
-2. As a board user, I want to draw a multi-line or a multi-arrow from the Shape tool by dragging from its start to its
-   end, so that it is as quick to make as a straight one.
+2. As a board user, I want to draw a multi-line or a multi-arrow from the Shape tool by clicking its start and each node,
+   or by dragging from its start to its end for a single segment, so that I can lay out the whole path as I go.
 3. As a board user, I want each segment of a multi-line to run at any angle, so that I can draw whatever path I like.
 4. As a board user, I want a multi-arrow's head to point along its last segment, so that it shows which object it arrives
    at.
@@ -95,7 +95,8 @@ points at: move the box and every line to it has to be drawn or adjusted again.
 - **Automatic snap**: while the start or end of a line or arrow is being drawn or dragged and comes within 12 screen px of
   an anchor, it jumps onto that anchor, which is highlighted. Moving farther than that lets go. Releasing while snapped
   attaches the end. With two anchors in reach, the nearer one wins, and at equal distance the frontmost object's.
-- An object's anchors are shown while such a start or end is within that distance of its bounds.
+- An object's anchors are shown while such a start or end is within that distance of its bounds, also between the clicks
+  of a multi-line.
 - Anchor snap works whether Snap to grid is on or off, and wins over it. The distance is on screen, so it feels the same
   at every zoom.
 - Both ends may attach to the same object, on different anchors.
@@ -122,9 +123,17 @@ points at: move the box and every line to it has to be drawn or adjusted again.
 - Alt changes nothing on straight lines or other objects. Shift+click, Ctrl+click and Ctrl+drag keep their meanings.
 
 ### Drawing with the Shape tool
-- The tool gains Multi-line and Multi-arrow beside Line and Arrow, each drawn by one drag as a single segment. Nodes are
-  added afterwards.
-- A start or end drawn on an anchor is attached there. Shift's 15° constraint applies only when neither end attaches.
+- The tool gains Multi-line and Multi-arrow beside Line and Arrow. Each is drawn click by click: a click places the start
+  and each further click a node, the last segment follows the pointer, and nothing is on the board until the line is
+  finished.
+- A double-click places the last node and finishes the line, and so does Enter, at the last node placed. A click that
+  snaps onto an anchor, other than the first, finishes it there. A tap is a click and a double-tap a double-click.
+- Escape drops the line and Backspace takes back the last node placed.
+- Changing tool or shape kind finishes the line, as does anything else that saves the board or changes it.
+- A first press that is dragged draws a single segment at once, as a line is drawn.
+- A line 4 screen px long or less is not kept, and one past the node limit is refused with a notice.
+- A start or end drawn on an anchor is attached there; the nodes between never are. By a drag, Shift's 15° constraint
+  applies only when neither end attaches; click by click, it holds each segment unless its far end is on an anchor.
 
 ### The rest of the app
 - **Following**: after any change to an object, every attached end is put back on its anchor, live during a gesture

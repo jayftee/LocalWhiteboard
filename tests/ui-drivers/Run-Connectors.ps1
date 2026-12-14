@@ -1,5 +1,6 @@
 param([string] $Exe, [string] $Out = (Join-Path $PSScriptRoot 'out'))
-# Connectors in the real app: two boxes are drawn and linked anchor to anchor by a multi-arrow, whose nodes are added with
+# Connectors in the real app: multi-lines are drawn click by click (ended with a double-click and Enter, taken back with
+# Backspace, dropped with Escape); two boxes are drawn and linked anchor to anchor by a multi-arrow, whose nodes are added with
 # Alt+click, dragged (with Shift for right angles) and removed with Ctrl+Alt+click; an end is dragged off its anchor and back;
 # a box is moved and deleted; the diagram is duplicated, saved with Ctrl+S, checked in the saved file and opened again.
 # Makes its own board (a magenta note at the origin). Each check's label says what is expected.
@@ -22,6 +23,7 @@ function Expect([string]$label, [bool]$ok, [string]$detail) {
 }
 function Read-Board([string]$file) { return (Get-Content $file -Raw | ConvertFrom-Json) }
 function Board { Start-Sleep -Milliseconds 1700; return (Read-Board "$script:dataNow\autosave.localwhiteboard") }
+function MultiLines([object]$board) { return @($board.objs | Where-Object { $_.kind -eq 'multiline' }) }
 function Arrows([object]$board) { return @($board.objs | Where-Object { $_.kind -eq 'multiarrow' }) }
 function Arrow([object]$board) { return @(Arrows $board)[0] }
 function Boxes([object]$board) { return @($board.objs | Where-Object { $_.kind -eq 'rect' }) }
@@ -69,6 +71,41 @@ function Find-Near([string]$png, [double]$wx, [double]$wy, [int]$reach, [int[]]$
 try {
     Open-Board $data
 
+    "--- a multi-line is drawn click by click ---"
+    Type-Keys 's'
+    Press-Named 'Multi-line'
+    $ink = @(27, 27, 27)
+    ClickW 100 250
+    ClickW 200 250
+    ClickW 200 330
+    ClickW 300 330
+    $at = W 420 330; Move-To $at[0] $at[1]
+    Start-Sleep -Milliseconds 400
+    Save-Capture "$s\c0_clicking.png"
+    Expect 'between clicks the last segment reaches the pointer' ($null -ne (Find-Near "$s\c0_clicking.png" 360 330 6 $ink)) ''
+    Expect 'nothing is on the board until the line ends' (@(MultiLines (Board)).Count -eq 0) ''
+    Type-Keys '{BACKSPACE}'
+    $at = W 320 280; DoubleClick-At $at[0] $at[1]
+    $lines = MultiLines (Board)
+    Expect 'Backspace takes back a node, and a double-click places the last and ends the line' ($lines.Count -eq 1 -and (Path $lines[0]) -eq '100,250 200,250 200,330 320,280') "$($lines.Count) line(s): $(if ($lines.Count) { Path $lines[0] })"
+    $at = W 450 280; Move-To $at[0] $at[1]
+    Start-Sleep -Milliseconds 400
+    Save-Capture "$s\c0_after.png"
+    Expect 'once it has ended nothing follows the pointer' ($null -eq (Find-Near "$s\c0_after.png" 385 280 6 $ink)) ''
+    Chord $VK_CONTROL $VK_Z
+    Expect 'one undo removes the whole line' (@(MultiLines (Board)).Count -eq 0) ''
+    ClickW 100 280
+    ClickW 200 280
+    Type-Keys '{ENTER}'
+    $lines = MultiLines (Board)
+    Expect 'Enter ends the line at the last node placed' ($lines.Count -eq 1 -and (Path $lines[0]) -eq '100,280 200,280') "$($lines.Count) line(s)"
+    Chord $VK_CONTROL $VK_Z
+    ClickW 100 280
+    ClickW 200 280
+    Type-Keys '{ESC}'
+    Type-Keys '{ENTER}'
+    Expect 'Escape drops the whole line' (@(MultiLines (Board)).Count -eq 0) ''
+
     "--- two boxes are drawn and linked anchor to anchor ---"
     Type-Keys 's'
     Press-Named 'Rectangle'
@@ -76,15 +113,18 @@ try {
     DragW @(@(500, 300), @(560, 340), @(620, 380))
     Press-Named 'Multi-arrow'
     $from = W 224 143; Press-At $from[0] $from[1]
+    Start-Sleep -Milliseconds 400
+    Save-Capture "$s\c1_start.png"
+    Release
     foreach ($point in @(@(360, 240), @(496, 337))) { $at = W $point[0] $point[1]; Move-To $at[0] $at[1] }
     Start-Sleep -Milliseconds 400
     Save-Capture "$s\c1_drawing.png"
-    Release
+    ClickW 496 337
     $board = Board
     $a, $b = Boxes $board
     Expect 'two boxes and one multi-arrow are on the board' (@(Boxes $board).Count -eq 2 -and @(Arrows $board).Count -eq 1) "$(@($board.objs).Count) objects"
-    foreach ($anchor in @(@('start', (AnchorOf $a 'right')), @('end', (AnchorOf $b 'left')))) {
-        $mark = Find-Near "$s\c1_drawing.png" $anchor[1][0] $anchor[1][1] 9 @(37, 99, 235)
+    foreach ($anchor in @(@('start', (AnchorOf $a 'right'), 'c1_start'), @('end', (AnchorOf $b 'left'), 'c1_drawing'))) {
+        $mark = Find-Near "$s\$($anchor[2]).png" $anchor[1][0] $anchor[1][1] 9 @(37, 99, 235)
         $width = if ($mark) { $mark[2] - $mark[0] + 1 } else { 0 }
         Expect "while drawing, the anchor under the $($anchor[0]) is highlighted" ($width -ge 10) "$width px of selection blue across"
     }

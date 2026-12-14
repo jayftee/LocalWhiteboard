@@ -8,7 +8,7 @@ namespace LocalWhiteboard.Editor.Session;
 
 /// <summary>
 /// The board as a file: which file it is, whether it has unsaved changes, and the flows that start, open, save, export and
-/// close it, with the autosave kept a moment after every change. Each flow first commits any text still being typed.
+/// close it, with the autosave kept a moment after every change. Each flow first commits any text still being typed and ends any line being drawn.
 /// </summary>
 public sealed class DocumentSession : IDisposable
 {
@@ -104,7 +104,7 @@ public sealed class DocumentSession : IDisposable
     /// <returns>A task that completes when the board is new, or the person said no.</returns>
     public async Task NewAsync()
     {
-        _session.TextEdit.Commit();
+        _session.CommitPending();
         if (await MayDiscardAsync(new Question("Start a new board?", UnsavedMessage + " Use Save first to keep them."), "Discard and start new") == false)
         {
             return;
@@ -139,7 +139,7 @@ public sealed class DocumentSession : IDisposable
     /// <returns>A task that completes when the picture is written, or exporting it was cancelled or failed.</returns>
     public Task ExportPngAsync() => NoticeOnFailure.RunAsync(Notifier, _log, "Could not export the picture: ", NoticeSeverity.Error, async () =>
     {
-        _session.TextEdit.Commit();
+        _session.CommitPending();
         var objects = Board.Objects;
         if (Board.BoundsOf(objects) is not { } box)
         {
@@ -167,7 +167,7 @@ public sealed class DocumentSession : IDisposable
     /// <returns>True when it may close at once; false when it must stay open and <see cref="AskBeforeClosingAsync"/>.</returns>
     public bool CanCloseWithoutAsking()
     {
-        _session.TextEdit.Commit();
+        _session.CommitPending();
         return _closeConfirmed || HasUnsavedWork == false;
     }
 
@@ -224,7 +224,7 @@ public sealed class DocumentSession : IDisposable
 
     private async Task OpenWithAsync(Func<Task<string?>> choosePath)
     {
-        _session.TextEdit.Commit();
+        _session.CommitPending();
         await OpenOrSayWhyNotAsync(async () =>
         {
             if (await MayDiscardAsync(new Question("Open another board?", UnsavedMessage), "Discard and open") == false)
@@ -314,7 +314,7 @@ public sealed class DocumentSession : IDisposable
 
     private async Task<bool> SaveToFileAsync(string? path)
     {
-        _session.TextEdit.Commit();
+        _session.CommitPending();
         var saved = false;
         await NoticeOnFailure.RunAsync(Notifier, _log, "Could not save the board: ", NoticeSeverity.Error, async () =>
         {

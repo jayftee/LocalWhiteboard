@@ -31,6 +31,12 @@ public static class BoardLimits
 
     private const long OneMegabyte = 1L << 20;
 
+    /// <summary>Gets why a node past the most is refused, in plain words.</summary>
+    public static string TooManyNodes => string.Format(
+        CultureInfo.CurrentCulture,
+        "This line has as many nodes as it can hold ({0:N0} between its ends).",
+        MaxNodesBetweenEnds);
+
     /// <summary>A size in plain words: whole kilobytes below a megabyte, whole megabytes from there on.</summary>
     /// <param name="bytes">The size in bytes.</param>
     /// <returns>The size, such as "32 MB".</returns>

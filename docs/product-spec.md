@@ -35,10 +35,28 @@ There are 11 tools. Exactly one is active, and its toolbar button is checked. Th
 | Pencil | N | Ink at 0.6× width, 85% opacity. |
 | Highlighter | L | Ink at 3.5× width, 35% opacity, flat caps. Has its own colour (starts yellow) so it never hands a pale colour to the pen. |
 | Eraser | E | Removes every object the eraser ring (14 screen px) touches, as one undo step per drag. The pen's eraser end erases whatever tool is active. |
-| Shape | S | Drag from corner to corner (or end to end). Kinds: rectangle, ellipse, triangle, diamond, line, arrow, multi-line, multi-arrow. A multi-line or multi-arrow is drawn like a line, as a single segment. A line, arrow, multi-line or multi-arrow attaches to the anchors it is drawn onto (see 2.3). Shift: square or a 15° line; a line is not held when either end attaches. Shapes shorter than 4 screen px are dropped, and so is a line whose start is on an anchor when the pointer moved no farther than that. |
+| Shape | S | Drag from corner to corner (or end to end). Kinds: rectangle, ellipse, triangle, diamond, line, arrow, multi-line, multi-arrow. A multi-line or multi-arrow is drawn click by click, or as a single segment by one drag (see below). A line, arrow, multi-line or multi-arrow attaches to the anchors it is drawn onto (see 2.3). Shift: square or a 15° line; a line is not held when either end attaches. Shapes shorter than 4 screen px are dropped, and so is a line whose start is on an anchor when the pointer moved no farther than that. |
 | Text | T | Click places a new text and opens the edit box; a click on an existing text or note edits it instead. |
 | Note | M | Click places a 180×180 sticky note centred on the click and opens the edit box; a click on an existing text or note edits it instead. |
 | Image | I | Click opens a file picker (multi-select); the pictures are placed at the click, each 30 units further down and right. |
+
+**Drawing a multi-line or multi-arrow.** A click places the start, and each further click places a node. The last
+segment follows the pointer, and nothing is on the board until the line is finished.
+
+- A double-click places the last node and finishes the line, and so does Enter, at the last node placed. A click that
+  snaps onto an anchor, other than the first, finishes the line there. The second click of a double-click adds no node,
+  even where the two are up to 12 screen px apart. A double-click that pans or is on the ruler finishes nothing.
+- Escape drops the whole line. Backspace takes back the last node placed; taking back the start drops the line.
+- Changing tool or shape kind finishes the line with the nodes placed, as does anything else that saves the board or
+  changes it: saving, exporting, copying as a picture, opening or starting a board, closing the window, undo and redo,
+  pasting or dropping something onto the board, the pen's eraser end, and the snap, dark board and background settings.
+- A first press that is dragged more than 4 screen px draws a single segment at once, as for a line.
+- A click where the last one was, or on the last node, adds nothing. A multi-line holds at most 100 nodes between its
+  ends; one more is refused with a notice. A line 4 screen px long or less is not kept.
+- The finished line is one undo step, and is edited like any other.
+- A pen or finger tap is a click, and a double-tap finishes. Panning and zooming leave the line under way.
+- Starting a line clears the selection.
+- Undo finishes the line and takes it back. With only the start placed, it drops the line and undoes nothing else.
 
 Shift while drawing ink gives a straight line from the start point. A single stroke stops growing at 50,000 points, and a
 banner says so.
@@ -107,8 +125,11 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
     and at equal distance the frontmost object's. An object's anchors are shown while the start or end is within that
     distance of its bounds.
   - It works with Snap to grid on or off, and wins over it. Both ends may attach to one object, on different anchors.
-  - While drawing, Shift's 15° constraint applies only when neither end attaches. While dragging an end, it never pulls
-    that end off an anchor.
+  - While drawing by a drag, Shift's 15° constraint applies only when neither end attaches. While drawing click by
+    click, Shift holds each segment unless its far end is on an anchor. While dragging an end, it never pulls that end
+    off an anchor.
+  - Between the clicks of a multi-line, the anchors show while the pointer is within that distance of an object's bounds.
+    Only the start and the end attach.
 - **Following**: after any change to an object, every attached end is put back on its anchor, live during a gesture and
   as part of the same undo step.
   - The nodes between the ends stay, unless both ends move by the same offset, which moves the whole path. They stay
@@ -289,8 +310,8 @@ A drawing aid, toggled by R or a toolbar button. It is never saved or exported.
 Toggled by G or a toolbar button, and **saved with the board**.
 
 - **What snaps**:
-  - both ends of a shape while it is drawn (Shift's square or 15° constraint applies after snapping), except an end of a
-    line or arrow that is on an anchor, which wins over the grid;
+  - both ends of a shape while it is drawn (Shift's square or 15° constraint applies after snapping), and each node of
+    a multi-line drawn click by click, except an end of a line or arrow that is on an anchor, which wins over the grid;
   - the top-left of a new text;
   - the corner of a new note;
   - the top-left of a placed picture;
@@ -366,8 +387,8 @@ while typing.
 | Ctrl+A | Select all (switches to Select) | | R | Ruler on/off |
 | Ctrl+C / Ctrl+X / Ctrl+V | Copy / Cut / Paste | | G | Snap to grid on/off |
 | Ctrl+Shift+C | Copy as picture | | Space (held) | Pan |
-| Ctrl+D | Duplicate | | Delete, Backspace | Delete selection |
-| Ctrl+B / I / U | Bold / Italic / Underline | | Escape (also with Ctrl) | Cancel a move, copy, resize, turn, marquee or lasso in progress, and clear selection; in the editor, commit and then clear the selection |
+| Ctrl+D | Duplicate | | Delete, Backspace | Delete selection (Backspace takes back a node while a multi-line is being drawn) |
+| Ctrl+B / I / U | Bold / Italic / Underline | | Escape (also with Ctrl) | Drop a multi-line being drawn; cancel a move, copy, resize, turn, marquee or lasso in progress, and clear selection; in the editor, commit and then clear the selection |
 | Ctrl+S / Ctrl+Shift+S | Save / Save as | | F2 | Edit the selected text or note |
 | Ctrl+O / Ctrl+N | Open / New | | Arrows (+Shift) | Nudge 1 (10) units |
 | Ctrl+0 | Zoom to 100% | | `]` / `[` | Bring to front / Send to back |
@@ -377,6 +398,7 @@ while typing.
 | Shift+click, Ctrl+click | Add an object to the selection, or take it out | | Ctrl+drag | Copy the selection |
 | Alt+click | Add a node to a multi-line selected alone | | Ctrl+Alt+click | Remove a node of a multi-line selected alone |
 | Ctrl+Shift+G | Group | | Ctrl+Shift+U | Ungroup |
+| Enter | Finish a multi-line being drawn | | | |
 
 Shortcuts are ignored while a `Slider` or `TextBox` has focus, except F1 and Ctrl+B/I/U inside the editor.
 
