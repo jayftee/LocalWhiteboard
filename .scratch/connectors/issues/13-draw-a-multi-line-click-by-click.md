@@ -53,3 +53,5 @@ Not checked on pen or touch hardware: a tap that moves more than 4 screen px cou
 
 **2026-12-13, closing:** the owner tried the app by hand and accepted it. `Run-Connectors.ps1` was not run again on the
 final code, so its last full pass is the 42 of 42 above.
+
+Later the same day every UI driver was run on the final code, `Run-Connectors.ps1` included: all 42 checks as expected.
