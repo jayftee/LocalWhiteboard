@@ -17,7 +17,7 @@ try {
     $ox = $o[0]; $oy = $o[1]
     function P([double]$wx, [double]$wy) { return @(($ox + $wx), ($oy + $wy)) }      # a board point as an image point (zoom 100%)
 
-    Click-At 50 125                                     # Select tool
+    Click-At 50 99                                     # Select tool
     $c = P 200 150; Click-At $c[0] $c[1]                # select the rectangle
 
     # 1. drag the round handle (above the middle of the top edge) a clockwise eighth of a turn about the middle

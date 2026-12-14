@@ -31,7 +31,7 @@ function Open-Board([string]$file, [string]$folder) {
     $script:dataNow = $folder
     Start-App -Exe $exe -BoardFile $file -DataFolder $folder | Out-Null
     Save-Capture "$s\g_origin.png"; $script:origin = Find-Pixel "$s\g_origin.png" 255 0 255
-    Click-At 50 125
+    Click-At 50 99
 }
 function W([double]$wx, [double]$wy) { return @(($script:origin[0] + $wx), ($script:origin[1] + $wy)) }
 function ClickW([double]$wx, [double]$wy) { $at = W $wx $wy; Click-At $at[0] $at[1] }

@@ -21,7 +21,7 @@ function W([double]$wx, [double]$wy) { return @(($script:ox + $wx), ($script:oy 
 
 # ---- session A: resize a turned rectangle along its own sides, then a Shift-snapped turn of the ellipse ----
 Run-Session 'A' {
-    Click-At 50 125
+    Click-At 50 99
     $c = W 200 150; Click-At $c[0] $c[1]                          # select the rectangle
     Click-At $UI.TurnRight[0] $UI.TurnRight[1]                                              # a quarter turn to the right: 90 degrees
     Snap 'a1_turned90'
@@ -43,7 +43,7 @@ Run-Session 'A' {
 
 # ---- session B: turn two objects together about the middle of their shared box ----
 Run-Session 'B' {
-    Click-At 50 125
+    Click-At 50 99
     $c = W 200 150; Click-At $c[0] $c[1]                          # the rectangle
     Start-Sleep -Milliseconds 700
     $e = W 525 140

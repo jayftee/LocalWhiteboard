@@ -32,7 +32,7 @@
                  FontFamily="Segoe UI" ScrollViewer.VerticalScrollBarVisibility="Hidden" />
 
         <panels:TopBar x:Name="TopBar" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="10,10,10,0" />
-        <panels:ToolPanel x:Name="ToolPanel" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,70,0,10" />
+        <panels:ToolPanel x:Name="ToolPanel" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,40,0,40" />
         <panels:ActionsPanel x:Name="ActionsPanel" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,70,10,70" Visibility="Collapsed" />
         <panels:PropertiesPanel x:Name="PropertiesPanel" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="10,0,10,14" />
 

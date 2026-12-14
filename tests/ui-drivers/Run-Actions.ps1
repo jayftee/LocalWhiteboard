@@ -18,7 +18,7 @@ try {
     Start-App -Exe $exe -BoardFile "$s\drive.localwhiteboard" -DataFolder $data | Out-Null
     Save-Capture "$s\a0.png"; $o = Find-Pixel "$s\a0.png" 255 0 255
     function W([double]$wx, [double]$wy) { return @(($o[0] + $wx), ($o[1] + $wy)) }
-    Click-At 50 125
+    Click-At 50 99
 
     "--- with nothing selected the panel is not there ---"
     Press $UI.Delete

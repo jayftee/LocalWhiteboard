@@ -29,7 +29,7 @@ function Pull([double]$wx, [double]$wy, [double]$dx, [double]$dy) {
 #   bottom side +50 :   60,100 - 360,250      top   side -30 :   60, 70 - 360,250
 #   top-left (+20,+10): 80, 80 - 360,250      bottom-right (+40,+30): 80, 80 - 400,280
 Run-Session 'H1' {
-    Click-At 50 125
+    Click-At 50 99
     $c = W 200 150; Click-At $c[0] $c[1]
     Start-Sleep -Milliseconds 700
     Save-Capture "$s\H1_selected.png"
@@ -44,7 +44,7 @@ Run-Session 'H1' {
 # A side handle on a turned rectangle: a quarter turn puts its top side on the right, at board point (252, 150).
 # Pulling it 30 further out should give a frame 200 wide and 130 tall, still turned 90 degrees, with its middle at (215, 150).
 Run-Session 'H2' {
-    Click-At 50 125
+    Click-At 50 99
     $c = W 200 150; Click-At $c[0] $c[1]
     Click-At $UI.TurnRight[0] $UI.TurnRight[1]                                   # a quarter turn to the right
     Start-Sleep -Milliseconds 700
@@ -55,7 +55,7 @@ Run-Session 'H2' {
 # A side handle with two objects selected: the rectangle and the ellipse together have the box x 98..602, y 98..202.
 # Pulling the right side out by 50 should stretch both along x only (y values unchanged).
 Run-Session 'H3' {
-    Click-At 50 125
+    Click-At 50 99
     $c = W 200 150; Click-At $c[0] $c[1]
     Start-Sleep -Milliseconds 700
     $e = W 525 140

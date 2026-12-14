@@ -38,7 +38,7 @@ try {
     function W([double]$wx, [double]$wy) { return @(($ox + $wx), ($oy + $wy)) }
 
     "--- the text, selected: which handles it shows ---"
-    Click-At 50 125
+    Click-At 50 99
     $t = W 200 112; Click-At $t[0] $t[1]
     Start-Sleep -Milliseconds 800
     Save-Capture "$s\w1_selected.png"
@@ -107,7 +107,7 @@ try {
     Expect 'the wrap width is the same after editing' ([Math]::Abs($text.w - $wBefore) -lt 0.01) "$wBefore -> $($text.w)"
 
     "--- a horizontal line: just its two ends ---"
-    Click-At 50 125
+    Click-At 50 99
     $ln = W 250 500; Click-At $ln[0] $ln[1]
     Start-Sleep -Milliseconds 800
     Save-Capture "$s\w8_hline.png"
@@ -123,7 +123,7 @@ try {
     Expect 'and the left end stayed' (([Math]::Abs($line.x1 - 100) -lt 1) -and ([Math]::Abs($line.y1 - 500) -lt 1)) "from $($line.x1), $($line.y1)"
 
     "--- a vertical line: its top and bottom ---"
-    Click-At 50 125
+    Click-At 50 99
     $vl = W 600 400; Click-At $vl[0] $vl[1]
     Start-Sleep -Milliseconds 800
     $top2 = W 600 298; $bot2 = W 600 502; $lm = W 598 400; $tl2 = W 598 298

@@ -46,7 +46,7 @@ try {
     $VK_B = 0x42; $VK_I = 0x49; $VK_U = 0x55; $VK_Z = 0x5A
 
     "--- a text selected: the Text group and the buttons ---"
-    Click-At 50 125
+    Click-At 50 99
     $t = W 150 115; Click-At $t[0] $t[1]
     Start-Sleep -Milliseconds 800
     Snap 'x1_selected'
@@ -156,7 +156,7 @@ try {
     Expect 'underline set while editing and nothing typed is saved' ($edited.underline -eq $true -and $edited.text -eq 'Plainxy') "underline $($edited.underline), text '$($edited.text)'"
 
     "--- new text takes the style set with the Text tool ---"
-    Click-At 50 436                                                     # the Text tool
+    Click-At 50 410                                                     # the Text tool
     Chord $VK_CONTROL $VK_B
     $spot = W 520 300; Click-At $spot[0] $spot[1]
     Type-Keys 'New one'
