@@ -1,6 +1,7 @@
 using LocalWhiteboard.Domain.Geometry;
 using LocalWhiteboard.Domain.Objects;
 using LocalWhiteboard.Domain.Tests.Support;
+using LocalWhiteboard.Domain.Text;
 using LocalWhiteboard.Domain.Transform;
 using LocalWhiteboard.Editor.Input;
 using LocalWhiteboard.Editor.Ruling;
@@ -97,6 +98,83 @@ public sealed class SceneTests : IDisposable
         Assert.Equal(1, scene.ShownCount);
     }
 
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(0.5f)]
+    public void The_text_being_edited_has_no_outline_and_the_rest_of_the_selection_keeps_its_own(float angle)
+    {
+        var words = Words("abcd", angle);
+        _harness.SelectOnNewBoard(words, _inView);
+        _harness.Session.DoubleClicked(words.Middle);
+        _harness.Session.TextEdit.Type("abcdefghij");
+
+        Assert.True(_harness.Session.TextEdit.IsOpen);
+        Assert.Equal([_inView], _harness.Session.Scene.SelectedObjects);
+    }
+
+    [Fact]
+    public void The_outline_is_back_at_the_new_size_once_the_edit_is_committed()
+    {
+        _harness.EditOnNewBoard(Words("abcd"));
+        _harness.Session.TextEdit.Type("abcdefghij");
+
+        _harness.Session.TextEdit.Commit();
+
+        Assert.Equal([new Bounds(300, 300, 110, 25)], _harness.Session.Scene.SelectedObjects.Select(outlined => outlined.Bounds));
+    }
+
+    [Fact]
+    public void A_group_holding_the_edited_text_is_outlined_around_the_words_as_typed()
+    {
+        var words = Words("abcd");
+        _harness.SelectOnNewBoard(words, _inView, _alsoInView);
+        _harness.Session.Selection.Remove(_alsoInView.Id);
+        _harness.Session.Commands.Group();
+        _harness.Session.Selection.Add(_alsoInView.Id);
+        _harness.Session.DoubleClicked(words.Middle);
+
+        _harness.Session.TextEdit.Type("abcdefghij");
+
+        Assert.Equal([new Bounds(100, 100, 310, 225)], _harness.Session.Scene.SelectedGroupBounds);
+        Assert.Equal([new Bounds(100, 100, 310, 225)], [_harness.Session.Scene.ReferenceGroupBounds!.Value]);
+        Assert.Equal([_inView.Id, _alsoInView.Id], _harness.Session.Scene.SelectedObjects.Select(outlined => outlined.Id));
+    }
+
+    [Fact]
+    public void A_group_holding_a_text_that_has_been_emptied_is_outlined_around_the_rest()
+    {
+        var words = Words("abcd");
+        _harness.SelectOnNewBoard(words, _inView);
+        _harness.Session.Commands.Group();
+        _harness.Session.DoubleClicked(words.Middle);
+
+        _harness.Session.TextEdit.Type(string.Empty);
+
+        Assert.Equal([new Bounds(100, 100, 50, 50)], _harness.Session.Scene.SelectedGroupBounds);
+    }
+
+    [Fact]
+    public void Typing_redraws_the_canvas_so_that_a_group_outline_follows_the_words()
+    {
+        _harness.EditOnNewBoard(Words("abcd"));
+        _harness.ForgetEvents();
+
+        _harness.Session.TextEdit.Type("abcdefghij");
+
+        Assert.Equal(1, _harness.Redraws);
+    }
+
+    [Fact]
+    public void A_style_change_during_an_edit_redraws_the_canvas_so_that_a_group_outline_follows_the_words()
+    {
+        _harness.EditOnNewBoard(Words("abcd"));
+        _harness.ForgetEvents();
+
+        _harness.Session.PanelCommands.ToggleBold();
+
+        Assert.Equal(1, _harness.Redraws);
+    }
+
     [Fact]
     public void A_stroke_being_drawn_is_shown_as_the_live_object()
     {
@@ -168,4 +246,8 @@ public sealed class SceneTests : IDisposable
 
         Assert.Null(_harness.Session.Scene.EraserRing);
     }
+
+    /// <summary>A text of 20 units at (300, 300): the fake measurer makes it 10 units a character, plus 10, by 25.</summary>
+    private static TextObject Words(string text, float angle = 0f) =>
+        new(new TextBlock(text, 300, 300), new TextAppearance(TestColors.Red, 20), FakeTextMeasurer.Instance, null, angle);
 }

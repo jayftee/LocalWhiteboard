@@ -238,6 +238,9 @@ Turn left, Turn right, Group, Ungroup, the Align and Distribute menus and Delete
   - placing a new one.
 - **The edit box** is a XAML `TextBox` laid over the canvas at the object's place, zoom and angle. While it's open, the
   object itself isn't drawn. The box shows bold, italic and alignment but **can't show underline**.
+- **Outlines during an edit**: the text or note being edited has no selection outline, as the edit box frames it. Other
+  selected objects keep theirs. A selected group that holds it is outlined around its other members and the words as typed
+  so far.
 - **Committing**: Escape, clicking elsewhere, switching tool, or any file action commits the edit as one undo step.
   - An empty new text is discarded; emptying an existing text deletes it.
   - A note is kept even when empty.

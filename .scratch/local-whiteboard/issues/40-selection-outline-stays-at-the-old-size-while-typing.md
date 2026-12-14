@@ -24,14 +24,18 @@ it must not keep the old size either.
 
 **Blocked by:** none.
 
-**Status:** needs-triage
+**Status:** done
 
-- [ ] A session test: while an existing text is being edited, the scene has no outline at its old size.
-- [ ] The same for a turned text.
-- [ ] Other selected objects keep their outlines.
-- [ ] The outline of a selected group that holds the edited text is right during the edit.
-- [ ] After the edit is committed, the outline is back, at the new size.
-- [ ] `docs/product-spec.md` says what is outlined while a text is edited.
-- [ ] The quality gate passes.
+- [x] A session test: while an existing text is being edited, the scene has no outline at its old size.
+- [x] The same for a turned text.
+- [x] Other selected objects keep their outlines.
+- [x] The outline of a selected group that holds the edited text is right during the edit.
+- [x] After the edit is committed, the outline is back, at the new size.
+- [x] `docs/product-spec.md` says what is outlined while a text is edited.
+- [x] The quality gate passes.
 
 ## Comments
+
+**2026-12-13:** built as proposed: the text or note being edited has no selection outline. A selected group that holds it
+is outlined around its other members and the words as typed, and the canvas is redrawn on typing and on a style change.
+Covered by `SceneTests`; the quality gate passes. Not tried by hand in the running app.

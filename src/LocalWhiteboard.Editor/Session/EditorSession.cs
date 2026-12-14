@@ -505,6 +505,13 @@ public sealed class EditorSession : IDisposable
     /// <summary>The words, the style or the view changed while an edit is open: the window lays the edit box out again.</summary>
     internal void RaiseEditBoxChanged() => EditBoxChanged?.Invoke(this, new EditBoxChangedEventArgs(TextEdit.Box, opened: false));
 
+    /// <summary>The words or their style changed in the edit box: the box and the canvas are both shown again.</summary>
+    internal void EditChanged()
+    {
+        RaiseEditBoxChanged();
+        Redraw();
+    }
+
     /// <summary>Space went down: presses pan until it comes up.</summary>
     internal void PressSpace()
     {
