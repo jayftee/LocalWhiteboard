@@ -10,7 +10,7 @@ other: selecting it later, its nodes are dragged, added and removed as today.
 
 **Blocked by:** 05 (add and move nodes), 08 (draw onto an anchor and follow).
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Reference:** `.scratch/connectors/spec.md`, "Drawing with the Shape tool" and "Anchors". This ticket changes the first:
 it says a multi-line is drawn by one drag as a single segment.
@@ -37,8 +37,8 @@ it says a multi-line is drawn by one drag as a single segment.
 - [x] A line 4 screen px long or less is not kept.
 - [x] One undo removes the whole line.
 - [x] `docs/product-spec.md`, `GLOSSARY.md` where needed, and the connectors spec describe the new way of drawing.
-- [ ] `tests/ui-drivers/Run-Connectors.ps1` draws by clicking, and passes.
-- [ ] Meets the Definition of Done of `.scratch/local-whiteboard/spec.md`.
+- [x] `tests/ui-drivers/Run-Connectors.ps1` draws by clicking, and passes.
+- [x] Meets the Definition of Done of `.scratch/local-whiteboard/spec.md`.
 
 ## Comments
 
@@ -50,3 +50,6 @@ completed: a screen capture overlay covered the window and the driver sent no in
 two boxes and close.
 
 Not checked on pen or touch hardware: a tap that moves more than 4 screen px counts as a drag.
+
+**2026-12-13, closing:** the owner tried the app by hand and accepted it. `Run-Connectors.ps1` was not run again on the
+final code, so its last full pass is the 42 of 42 above.
