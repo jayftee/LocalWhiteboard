@@ -39,3 +39,7 @@ it must not keep the old size either.
 **2026-12-13:** built as proposed: the text or note being edited has no selection outline. A selected group that holds it
 is outlined around its other members and the words as typed, and the canvas is redrawn on typing and on a style change.
 Covered by `SceneTests`; the quality gate passes. Not tried by hand in the running app.
+
+Later the same day every UI driver was run on the final code, with no failures. The `Run-Editing.ps1` screenshot of a
+turned text being typed into shows no outline at its old size. No driver edits a text inside a selected group, so that
+case is checked only by `SceneTests`.
