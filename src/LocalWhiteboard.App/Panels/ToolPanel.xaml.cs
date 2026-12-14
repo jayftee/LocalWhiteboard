@@ -3,6 +3,7 @@ using LocalWhiteboard.Editor.Properties;
 using LocalWhiteboard.Editor.Session;
 using LocalWhiteboard.Editor.Tools;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 
@@ -90,6 +91,7 @@ public sealed partial class ToolPanel : UserControl
             IsTabStop = false,
         };
         ToolTipService.SetToolTip(button, name);
+        AutomationProperties.SetName(button, name);
         button.Click += (_, _) => Then(() => Session.PanelCommands.SetShapeKind(kind));
         return button;
     }
