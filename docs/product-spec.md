@@ -115,7 +115,8 @@ Text style (`TextFormat`) applies to the whole object: bold, italic, underline, 
     too when moving them would take the path past the workspace edge.
   - Moving or nudging a line detaches each end whose object is not moving with it. Dragging an attached end, by its end
     or node handle, moves it to another anchor or, away from every anchor, detaches it.
-  - A copy of a line has both ends free.
+  - When a line is copied with an object it is attached to, the copy of the line attaches to the copy
+    of the object. Any other end of a copy is free.
   - What each command does to attached lines, in the same undo step:
     - Resize, of one object or several, and turn, by the round handle, the Turn buttons or the rotation shortcuts: the
       ends follow, live during a drag. A line resized or turned with the rest keeps its attached ends on their anchors.
