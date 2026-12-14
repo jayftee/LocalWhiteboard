@@ -24,7 +24,7 @@ stays on the computer. Boards are saved as `.localwhiteboard` files (indented JS
 
 ### 2.1 Tools
 
-There are 11 tools. Exactly one is active, and its toolbar button is checked. The left panel holds the tools and the shape kinds.
+There are 11 tools. Exactly one is active, and its toolbar button is checked. The left panel holds the tools and the shape kinds, and is centred down the window, as the actions panel on the right is.
 
 | Tool | Key | What a press/drag does |
 |---|---|---|
