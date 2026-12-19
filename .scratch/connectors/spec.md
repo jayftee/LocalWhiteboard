@@ -1,6 +1,6 @@
 # Spec: Connectors
 
-**Status:** needs-triage
+**Status:** done
 
 Background documents: `docs/product-spec.md`, `GLOSSARY.md` (Shape, Handle, Anchor, Bounds, Snap, Group) and ADR 0007.
 

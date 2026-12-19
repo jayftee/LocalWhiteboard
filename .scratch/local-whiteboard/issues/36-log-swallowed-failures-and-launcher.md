@@ -45,9 +45,9 @@ failures disappear without trace. The launcher logs its steps and failures to th
 
 - [x] Each row of the table logs at its level, with the exception, tested through the highest seam available: session
       tests for the Editor, Persistence tests, and launcher tests against a temporary folder.
-- [ ] Rows in the App and Rendering are checked by hand, as they have no in-process tests, and each stays at complexity
+- [x] Rows in the App and Rendering are checked by hand, as they have no in-process tests, and each stays at complexity
       3 or below. *Partly: see the closing comment. Rendering turned out to be testable; the App's failures were not
-      triggered by hand.*
+      triggered by hand; accepted by the owner before 1.3.0, as a missed log line costs nothing else.*
 - [x] By hand: the single-file exe started twice, with a private data folder and `LOCAL_WHITEBOARD_DIAG=1`, gives one log
       with the launcher's lines and the app's lines, and the second start empties it only once the first copy has closed.
 - [x] The single-file build (`tools/build-single-exe.ps1`) still produces a native AOT launcher, with no new warnings.
