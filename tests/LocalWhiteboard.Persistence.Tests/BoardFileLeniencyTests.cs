@@ -84,7 +84,7 @@ public sealed class BoardFileLeniencyTests
         Assert.Equal((100f, 100f), (picture.Frame.Width, picture.Frame.Height));
         var stroke = Assert.IsType<StrokeObject>(back[2]);
         Assert.Equal((StrokeTool.Pen, 4f, false, new PenPoint(1, 2, 0.5f)), (stroke.Tool, stroke.Width, stroke.PressureSensitive, stroke.Points[0]));
-        var shape = Assert.IsType<ShapeObject>(back[3]);
+        var shape = Assert.IsAssignableFrom<SpanObject>(back[3]);
         Assert.Equal((4f, false), (shape.Width, shape.Fill));
         var text = Assert.IsType<TextObject>(back[4]);
         Assert.Equal((18f, string.Empty), (text.Size, text.Text));
@@ -191,7 +191,7 @@ public sealed class BoardFileLeniencyTests
         const string Shape = "{\"type\":\"shape\",\"kind\":\"rect\",\"x1\":0,\"y1\":0,\"x2\":5,\"y2\":5,\"color\":\"#000\",\"width\":2,";
         var back = BoardFiles.OpenObjects(BoardFiles.HandWritten(Shape + "\"fill\":\"yes\"}," + Shape + "\"fill\":\"\"}," + Shape + "\"fill\":1}"));
 
-        Assert.Equal([true, false, false], back.Select(shape => ((ShapeObject)shape).Fill));
+        Assert.Equal([true, false, false], back.Select(shape => ((SpanObject)shape).Fill));
     }
 
     [Fact]
@@ -238,6 +238,42 @@ public sealed class BoardFileLeniencyTests
         Assert.Single(back.Objects);
         Assert.Equal("lines", back.Look.Background);
     }
+
+    [Theory]
+    [InlineData("3")]
+    [InlineData("2.5")]
+    [InlineData("1e400")]
+    public void A_version_number_above_the_newest_understood_marks_the_board_as_from_a_newer_version(string version)
+    {
+        Assert.True(OpenWithVersion(version).SavedByNewerVersion);
+    }
+
+    [Theory]
+    [InlineData("2")]
+    [InlineData("1")]
+    [InlineData("0")]
+    [InlineData("\"3\"")]
+    [InlineData("null")]
+    [InlineData("[3]")]
+    public void Any_other_version_value_does_not_mark_the_board_and_the_rest_of_the_file_is_read(string version)
+    {
+        var back = OpenWithVersion(version);
+
+        Assert.False(back.SavedByNewerVersion);
+        Assert.Equal("lines", back.Look.Background);
+    }
+
+    [Fact]
+    public void The_mark_of_a_newer_version_is_kept_by_its_own_key_beside_the_version_of_the_layout_written()
+    {
+        var json = BoardFiles.Save(OpenWithVersion("7"));
+
+        Assert.Contains("\"version\": 1,", json, StringComparison.Ordinal);
+        Assert.True(BoardFiles.Open(json).SavedByNewerVersion);
+    }
+
+    private static BoardDocument OpenWithVersion(string version) =>
+        BoardFiles.Open("{\"format\":\"local-whiteboard\",\"version\":" + version + ",\"bg\":\"lines\"}");
 
     /// <summary>Opens a file whose bytes are the two texts with a broken UTF-8 sequence between them.</summary>
     private static BoardDocument OpenWithBadBytes(string before, string after) =>

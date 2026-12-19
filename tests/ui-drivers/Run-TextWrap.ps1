@@ -38,7 +38,7 @@ try {
     function W([double]$wx, [double]$wy) { return @(($ox + $wx), ($oy + $wy)) }
 
     "--- the text, selected: which handles it shows ---"
-    Click-At 50 125
+    Click-At 50 99
     $t = W 200 112; Click-At $t[0] $t[1]
     Start-Sleep -Milliseconds 800
     Save-Capture "$s\w1_selected.png"
@@ -107,31 +107,36 @@ try {
     Expect 'the wrap width is the same after editing' ([Math]::Abs($text.w - $wBefore) -lt 0.01) "$wBefore -> $($text.w)"
 
     "--- a horizontal line: just its two ends ---"
-    Click-At 50 125
+    Click-At 50 99
     $ln = W 250 500; Click-At $ln[0] $ln[1]
     Start-Sleep -Milliseconds 800
     Save-Capture "$s\w8_hline.png"
     $l = W 98 500; $r = W 402 500; $tm = W 250 498; $tl = W 98 498
-    CursorIs 'its left end' $l[0] $l[1] 'SizeWE'
-    CursorIs 'its right end' $r[0] $r[1] 'SizeWE'
+    CursorIs 'its left end' $l[0] $l[1] 'SizeAll'
+    CursorIs 'its right end' $r[0] $r[1] 'SizeAll'
     CursorIsNot 'nothing across it at the top' $tm[0] $tm[1] 'SizeNS'
-    CursorIs 'where a corner would be, the end handle answers' $tl[0] $tl[1] 'SizeWE'
+    CursorIs 'where a corner would be, the end handle answers' $tl[0] $tl[1] 'SizeAll'
     Pull $r[0] $r[1] 60 40                                                   # pulled sideways and down
-    Snap 'w9_hline_longer'
-    $line = (Objects 'w9_hline_longer') | Where-Object { $_.type -eq 'shape' -and $_.kind -eq 'line' -and $_.x1 -lt 200 }
-    Expect 'the line is longer' ([Math]::Abs([Math]::Abs($line.x2 - $line.x1) - 360) -lt 1) "x $($line.x1) to $($line.x2)"
-    Expect 'and still perfectly flat' ($line.y1 -eq $line.y2) "y $($line.y1) / $($line.y2)"
+    Snap 'w9_hline_end_moved'
+    $line = (Objects 'w9_hline_end_moved') | Where-Object { $_.type -eq 'shape' -and $_.kind -eq 'line' -and $_.x1 -lt 200 }
+    Expect 'the right end went with the pointer' (([Math]::Abs($line.x2 - 460) -lt 1) -and ([Math]::Abs($line.y2 - 540) -lt 1)) "to $($line.x2), $($line.y2)"
+    Expect 'and the left end stayed' (([Math]::Abs($line.x1 - 100) -lt 1) -and ([Math]::Abs($line.y1 - 500) -lt 1)) "from $($line.x1), $($line.y1)"
 
     "--- a vertical line: its top and bottom ---"
-    Click-At 50 125
+    Click-At 50 99
     $vl = W 600 400; Click-At $vl[0] $vl[1]
     Start-Sleep -Milliseconds 800
     $top2 = W 600 298; $bot2 = W 600 502; $lm = W 598 400; $tl2 = W 598 298
-    CursorIs 'its top end' $top2[0] $top2[1] 'SizeNS'
-    CursorIs 'its bottom end' $bot2[0] $bot2[1] 'SizeNS'
+    CursorIs 'its top end' $top2[0] $top2[1] 'SizeAll'
+    CursorIs 'its bottom end' $bot2[0] $bot2[1] 'SizeAll'
     CursorIsNot 'nothing across it at the left' $lm[0] $lm[1] 'SizeWE'
-    CursorIs 'where a corner would be, the end handle answers' $tl2[0] $tl2[1] 'SizeNS'
+    CursorIs 'where a corner would be, the end handle answers' $tl2[0] $tl2[1] 'SizeAll'
     Save-Capture "$s\w10_vline.png"
+    Pull $bot2[0] $bot2[1] 60 40                                             # the line's body shows the same cursor, so the drag proves the handle
+    Snap 'w11_vline_end_moved'
+    $line = (Objects 'w11_vline_end_moved') | Where-Object { $_.type -eq 'shape' -and $_.kind -eq 'line' -and $_.x1 -gt 500 }
+    Expect 'the bottom end went with the pointer' (([Math]::Abs($line.x2 - 660) -lt 1) -and ([Math]::Abs($line.y2 - 540) -lt 1)) "to $($line.x2), $($line.y2)"
+    Expect 'and the top end stayed' (([Math]::Abs($line.x1 - 600) -lt 1) -and ([Math]::Abs($line.y1 - 300) -lt 1)) "from $($line.x1), $($line.y1)"
 }
 finally { Stop-App }
 

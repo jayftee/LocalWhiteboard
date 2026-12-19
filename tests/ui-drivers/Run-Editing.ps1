@@ -15,7 +15,7 @@ try {
     $o = Find-Pixel "$s\e0.png" 255 0 255
     function W([double]$wx, [double]$wy) { return @(($o[0] + $wx), ($o[1] + $wy)) }
 
-    Click-At 50 125                                           # Select tool
+    Click-At 50 99                                           # Select tool
     $n = W 210 160                                            # the middle of the turned note
     Click-At $n[0] $n[1]
     Start-Sleep -Milliseconds 700

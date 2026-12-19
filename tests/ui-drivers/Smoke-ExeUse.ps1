@@ -25,12 +25,12 @@ try {
     Key-Down 0x11; Key-Down 0x30; Key-Up 0x30; Key-Up 0x11; Start-Sleep -Milliseconds 500      # Ctrl+0: 100%
     Save-Capture "$s\smoke2_0.png"
     $o = Find-Pixel "$s\smoke2_0.png" 255 0 255
-    Click-At 50 125
+    Click-At 50 99
     Click-At ($o[0] + 200) ($o[1] + 150)
     Start-Sleep -Milliseconds 600
     Click-At $UI.TurnRight[0] $UI.TurnRight[1]
     Key-Down 0x47; Key-Up 0x47                                                                 # G: snap on
-    Click-At 36 662                                                                            # the rectangle shape tool
+    Click-At 36 636                                                                            # the rectangle shape tool
     Drag-Through @(@(($o[0] + 513), ($o[1] + 227)), @(($o[0] + 560), ($o[1] + 250)), @(($o[0] + 651), ($o[1] + 288)))
     Start-Sleep -Milliseconds 2200
     $saved = Get-Content "$data\autosave.localwhiteboard" -Raw | ConvertFrom-Json

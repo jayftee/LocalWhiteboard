@@ -27,7 +27,7 @@ public sealed class ShapeToolTests : IDisposable
 
         _harness.Session.PointerReleased(Press.Mouse(60, 90));
 
-        var shape = Assert.IsType<ShapeObject>(Assert.Single(_harness.Session.Board.Objects));
+        var shape = Assert.IsAssignableFrom<SpanObject>(Assert.Single(_harness.Session.Board.Objects));
         Assert.Equal(ShapeKind.Rectangle, shape.Kind);
         Assert.Equal(new ShapeCorners(10, 20, 60, 90), shape.Corners);
         _harness.Session.Board.Undo();
@@ -164,13 +164,13 @@ public sealed class ShapeToolTests : IDisposable
         _harness.Session.PointerPressed(Press.Mouse(100, 100));
         _harness.Session.PointerMoved(Press.Mouse(160, 130) with { Modifiers = Modifiers.Shift });
 
-        var preview = Assert.IsType<ShapeObject>(_harness.Session.LiveObject);
+        var preview = Assert.IsAssignableFrom<SpanObject>(_harness.Session.LiveObject);
         Assert.Equal(new ShapeCorners(100, 100, 160, 160), preview.Corners);
         Assert.Empty(_harness.Session.Board.Objects);
 
         _harness.Session.PointerMoved(Press.Mouse(160, 130));
 
-        Assert.Equal(new ShapeCorners(100, 100, 160, 130), Assert.IsType<ShapeObject>(_harness.Session.LiveObject).Corners);
+        Assert.Equal(new ShapeCorners(100, 100, 160, 130), Assert.IsAssignableFrom<SpanObject>(_harness.Session.LiveObject).Corners);
     }
 
     [Fact]
@@ -199,7 +199,7 @@ public sealed class ShapeToolTests : IDisposable
         _harness.Session.PointerPressed(Press.Mouse(55, 70));
         _harness.Session.PointerMoved(Press.Mouse(130, 135));
 
-        Assert.Equal(new ShapeCorners(40, 80, 120, 120), Assert.IsType<ShapeObject>(_harness.Session.LiveObject).Corners);
+        Assert.Equal(new ShapeCorners(40, 80, 120, 120), Assert.IsAssignableFrom<SpanObject>(_harness.Session.LiveObject).Corners);
     }
 
     [Fact]
@@ -261,10 +261,10 @@ public sealed class ShapeToolTests : IDisposable
         Assert.Null(_harness.Session.LiveObject);
     }
 
-    private ShapeObject Drag((float X, float Y) from, (float X, float Y) to, Modifiers modifiers = Modifiers.None)
+    private SpanObject Drag((float X, float Y) from, (float X, float Y) to, Modifiers modifiers = Modifiers.None)
     {
         DragWithoutChecking(from, to, modifiers);
-        return Assert.IsType<ShapeObject>(Assert.Single(_harness.Session.Board.Objects));
+        return Assert.IsAssignableFrom<SpanObject>(Assert.Single(_harness.Session.Board.Objects));
     }
 
     private void DragWithoutChecking((float X, float Y) from, (float X, float Y) to, Modifiers modifiers = Modifiers.None)

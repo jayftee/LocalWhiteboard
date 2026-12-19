@@ -5,7 +5,7 @@ namespace LocalWhiteboard.Domain.Tests.Geometry;
 public sealed class AffineTests
 {
     [Fact]
-    public void A_move_shifts_both_axes_and_a_resize_leaves_its_anchor_where_it_is()
+    public void A_move_shifts_both_axes_and_a_resize_leaves_its_opposite_shape_handle_where_it_is()
     {
         var move = Affine.Translate(5, -3);
         Assert.Equal((15f, 17f), (move.MapX(10), move.MapY(20)));

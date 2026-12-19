@@ -126,6 +126,9 @@ public enum Key
     /// <summary>Escape.</summary>
     Escape,
 
+    /// <summary>Enter.</summary>
+    Enter,
+
     /// <summary>F2.</summary>
     F2,
 

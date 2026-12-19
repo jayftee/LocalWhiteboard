@@ -2,7 +2,7 @@ using System.Collections;
 
 namespace LocalWhiteboard.Editor.Selection;
 
-/// <summary>The ids of the selected objects, in the order they were picked. The first is the reference.</summary>
+/// <summary>The ids of the selected objects, in the order they were picked.</summary>
 public sealed class SelectionSet : IReadOnlyCollection<Guid>
 {
     private readonly List<Guid> _pickedIds = [];
@@ -10,9 +10,6 @@ public sealed class SelectionSet : IReadOnlyCollection<Guid>
 
     /// <summary>Gets how many objects are selected.</summary>
     public int Count => _pickedIds.Count;
-
-    /// <summary>Gets the reference: the first object picked, or null when nothing is selected.</summary>
-    public Guid? ReferenceId => _pickedIds.Count > 0 ? _pickedIds[0] : null;
 
     /// <summary>Whether an object is selected.</summary>
     /// <param name="id">The object's id.</param>

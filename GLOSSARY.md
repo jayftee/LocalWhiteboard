@@ -15,8 +15,8 @@ The bounded square of the board where objects may exist; nothing can be drawn, m
 _Avoid_: World, infinite canvas
 
 **Object**:
-One thing on the board: a stroke, a shape, a text, a note or a picture. Each keeps its identity through every change made
-to it.
+One thing on the board: a stroke, a shape, a line, a multi-line, a text, a note or a picture. Each keeps its identity through every
+change made to it.
 _Avoid_: Piece, item, element
 
 **Snapshot**:
@@ -29,8 +29,8 @@ already at the top of the history, so one undo reverts the whole run.
 _Avoid_: Merging, batching
 
 **Limit**:
-A maximum the board refuses to grow past: how many objects, how many pen points, how much picture data. Removing things is
-always allowed.
+A maximum the board refuses to grow past: how many objects, how many pen points, how many nodes on one multi-line, how
+much picture data. Removing things is always allowed.
 _Avoid_: Quota, cap
 
 **Autosave**:
@@ -50,8 +50,23 @@ Freehand ink drawn with the pen, pencil or highlighter: a line through the point
 _Avoid_: Path, scribble, drawing
 
 **Shape**:
-A rectangle, ellipse, triangle, diamond, line or arrow, defined by two corners or two ends.
+A rectangle, ellipse, triangle or diamond, defined by two opposite corners.
 _Avoid_: Figure, primitive
+
+**Line**:
+A straight segment between two ends. An arrow is a line with a head at its second end. A line is not a shape, though the
+Shape tool draws both.
+_Avoid_: Segment, linear shape
+
+**Multi-line**:
+A path of one or more straight segments, at any angle, from its first end to its second through the nodes between. A
+multi-arrow is a multi-line with a head at its second end, and what is said of multi-lines holds for it. A multi-line is
+neither a line nor a shape, though the Shape tool draws all three.
+_Avoid_: Polyline, connector
+
+**Node**:
+A place where two segments of a multi-line meet, or one of its two ends.
+_Avoid_: Vertex, point, waypoint
 
 **Text**:
 Free-standing words on the board with no box drawn around them, either one unwrapped block or wrapped at a wrap width.
@@ -97,7 +112,7 @@ To change an object's angle, about the middle of its own frame or about a shared
 _Avoid_: Turn, spin
 
 **Reach**:
-How far an object's drawing extends beyond its frame on every side: half its line width, plus an arrow's head.
+How far an object's drawing extends beyond its frame on every side: half its line width, plus an arrow's or multi-arrow's head.
 _Avoid_: Padding, margin, inflation
 
 **Bounds**:
@@ -119,7 +134,7 @@ _Avoid_: Highlight, focus
 
 **Reference**:
 The first object or group in the selection, which the others are aligned to. If it leaves the selection, the next one
-becomes the reference.
+becomes the reference. An attached line, or a group of nothing but attached lines, is never the reference.
 _Avoid_: Anchor, primary, key object, first selected
 
 **Selection box**:
@@ -135,15 +150,22 @@ _Avoid_: Rubber band, selection rectangle
 A loop drawn freehand around objects to select them.
 _Avoid_: Freeform selection
 
-**Handle**:
+**Shape handle**:
 A spot on the selection box that a drag acts on: one of the eight on its corners and the middles of its sides, which
-resize, or the round one above it, which rotates.
+resize, or the round one above it, which rotates. A line or arrow selected alone has instead one on each of its ends,
+which moves that end, and a multi-line one on each of its nodes; neither has the round one.
 _Avoid_: Grip, knob, control point
 
 **Anchor**:
-The point of the selection box that stays where it is while a handle is dragged: the opposite corner, or the middle of the
-opposite side.
-_Avoid_: Pivot, origin
+A spot on an object that the start or end of a line, arrow or multi-line snaps to and stays attached to: the middle of
+each side of its frame, turned with the object, or for a triangle its top corner, the middle of each slanted side and the
+middle of its base. Strokes, lines, arrows and groups have none. An end that is on one is attached; any other is free.
+_Avoid_: Connection point, port, glue point
+
+**Opposite shape handle**:
+The point of the selection box that stays where it is while a shape handle is dragged: the opposite corner, or the middle
+of the opposite side.
+_Avoid_: Anchor, pivot, origin
 
 **Pivot**:
 The point a rotation goes around: the middle of the selection box, or of the object's own frame.
@@ -156,12 +178,13 @@ _Avoid_: Jog
 **Align**:
 Moving objects and groups so their left, centre, right, top, middle or bottom lines up, by their bounds. With several
 selected, each lines up with the reference. With one selected, it lines up with the box around everything else on the
-board. Not to be confused with a text's alignment, which is part of its style.
+board but the lines attached to it. Attached lines are not moved, nor counted among the selected: they follow their
+objects. Not to be confused with a text's alignment, which is part of its style.
 _Avoid_: Snap, justify, line up
 
 **Distribute**:
 Moving objects and groups along one direction, horizontal or vertical, so the gaps between their bounds are equal. The
-two at the ends stay where they are. It takes at least three.
+two at the ends stay where they are. It takes at least three, attached lines not counted.
 _Avoid_: Space out, spread, align
 
 ## Working on the board
@@ -172,7 +195,8 @@ picture.
 _Avoid_: Mode, brush
 
 **Gesture**:
-One press-drag-release on the board, from the moment it starts to the moment it is committed or cancelled.
+One press-drag-release on the board, from the moment it starts to the moment it is committed or cancelled. A multi-line
+drawn click by click takes several, and is added to the board only when it is finished.
 _Avoid_: Drag (on its own), interaction, operation
 
 **Ruler**:

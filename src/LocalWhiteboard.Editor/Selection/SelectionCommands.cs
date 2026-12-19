@@ -28,6 +28,9 @@ public sealed class SelectionCommands
     /// <param name="session">The session the commands act on.</param>
     internal SelectionCommands(EditorSession session) => _session = session;
 
+    /// <summary>Gets a value indicating whether there is something to rotate: not a line or multi-line on its own.</summary>
+    internal bool CanRotate => SelectionBox.Of(_session.SelectedObjects()) is { CanRotate: true };
+
     /// <summary>Gets a value indicating whether there is something to group: two or more objects or groups selected.</summary>
     internal bool CanGroup => Selection.Count > 1;
 
@@ -37,8 +40,14 @@ public sealed class SelectionCommands
     /// <summary>Gets a value indicating whether an align has something to line the selection up with.</summary>
     internal bool CanAlign => PlanAlign() is not null;
 
-    /// <summary>Gets a value indicating whether there is something to distribute: three or more objects or groups selected.</summary>
-    internal bool CanDistribute => Selection.Count > 2;
+    /// <summary>Gets a value indicating whether there is something to distribute: three or more that Align would count.</summary>
+    internal bool CanDistribute => Selection.Count > 2 && AlignableIds().Count > 2;
+
+    /// <summary>
+    /// Gets what the others would line up with: the first picked of those Align counts, when it counts more than one. An
+    /// attached line is not counted, so it is never the reference.
+    /// </summary>
+    internal Guid? ReferenceId => Selection.Count > 1 && AlignableIds() is [var first, _, ..] ? first : null;
 
     private SelectionSet Selection => _session.Selection;
 
@@ -54,9 +63,10 @@ public sealed class SelectionCommands
     }
 
     /// <summary>
-    /// Lines the selection up by one edge or middle of its bounds, as one undo step: with several selected, every object but
-    /// the reference lines up with the reference; with one, it lines up with the box around everything else. Snap does not
-    /// apply. Refused with a notice when anything would reach past the workspace edge.
+    /// Lines the selection up by one edge or middle of its bounds, as one undo step: with several objects or groups selected,
+    /// every one but the reference lines up with the reference; with one, it lines up with the box around everything else but
+    /// the lines attached to it. An attached line, or a group of nothing else, is not counted: it follows its objects
+    /// instead. Snap does not apply. Refused with a notice when anything would reach past the workspace edge.
     /// </summary>
     /// <param name="edge">Which edge or middle lines up.</param>
     public void Align(AlignEdge edge)
@@ -70,8 +80,8 @@ public sealed class SelectionCommands
     }
 
     /// <summary>
-    /// Spaces three or more selected objects and groups along one direction so the gaps between their bounds are equal, as
-    /// one undo step. The two at the ends stay, and neither the pick order nor the stacking order changes anything. Snap does
+    /// Spaces three or more selected objects and groups, counted as for <see cref="Align"/>, along one direction so the gaps
+    /// between their bounds are equal, as one undo step. The two at the ends stay, and neither the pick order nor the stacking order changes anything. Snap does
     /// not apply. Refused with a notice when anything would reach past the workspace edge.
     /// </summary>
     /// <param name="direction">The direction to space them along.</param>
@@ -82,8 +92,7 @@ public sealed class SelectionCommands
             return;
         }
 
-        var grouping = Board.Grouping;
-        List<IReadOnlyList<BoardObject>> picks = [.. InStackingOrder(Selection).Select(id => ObjectsIn(grouping.ObjectIdsIn(id)))];
+        List<IReadOnlyList<BoardObject>> picks = [.. InStackingOrder(AlignableIds()).Select(ObjectsOf)];
         MovePicks(picks, Distribution.ShiftsFor([.. picks.Select(BoundsOfPick)], direction));
     }
 
@@ -165,7 +174,7 @@ public sealed class SelectionCommands
     public void Nudge(float across, float down)
     {
         var shift = Affine.Translate(across, down);
-        var movedObjects = _session.SelectedObjects().Select(boardObject => boardObject.Transformed(shift)).ToList();
+        var movedObjects = Following.DetachedFromTheRest(_session.SelectedObjects()).Select(boardObject => boardObject.Transformed(shift)).ToList();
         if (InsideWorkspaceOrSay(movedObjects, AtTheEdge, NoticeSeverity.Attention))
         {
             ReplaceSelected(movedObjects, NudgeRun);
@@ -185,15 +194,18 @@ public sealed class SelectionCommands
     public void RotateStepRight() => RotateSelection(SelectionRotation.SnapStep);
 
     /// <summary>
-    /// Ctrl+Up: stands each selected object upright about the middle of its own frame, and points each line and arrow right.
-    /// Nothing is committed when every one already is, and nothing changes when any would reach past the workspace edge.
+    /// Ctrl+Up: stands each selected object upright about the middle of its own frame, and points each line and arrow right,
+    /// an attached end staying on its anchor. A line attached at both ends is left. Nothing is committed when every one
+    /// already is, and nothing changes when any would reach past the workspace edge.
     /// </summary>
     public void SetAngleToZero()
     {
-        var uprightObjects = _session.SelectedObjects()
-            .Where(boardObject => SelectionRotation.Direction(boardObject) != 0f)
-            .Select(boardObject => boardObject.Upright())
-            .ToList();
+        if (CanRotate is false)
+        {
+            return;
+        }
+
+        var uprightObjects = StoodUpright();
         if (InsideWorkspaceOrSay(uprightObjects, PastTheEdge, NoticeSeverity.Warning))
         {
             ReplaceSelected(uprightObjects);
@@ -229,9 +241,13 @@ public sealed class SelectionCommands
     internal bool AddAndSelect(Copies added)
     {
         var addedObjects = added.Objects;
-        if (addedObjects.Count > 0
-            && InsideWorkspaceOrSay(addedObjects, PastTheEdge, NoticeSeverity.Warning)
-            && Board.Commit([.. Board.Objects, .. addedObjects], added.Groups.Aggregate(Board.Grouping, (grouping, group) => grouping.With(group))))
+        if (addedObjects.Count == 0 || InsideWorkspaceOrSay(addedObjects, PastTheEdge, NoticeSeverity.Warning) is false)
+        {
+            return false;
+        }
+
+        _session.Drawing.Finish();
+        if (Board.Commit([.. Board.Objects, .. addedObjects], added.Groups.Aggregate(Board.Grouping, (grouping, group) => grouping.With(group))))
         {
             SelectOnly(addedObjects);
             return true;
@@ -245,13 +261,20 @@ public sealed class SelectionCommands
     /// <param name="coalesceKey">The kind of change, to coalesce a run of them into one step, or null.</param>
     internal void ReplaceSelected(IReadOnlyList<BoardObject> changedObjects, string? coalesceKey = null)
     {
-        if (changedObjects.Count == 0)
+        if (changedObjects.Count > 0)
         {
-            return;
+            Board.Commit(With(changedObjects), coalesceKey);
         }
+    }
 
+    private static bool IsAttachedToAny(LinkObject link, HashSet<Guid> objectIds) =>
+        (link.From is { } from && objectIds.Contains(from.ObjectId)) || (link.To is { } to && objectIds.Contains(to.ObjectId));
+
+    /// <summary>The board's objects with these in the places of the ones that share their ids.</summary>
+    private IReadOnlyList<BoardObject> With(IReadOnlyList<BoardObject> changedObjects)
+    {
         var changedById = changedObjects.ToDictionary(boardObject => boardObject.Id);
-        Board.Commit([.. Board.Objects.Select(boardObject => changedById.GetValueOrDefault(boardObject.Id, boardObject))], coalesceKey);
+        return [.. Board.Objects.Select(boardObject => changedById.GetValueOrDefault(boardObject.Id, boardObject))];
     }
 
     private void SelectOnly(IEnumerable<BoardObject> boardObjects)
@@ -302,11 +325,24 @@ public sealed class SelectionCommands
 
     private void RotateSelection(float radians)
     {
+        if (CanRotate is false)
+        {
+            return;
+        }
+
         var rotatedObjects = SelectionRotation.Rotate(_session.SelectedObjects(), radians);
         if (InsideWorkspaceOrSay(rotatedObjects, PastTheEdge, NoticeSeverity.Warning))
         {
             ReplaceSelected(rotatedObjects);
         }
+    }
+
+    /// <summary>What Align and Distribute count, in pick order: every selected object or group but one that is all attached lines.</summary>
+    private List<Guid> AlignableIds()
+    {
+        var grouping = Board.Grouping;
+        var attachedIds = Board.Objects.OfType<LinkObject>().Where(link => link.IsAttached).Select(link => link.Id).ToHashSet();
+        return [.. Selection.Where(id => grouping.ObjectIdsIn(id).All(attachedIds.Contains) is false)];
     }
 
     /// <summary>
@@ -315,15 +351,43 @@ public sealed class SelectionCommands
     /// </summary>
     private (Bounds Target, IReadOnlyList<IReadOnlyList<BoardObject>> MovingPicks)? PlanAlign()
     {
-        var grouping = Board.Grouping;
-        if (Selection.Count > 1 && Selection.ReferenceId is { } referenceId)
+        var alignableIds = AlignableIds();
+        if (alignableIds is [var referenceId, _, ..])
         {
-            return Board.BoundsOf(ObjectsIn(grouping.ObjectIdsIn(referenceId))) is { } target
-                ? (target, [.. Selection.Where(id => id != referenceId).Select(id => ObjectsIn(grouping.ObjectIdsIn(id)))])
-                : null;
+            return Board.BoundsOf(ObjectsOf(referenceId)) is { } target ? (target, [.. alignableIds.Skip(1).Select(ObjectsOf)]) : null;
         }
 
-        return Selection.Count == 1 && Board.BoundsOf(Unselected()) is { } around ? (around, [_session.SelectedObjects()]) : null;
+        if (alignableIds is not [var onlyId])
+        {
+            return null;
+        }
+
+        var onlyObjects = ObjectsOf(onlyId);
+        return Board.BoundsOf(AllBut(onlyObjects)) is { } around ? (around, [onlyObjects]) : null;
+    }
+
+    /// <summary>The board without these objects and the lines attached to them, which would move when they do.</summary>
+    private IEnumerable<BoardObject> AllBut(IReadOnlyList<BoardObject> movingObjects)
+    {
+        var movingIds = movingObjects.Select(boardObject => boardObject.Id).ToHashSet();
+        return Board.Objects.Except(movingObjects).Where(boardObject => boardObject is not LinkObject link || IsAttachedToAny(link, movingIds) is false);
+    }
+
+    private IReadOnlyList<BoardObject> ObjectsOf(Guid pickedId) => ObjectsIn(Board.Grouping.ObjectIdsIn(pickedId));
+
+    /// <summary>
+    /// The selected objects that Ctrl+Up changes, as it leaves them. The lines are pointed after the rest stand, from where
+    /// their anchors are by then.
+    /// </summary>
+    private List<BoardObject> StoodUpright()
+    {
+        List<BoardObject> stoodObjects = [.. _session.SelectedObjects()
+            .Where(boardObject => boardObject is not LineObject && SelectionRotation.Direction(boardObject) != 0f)
+            .Select(boardObject => boardObject.Upright())];
+        var pointedLines = Following.Apply(With(stoodObjects)).OfType<LineObject>()
+            .Where(line => _session.IsSelected(line) && line.IsAttachedAtBothEnds is false && SelectionRotation.Direction(line) != 0f)
+            .Select(line => line.Upright());
+        return [.. stoodObjects, .. pointedLines];
     }
 
     private IReadOnlyList<BoardObject> ObjectsIn(IReadOnlyList<Guid> objectIds) => [.. Board.Objects.Where(boardObject => objectIds.Contains(boardObject.Id))];

@@ -108,7 +108,7 @@ public sealed class ClipboardCommands
     /// <returns>A task that completes when the picture is on the clipboard, or the copy has failed.</returns>
     public Task CopyAsPictureAsync() => NoticeOnFailure.RunAsync(Notifier, _log, "Could not copy the picture: ", NoticeSeverity.Warning, async () =>
     {
-        _session.TextEdit.Commit();
+        _session.CommitPending();
         var selectedObjects = _session.SelectedObjects();
         var objects = PictureLayout.ObjectsToCopy(selectedObjects, Board.Objects);
         if (Board.BoundsOf(objects) is not { } box)

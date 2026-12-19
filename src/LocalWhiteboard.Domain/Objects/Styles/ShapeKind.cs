@@ -20,4 +20,10 @@ public enum ShapeKind
 
     /// <summary>A straight line with a head at its second end.</summary>
     Arrow,
+
+    /// <summary>A path of straight segments between its two ends, through its nodes.</summary>
+    MultiLine,
+
+    /// <summary>A multi-line with a head at its second end.</summary>
+    MultiArrow,
 }

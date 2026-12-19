@@ -33,7 +33,7 @@ public sealed class UprightTests
     {
         var slanted = Line(10, 20, 90, 80);
 
-        var upright = (ShapeObject)slanted.Upright();
+        var upright = (LineObject)slanted.Upright();
 
         Assert.Equal(((0f, 50f), (100f, 50f)), upright.Ends());
         Assert.Equal(0f, upright.Angle);
@@ -43,9 +43,9 @@ public sealed class UprightTests
     [Fact]
     public void A_rotated_arrow_goes_horizontal_through_its_middle_pointing_right()
     {
-        var rotated = new ShapeObject(ShapeKind.Arrow, new ShapeCorners(0, 0, 100, 0), _outlined).Rotated((50, 0), 1f);
+        var rotated = new LineObject(ShapeKind.Arrow, new ShapeCorners(0, 0, 100, 0), _outlined).Rotated((50, 0), 1f);
 
-        var upright = (ShapeObject)rotated.Upright();
+        var upright = (LineObject)rotated.Upright();
 
         var (start, end) = upright.Ends();
         Near.Point((0, 0), start);
@@ -56,7 +56,7 @@ public sealed class UprightTests
     [Fact]
     public void A_line_pointing_left_turns_round_to_point_right()
     {
-        var upright = (ShapeObject)Line(100, 0, 0, 0).Upright();
+        var upright = (LineObject)Line(100, 0, 0, 0).Upright();
 
         Assert.Equal(((0f, 0f), (100f, 0f)), upright.Ends());
     }
@@ -69,5 +69,5 @@ public sealed class UprightTests
         Assert.Equal(0f, SelectionRotation.Direction(upright));
     }
 
-    private static ShapeObject Line(float x1, float y1, float x2, float y2) => new(ShapeKind.Line, new ShapeCorners(x1, y1, x2, y2), _outlined);
+    private static LineObject Line(float x1, float y1, float x2, float y2) => new(ShapeKind.Line, new ShapeCorners(x1, y1, x2, y2), _outlined);
 }

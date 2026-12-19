@@ -6,6 +6,9 @@ public static class BoardFile
     /// <summary>The value of the <c>format</c> key. A file with any other value is refused.</summary>
     public const string FormatName = "local-whiteboard";
 
+    /// <summary>The newest value of the <c>version</c> key that the app understands; a higher one is from a newer version.</summary>
+    public const int NewestVersion = 2;
+
     /// <summary>The value of the <c>appUrl</c> key: where someone who finds a board file can get the app.</summary>
     public const string AppUrl = "https://github.com/jayftee/LocalWhiteboard";
 

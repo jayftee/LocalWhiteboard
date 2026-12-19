@@ -111,7 +111,7 @@ public sealed class RotationShortcutTests : IDisposable
     [Fact]
     public void Setting_the_angle_to_0_twice_adds_only_one_undo_step()
     {
-        PutAndSelect(Line(ShapeKind.Line, 300, 0, 380, 60));
+        PutAndSelect(Line(ShapeKind.Line, 300, 0, 380, 60), Boxes.Filled(100, 100, 100, 50));
 
         _harness.Session.Commands.SetAngleToZero();
         _harness.Session.Commands.SetAngleToZero();
@@ -162,12 +162,12 @@ public sealed class RotationShortcutTests : IDisposable
         Assert.Equal([box], _harness.Session.Board.Objects);
     }
 
-    private static ShapeObject Line(ShapeKind kind, float x1, float y1, float x2, float y2) =>
+    private static LineObject Line(ShapeKind kind, float x1, float y1, float x2, float y2) =>
         new(kind, new ShapeCorners(x1, y1, x2, y2), new ShapeAppearance(TestColors.Red, 2, Fill: false));
 
     private static void AssertPointsRight(BoardObject boardObject, (float X, float Y) start, (float X, float Y) end)
     {
-        var ends = Assert.IsType<ShapeObject>(boardObject).Ends();
+        var ends = Assert.IsType<LineObject>(boardObject).Ends();
         Near.Point(start, ends.Start);
         Near.Point(end, ends.End);
     }

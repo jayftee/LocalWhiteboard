@@ -28,8 +28,8 @@ public static class SelectionRotation
     public static float Snapped(float radians) => MathF.Round(radians / SnapStep) * SnapStep;
 
     /// <summary>
-    /// The rotation to apply when Shift is held. One object ends up facing a multiple of 15 degrees, by its
-    /// <see cref="Direction"/>; several objects are rotated by a multiple of 15 degrees together.
+    /// The rotation to apply when Shift is held. One object ends up at a multiple of 15 degrees; several objects are rotated
+    /// by a multiple of 15 degrees together.
     /// </summary>
     /// <param name="originals">The selection as it was when the rotation started.</param>
     /// <param name="delta">The rotation the pointer asks for.</param>
@@ -42,8 +42,8 @@ public static class SelectionRotation
             return Snapped(delta);
         }
 
-        var direction = Direction(originals[0]);
-        return GeometryMath.NormalizeAngle(Snapped(direction + delta) - direction);
+        var angle = originals[0].Angle;
+        return GeometryMath.NormalizeAngle(Snapped(angle + delta) - angle);
     }
 
     /// <summary>Which way an object points: its angle, or for a line or arrow, which is stored straight, the way from its start to its end.</summary>
@@ -52,7 +52,7 @@ public static class SelectionRotation
     public static float Direction(BoardObject boardObject)
     {
         ArgumentNullException.ThrowIfNull(boardObject);
-        if (boardObject is not ShapeObject { IsLinear: true } line)
+        if (boardObject is not LineObject line)
         {
             return boardObject.Angle;
         }

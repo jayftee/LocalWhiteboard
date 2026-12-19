@@ -14,6 +14,8 @@ public sealed class SelectionBoxTests
 
     public static TheoryData<string> Kinds => Specimens.Names;
 
+    public static TheoryData<string> AngledKinds => [.. Specimens.AngledKinds];
+
     public static TheoryData<string, float> KindsAtAngles()
     {
         var data = new TheoryData<string, float>();
@@ -70,7 +72,7 @@ public sealed class SelectionBoxTests
     }
 
     [Theory]
-    [MemberData(nameof(Kinds))]
+    [MemberData(nameof(AngledKinds))]
     public void The_corner_points_of_a_rotated_box_are_the_corners_of_the_objects_outline(string kind)
     {
         var rotated = Specimens.Make(kind, 0.9f);
@@ -178,14 +180,14 @@ public sealed class SelectionBoxTests
     public void A_proportional_drag_keeps_the_shape_of_a_picture_whichever_way_the_pointer_goes(float angle)
     {
         var picture = new PictureObject("a", new Bounds(0, 0, 100, 60), null, angle);
-        var anchor = HandleResize.FrameCorner(picture, (0, 0));
-        var far = GeometryMath.Rotate((anchor.X + 400, anchor.Y + 70), anchor, angle);
+        var opposite = HandleResize.FrameCorner(picture, (0, 0));
+        var far = GeometryMath.Rotate((opposite.X + 400, opposite.Y + 70), opposite, angle);
 
         var after = HandleResize.Resize(picture, Handle.BottomRight, (0f, 0f), far, Proportion.Kept);
 
         Near.Equal(100f / 60f, after.Frame.Width / after.Frame.Height);
         Near.Equal(400f, after.Frame.Width);
-        Near.Point(anchor, HandleResize.FrameCorner(after, (0, 0)));
+        Near.Point(opposite, HandleResize.FrameCorner(after, (0, 0)));
     }
 
     [Fact]

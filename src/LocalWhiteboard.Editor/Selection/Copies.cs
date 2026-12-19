@@ -16,14 +16,17 @@ internal sealed record Copies(IReadOnlyList<BoardObject> Objects, IReadOnlyList<
     public static Copies Of(IReadOnlyList<BoardObject> objects, Grouping grouping) =>
         new(objects, grouping.Within(objects.Select(boardObject => boardObject.Id).ToHashSet()));
 
-    /// <summary>New copies, moved, every object and group with a new id, and each group holding the new members.</summary>
+    /// <summary>
+    /// New copies, moved, every object and group with a new id, each group holding the new members, and each line attached
+    /// to the copies of the objects it was attached to; an end whose object is not among these is free.
+    /// </summary>
     /// <param name="move">How the copies are moved.</param>
     /// <returns>The new copies.</returns>
     public Copies Renewed(Affine move)
     {
         var newIds = Objects.Select(boardObject => boardObject.Id).Concat(Groups.Select(group => group.Id)).ToDictionary(id => id, _ => Guid.NewGuid());
         return new(
-            [.. Objects.Select(boardObject => boardObject.Transformed(move, newIds[boardObject.Id]))],
+            [.. Objects.Select(boardObject => Copy(boardObject, move, newIds))],
             [.. Groups.Select(group => new Group(newIds[group.Id], [.. group.MemberIds.Select(memberId => newIds[memberId])]))]);
     }
 
@@ -35,4 +38,10 @@ internal sealed record Copies(IReadOnlyList<BoardObject> Objects, IReadOnlyList<
     /// <param name="move">How they are moved.</param>
     /// <returns>The moved copies.</returns>
     public Copies Moved(Affine move) => this with { Objects = [.. Objects.Select(boardObject => boardObject.Transformed(move))] };
+
+    private static BoardObject Copy(BoardObject original, Affine move, Dictionary<Guid, Guid> newIds)
+    {
+        var copy = original.Transformed(move, newIds[original.Id]);
+        return original is LinkObject link ? ((LinkObject)copy).WithAttachments(link.Attachments.AmongCopies(newIds)) : copy;
+    }
 }

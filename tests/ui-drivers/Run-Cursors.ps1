@@ -34,23 +34,23 @@ try {
     $empty = W 700 450
 
     "--- the tools, with the pointer on empty board ---"
-    $tools = [ordered]@{ Select = @(125, 'Arrow'); Lasso = @(170, 'Cross'); Pan = @(215, 'Hand'); Pen = @(258, 'Cross'); Pencil = @(302, 'Cross'); Marker = @(347, 'Cross'); Eraser = @(392, 'Cross'); Text = @(436, 'IBeam'); Note = @(480, 'Cross'); Image = @(524, 'Cross') }
+    $tools = [ordered]@{ Select = @(99, 'Arrow'); Lasso = @(144, 'Cross'); Pan = @(189, 'Hand'); Pen = @(232, 'Cross'); Pencil = @(276, 'Cross'); Marker = @(321, 'Cross'); Eraser = @(366, 'Cross'); Text = @(410, 'IBeam'); Note = @(454, 'Cross'); Image = @(498, 'Cross') }
     foreach ($name in $tools.Keys) {
         Click-At 50 $tools[$name][0]
         Check "tool $name" $empty[0] $empty[1] $tools[$name][1]
     }
-    Click-At 36 662                                                    # the rectangle button under Shapes
+    Click-At 36 636                                                    # the rectangle button under Shapes
     Check 'tool Shapes (rectangle)' $empty[0] $empty[1] 'Cross'
 
     "--- Space held turns any tool into the hand ---"
-    Click-At 50 258                                                    # the pen
+    Click-At 50 232                                                    # the pen
     Key-Down 0x20
     Check 'pen with Space held' $empty[0] $empty[1] 'Hand'
     Key-Up 0x20
     Check 'pen after Space is let go' $empty[0] $empty[1] 'Cross'
 
     "--- Select tool: an object, then its eight handles and the round handle ---"
-    Click-At 50 125
+    Click-At 50 99
     $ellipse = W 525 140
     Check 'over an unselected object' $ellipse[0] $ellipse[1] 'Arrow'
     $c = W 200 150; Click-At $c[0] $c[1]                               # select the rectangle
@@ -79,11 +79,11 @@ try {
     Release
 
     "--- the Pan tool while panning ---"
-    Click-At 50 215
+    Click-At 50 189
     Press-At $empty[0] $empty[1]; Move-To ($empty[0] + 25) ($empty[1] + 5); Start-Sleep -Milliseconds 250
     CheckNow 'while panning' 'SizeAll'
     Release
-    Click-At 50 125
+    Click-At 50 99
 }
 finally { Stop-App }
 

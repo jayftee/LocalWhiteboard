@@ -35,19 +35,19 @@ public static class GridSnap
 
     /// <summary>
     /// Where the dragged handle goes: on the grid along the directions that handle controls (a corner both ways, a side handle
-    /// across its side only). Along a direction where snapping would put it on its anchor, squashing the object flat, it is left
+    /// across its side only). Along a direction where snapping would put it on the opposite shape handle, squashing the object flat, it is left
     /// where it is.
     /// </summary>
     /// <param name="handle">The handle being dragged.</param>
     /// <param name="point">Where the pointer has taken the handle.</param>
-    /// <param name="anchor">The anchor of the resize.</param>
+    /// <param name="opposite">The opposite shape handle, which stays put.</param>
     /// <returns>Where the handle goes.</returns>
-    public static (float X, float Y) HandlePoint(Handle handle, (float X, float Y) point, (float X, float Y) anchor)
+    public static (float X, float Y) HandlePoint(Handle handle, (float X, float Y) point, (float X, float Y) opposite)
     {
         var (fractionX, fractionY) = HandleLayout.Fractions(handle);
         return (
-            fractionX == 0.5f ? point.X : AwayFromAnchor(point.X, anchor.X),
-            fractionY == 0.5f ? point.Y : AwayFromAnchor(point.Y, anchor.Y));
+            fractionX == 0.5f ? point.X : AwayFromOpposite(point.X, opposite.X),
+            fractionY == 0.5f ? point.Y : AwayFromOpposite(point.Y, opposite.Y));
     }
 
     /// <summary>
@@ -69,9 +69,9 @@ public static class GridSnap
         return total ?? default;
     }
 
-    private static float AwayFromAnchor(float value, float anchor)
+    private static float AwayFromOpposite(float value, float opposite)
     {
         var snapped = To(value);
-        return MathF.Abs(snapped - anchor) >= 1f ? snapped : value;
+        return MathF.Abs(snapped - opposite) >= 1f ? snapped : value;
     }
 }

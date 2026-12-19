@@ -1,5 +1,6 @@
 using LocalWhiteboard.Domain.Document;
 using LocalWhiteboard.Domain.Objects;
+using LocalWhiteboard.Domain.Objects.Styles;
 using LocalWhiteboard.Domain.Tests.Support;
 
 namespace LocalWhiteboard.Domain.Tests.Document;
@@ -17,6 +18,7 @@ public sealed class BoardLimitsTests
         Assert.Equal(50_000, BoardLimits.MaxObjects);
         Assert.Equal(4_000_000, BoardLimits.MaxPoints);
         Assert.Equal(50_000, BoardLimits.MaxPointsPerStroke);
+        Assert.Equal(100, BoardLimits.MaxNodesBetweenEnds);
         Assert.Equal(128L * 1024 * 1024, BoardLimits.MaxPictureBytes);
         Assert.Equal(32L * 1024 * 1024, BoardLimits.MaxSinglePictureBytes);
         Assert.Equal(400L * 1024 * 1024, BoardLimits.MaxFileBytes);
@@ -101,6 +103,20 @@ public sealed class BoardLimitsTests
         var usage = BoardUsage.Of(objects);
 
         Assert.Equal(new BoardUsage(4, 10), usage);
+    }
+
+    [Fact]
+    public void A_multi_line_from_a_file_with_too_many_nodes_can_be_reshaped_but_not_given_more()
+    {
+        var overfull = WithNodesBetween(150);
+        var (board, messages) = FullBoardWith([overfull]);
+        Assert.Equal(50, board.Usage.SurplusNodes);
+
+        Assert.True(board.Commit([overfull.WithNodeMoved(1, (1, 5))]));
+        Assert.Empty(messages);
+
+        Assert.False(board.Commit([overfull.WithNodeAdded(1, (1, 5))]));
+        Assert.Single(messages);
     }
 
     [Fact]
@@ -233,4 +249,10 @@ public sealed class BoardLimitsTests
         board.LimitReached += (_, reached) => messages.Add(reached.Message);
         return (board, messages);
     }
+
+    private static MultiLineObject WithNodesBetween(int count) => new(
+        ShapeKind.MultiLine,
+        new ShapeCorners(0, 0, 1000, 0),
+        [.. Enumerable.Range(1, count).Select(step => (X: (float)step, Y: 0f))],
+        new ShapeAppearance(TestColors.Red, 4f, Fill: false));
 }

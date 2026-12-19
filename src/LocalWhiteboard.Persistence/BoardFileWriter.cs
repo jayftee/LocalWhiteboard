@@ -44,7 +44,7 @@ public static class BoardFileWriter
         using var writer = new Utf8JsonWriter(output, Options);
         writer.WriteStartObject();
         writer.WriteString("format", BoardFile.FormatName);
-        writer.WriteNumber("version", 1);
+        writer.WriteNumber("version", VersionFor(document));
         writer.WriteString("appUrl", BoardFile.AppUrl);
         var assetIds = WriteObjects(writer, document.Objects);
         WriteGroups(writer, document.Grouping);
@@ -63,6 +63,12 @@ public static class BoardFileWriter
             writer.Flush();
         }
     }
+
+    /// <summary>The oldest version that holds everything on the board.</summary>
+    private static int VersionFor(BoardDocument document) => document.Objects.Any(NeedsVersion2) ? 2 : 1;
+
+    private static bool NeedsVersion2(BoardObject boardObject) =>
+        boardObject is MultiLineObject or LinkObject { IsAttached: true };
 
     private static List<string> WriteObjects(Utf8JsonWriter writer, IReadOnlyList<BoardObject> objects)
     {
@@ -147,6 +153,11 @@ public static class BoardFileWriter
         if (document.Unsaved is { } unsaved)
         {
             writer.WriteBoolean("unsaved", unsaved);
+        }
+
+        if (document.SavedByNewerVersion)
+        {
+            writer.WriteBoolean("newerVersion", true);
         }
     }
 }

@@ -40,25 +40,25 @@ public static class HandleResize
     /// <returns>The resized copy.</returns>
     public static BoardObject Resize(BoardObject original, Handle handle, (float X, float Y) grab, (float X, float Y) dragged, Proportion proportion)
     {
-        var anchor = FrameCorner(original, HandleLayout.OppositeFractions(handle));
+        var opposite = FrameCorner(original, HandleLayout.OppositeFractions(handle));
         var place = (X: dragged.X - grab.X, Y: dragged.Y - grab.Y);
         var frame = original.Frame;
         if (proportion == Proportion.Kept && HandleLayout.IsCorner(handle) && frame.Width > 0 && frame.Height > 0)
         {
-            place = ProportionalPlace(original, anchor, place);
+            place = ProportionalPlace(original, opposite, place);
         }
 
-        return original.Resized(anchor, place, HandleLayout.Kept(handle));
+        return original.Resized(opposite, place, HandleLayout.Kept(handle));
     }
 
-    private static (float X, float Y) ProportionalPlace(BoardObject original, (float X, float Y) anchor, (float X, float Y) place)
+    private static (float X, float Y) ProportionalPlace(BoardObject original, (float X, float Y) opposite, (float X, float Y) place)
     {
         var frame = original.Frame;
-        var (localX, localY) = GeometryMath.Rotate(place, anchor, -original.Angle);
-        float dx = localX - anchor.X, dy = localY - anchor.Y;
+        var (localX, localY) = GeometryMath.Rotate(place, opposite, -original.Angle);
+        float dx = localX - opposite.X, dy = localY - opposite.Y;
         var scale = MathF.Max(MathF.Abs(dx) / frame.Width, MathF.Abs(dy) / frame.Height);
-        var kept = (anchor.X + (Sign(dx) * scale * frame.Width), anchor.Y + (Sign(dy) * scale * frame.Height));
-        return GeometryMath.Rotate(kept, anchor, original.Angle);
+        var kept = (opposite.X + (Sign(dx) * scale * frame.Width), opposite.Y + (Sign(dy) * scale * frame.Height));
+        return GeometryMath.Rotate(kept, opposite, original.Angle);
     }
 
     private static float Sign(float value) => value < 0 ? -1 : 1;

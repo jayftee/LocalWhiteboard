@@ -33,7 +33,7 @@ function Distribute([string]$direction) { Press-Named 'Distribute'; Start-Sleep 
 try {
     Start-App -Exe $exe -BoardFile "$s\drive.localwhiteboard" -DataFolder $data | Out-Null
     Save-Capture "$s\d_origin.png"; $script:origin = Find-Pixel "$s\d_origin.png" 255 0 255
-    Click-At 50 125
+    Click-At 50 99
 
     "--- greyed out until three are picked ---"
     Pick @(@(20, 20), @(200, 150))

@@ -64,7 +64,8 @@ public sealed class Board
     /// <summary>
     /// Records the objects as the new snapshot, unless that would grow the board past a limit: then nothing changes and
     /// <see cref="LimitReached"/> says why. Removing things is always allowed. Consecutive commits under the same key (a
-    /// slider drag, arrow-key nudging) replace one history step instead of adding a step each.
+    /// slider drag, arrow-key nudging) replace one history step instead of adding a step each. Attached ends follow their
+    /// objects as part of the same change.
     /// </summary>
     /// <param name="next">The objects the board is to hold.</param>
     /// <param name="coalesceKey">The kind of change, to coalesce a run of them into one step, or null.</param>
@@ -192,13 +193,14 @@ public sealed class Board
                 BoardLimits.MaxPoints);
         }
 
-        return null;
+        return next.SurplusNodes > current.SurplusNodes ? BoardLimits.TooManyNodes : null;
     }
 
     private static HashSet<string> AssetIdsIn(IReadOnlyList<BoardObject> objects) => [.. objects.OfType<PictureObject>().Select(picture => picture.AssetId)];
 
     private bool Record(IReadOnlyList<BoardObject> next, Grouping grouping, string? coalesceKey)
     {
+        next = Following.Apply(next);
         var usage = BoardUsage.Of(next);
         var refusal = GrowthRefusal(Usage, usage);
         if (refusal is not null)

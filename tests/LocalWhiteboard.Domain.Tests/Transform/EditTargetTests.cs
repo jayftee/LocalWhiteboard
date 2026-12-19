@@ -76,7 +76,7 @@ public sealed class EditTargetTests
         [
             new StrokeObject(new StrokeAppearance(StrokeTool.Pen, TestColors.Red, 6, PressureSensitive: false), [new PenPoint(0, 0, .5f), new PenPoint(100, 0, .5f)]),
             new PictureObject("a", new Bounds(200, 0, 50, 50)),
-            new ShapeObject(ShapeKind.Line, new ShapeCorners(300, 0, 400, 0), new ShapeAppearance(TestColors.Red, 4, Fill: false)),
+            new LineObject(ShapeKind.Line, new ShapeCorners(300, 0, 400, 0), new ShapeAppearance(TestColors.Red, 4, Fill: false)),
         ];
 
         Assert.Null(EditTarget.At(objects, (50, 0), 4));

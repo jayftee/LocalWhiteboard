@@ -36,11 +36,11 @@ public sealed class SideHandleResizeTests
     public void A_side_handle_on_a_rotated_object_moves_that_side_along_the_objects_own_axis()
     {
         var rotated = Rectangle(QuarterRotation);
-        var anchor = Specimens.FrameCorner(rotated, (0.5f, 1f));
+        var opposite = Specimens.FrameCorner(rotated, (0.5f, 1f));
 
-        var taller = (ShapeObject)rotated.Resized(anchor, (105, 25), KeptDimension.Width);
+        var taller = (ShapeObject)rotated.Resized(opposite, (105, 25), KeptDimension.Width);
 
-        Near.Point((25, 25), anchor);
+        Near.Point((25, 25), opposite);
         Near.Box(new Bounds(15, -15, 100, 80), taller.Frame);
         Near.Equal(QuarterRotation, taller.Angle);
         Near.Point((65, 25), taller.Middle);
@@ -74,9 +74,9 @@ public sealed class SideHandleResizeTests
     {
         var stroke = (StrokeObject)Specimens.Make("stroke");
         var frame = stroke.Frame;
-        var anchor = Specimens.FrameCorner(stroke, (0.5f, 1f));
+        var opposite = Specimens.FrameCorner(stroke, (0.5f, 1f));
 
-        var taller = (StrokeObject)stroke.Resized(anchor, (999, anchor.Y - (2 * frame.Height)), KeptDimension.Width);
+        var taller = (StrokeObject)stroke.Resized(opposite, (999, opposite.Y - (2 * frame.Height)), KeptDimension.Width);
 
         Near.Equal(frame.Width, taller.Frame.Width);
         Near.Equal(frame.Height * 2, taller.Frame.Height);
@@ -108,7 +108,7 @@ public sealed class SideHandleResizeTests
     [Fact]
     public void A_vertical_line_has_no_width_and_cannot_change_it()
     {
-        var line = new ShapeObject(ShapeKind.Line, new ShapeCorners(50, 0, 50, 300), new ShapeAppearance(TestColors.Red, 4, Fill: false));
+        var line = new LineObject(ShapeKind.Line, new ShapeCorners(50, 0, 50, 300), new ShapeAppearance(TestColors.Red, 4, Fill: false));
 
         Assert.True(line.HasNoWidth);
         Assert.False(line.CanChangeWidth);

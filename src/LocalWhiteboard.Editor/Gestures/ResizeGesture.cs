@@ -103,8 +103,8 @@ internal sealed class ResizeGesture : IGesture
     {
         if (_session.SnapToGrid)
         {
-            var (anchorX, anchorY) = HandleLayout.OppositeFractions(Handle);
-            pointer = Snapped(pointer, (_uprightBox.X + (_uprightBox.Width * anchorX), _uprightBox.Y + (_uprightBox.Height * anchorY)));
+            var (fractionX, fractionY) = HandleLayout.OppositeFractions(Handle);
+            pointer = Snapped(pointer, (_uprightBox.X + (_uprightBox.Width * fractionX), _uprightBox.Y + (_uprightBox.Height * fractionY)));
         }
 
         var scaling = GroupResize.Scale(_uprightBox, Handle, _grab, pointer, proportion);
@@ -113,9 +113,9 @@ internal sealed class ResizeGesture : IGesture
     }
 
     /// <summary>The pointer moved so that the handle itself, a grab offset away from it, lands on the grid.</summary>
-    private (float X, float Y) Snapped((float X, float Y) pointer, (float X, float Y) anchor)
+    private (float X, float Y) Snapped((float X, float Y) pointer, (float X, float Y) opposite)
     {
-        var (handleX, handleY) = GridSnap.HandlePoint(Handle, (pointer.X - _grab.X, pointer.Y - _grab.Y), anchor);
+        var (handleX, handleY) = GridSnap.HandlePoint(Handle, (pointer.X - _grab.X, pointer.Y - _grab.Y), opposite);
         return (handleX + _grab.X, handleY + _grab.Y);
     }
 }

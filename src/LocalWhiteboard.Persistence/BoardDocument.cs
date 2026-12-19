@@ -26,6 +26,9 @@ public sealed record BoardDocument(IReadOnlyList<BoardObject> Objects, IReadOnly
     /// <summary>Gets, in the autosave only, whether the board has changes that are not in <see cref="SourceFile"/>; null when unknown.</summary>
     public bool? Unsaved { get; init; }
 
+    /// <summary>Gets a value indicating whether a newer version of the app saved the board, so what was read may not be all of it.</summary>
+    public bool SavedByNewerVersion { get; init; }
+
     /// <summary>
     /// Gets how many entries in the file were damaged or unknown, and left out when it was opened: objects, and groups that
     /// were damaged or did not hold up.

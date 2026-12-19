@@ -24,7 +24,7 @@ public static class HandleLayout
         _ => (0f, 0.5f),
     };
 
-    /// <summary>The anchor of a resize by this handle, as fractions of the box: the opposite corner, or the middle of the opposite side.</summary>
+    /// <summary>The opposite shape handle of a resize by this handle, as fractions of the box: the opposite corner, or the middle of the opposite side.</summary>
     /// <param name="handle">The handle.</param>
     /// <returns>The fractions.</returns>
     public static (float X, float Y) OppositeFractions(Handle handle)

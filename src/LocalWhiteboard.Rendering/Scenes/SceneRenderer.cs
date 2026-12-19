@@ -9,8 +9,8 @@ namespace LocalWhiteboard.Rendering.Scenes;
 
 /// <summary>
 /// Draws one frame of the canvas from a scene, in this order: the background pattern, the shade beyond the workspace edge, the
-/// objects in view, the object being made, the ruler, the selection and its handles, the lasso, the marquee, and the eraser
-/// ring on top.
+/// objects in view, the object being made, the ruler, the selection and its handles, the anchors, the lasso, the marquee, and
+/// the eraser ring on top.
 /// </summary>
 public sealed class SceneRenderer : IDisposable
 {
@@ -54,6 +54,14 @@ public sealed class SceneRenderer : IDisposable
         _overlays.Dispose();
     }
 
+    private static void DrawAnchors(CanvasDrawingSession session, Scene scene, float zoom)
+    {
+        if (scene.Anchors is { } anchors)
+        {
+            OverlayRenderer.DrawAnchors(session, anchors, zoom);
+        }
+    }
+
     private void DrawFrame(CanvasDrawingSession session, Scene scene)
     {
         var zoom = scene.View.Scale;
@@ -93,6 +101,7 @@ public sealed class SceneRenderer : IDisposable
         }
 
         _overlays.DrawSelection(session, scene);
+        DrawAnchors(session, scene, zoom);
         DrawDraggedOut(session, scene, zoom);
     }
 

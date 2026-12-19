@@ -17,6 +17,9 @@ public static class BoardLimits
     /// <summary>The most points in one unbroken stroke.</summary>
     public const int MaxPointsPerStroke = 50_000;
 
+    /// <summary>The most nodes a multi-line holds between its two ends.</summary>
+    public const int MaxNodesBetweenEnds = 100;
+
     /// <summary>The most encoded bytes of all pictures on the board together.</summary>
     public const long MaxPictureBytes = 128L * 1024 * 1024;
 
@@ -27,6 +30,12 @@ public static class BoardLimits
     public const long MaxFileBytes = 400L * 1024 * 1024;
 
     private const long OneMegabyte = 1L << 20;
+
+    /// <summary>Gets why a node past the most is refused, in plain words.</summary>
+    public static string TooManyNodes => string.Format(
+        CultureInfo.CurrentCulture,
+        "This line has as many nodes as it can hold ({0:N0} between its ends).",
+        MaxNodesBetweenEnds);
 
     /// <summary>A size in plain words: whole kilobytes below a megabyte, whole megabytes from there on.</summary>
     /// <param name="bytes">The size in bytes.</param>

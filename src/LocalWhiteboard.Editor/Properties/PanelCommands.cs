@@ -89,6 +89,11 @@ public sealed class PanelCommands
     /// <param name="kind">The kind of shape.</param>
     public void SetShapeKind(ShapeKind kind)
     {
+        if (kind != Settings.ShapeKind)
+        {
+            _session.Drawing.Finish();
+        }
+
         Settings.ShapeKind = kind;
         _session.SetTool(ShapeTool.Instance);
     }

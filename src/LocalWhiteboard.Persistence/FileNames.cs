@@ -1,3 +1,4 @@
+using LocalWhiteboard.Domain.Objects;
 using LocalWhiteboard.Domain.Objects.Styles;
 
 namespace LocalWhiteboard.Persistence;
@@ -13,6 +14,16 @@ internal static class FileNames
         (ShapeKind.Diamond, "diamond"),
         (ShapeKind.Line, "line"),
         (ShapeKind.Arrow, "arrow"),
+        (ShapeKind.MultiLine, "multiline"),
+        (ShapeKind.MultiArrow, "multiarrow"),
+    ];
+
+    private static readonly (AnchorSide Side, string Name)[] _anchorNames =
+    [
+        (AnchorSide.Top, "top"),
+        (AnchorSide.Right, "right"),
+        (AnchorSide.Bottom, "bottom"),
+        (AnchorSide.Left, "left"),
     ];
 
     /// <summary>The file's name for a shape kind.</summary>
@@ -25,6 +36,17 @@ internal static class FileNames
     /// <returns>The kind, or null for a name the file does not use.</returns>
     public static ShapeKind? ShapeKindNamed(string? name) =>
         _shapeNames.Where(entry => entry.Name == name).Select(entry => (ShapeKind?)entry.Kind).FirstOrDefault();
+
+    /// <summary>The file's name for an anchor.</summary>
+    /// <param name="side">The anchor.</param>
+    /// <returns><c>top</c>, <c>right</c>, <c>bottom</c> or <c>left</c>.</returns>
+    public static string Of(AnchorSide side) => _anchorNames.First(entry => entry.Side == side).Name;
+
+    /// <summary>The anchor a name in the file stands for.</summary>
+    /// <param name="name">The name, or null.</param>
+    /// <returns>The anchor, or null for a name the file does not use.</returns>
+    public static AnchorSide? AnchorSideNamed(string? name) =>
+        _anchorNames.Where(entry => entry.Name == name).Select(entry => (AnchorSide?)entry.Side).FirstOrDefault();
 
     /// <summary>The file's name for an ink tool.</summary>
     /// <param name="tool">The tool.</param>

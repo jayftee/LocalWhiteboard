@@ -17,6 +17,8 @@ internal sealed class OverlayRenderer : IDisposable
     private const float EraserRingPixels = 14f;
     private const float EraserLinePixels = 1.5f;
     private const float ReferenceLinePixels = 3f;
+    private const float AnchorPixels = 4f;
+    private const float HighlightedAnchorPixels = 7f;
     private static readonly Color _selectionBlue = Color.FromArgb(255, 0x25, 0x63, 0xeb);
     private static readonly Color _white = Color.FromArgb(255, 255, 255, 255);
     private static readonly Color _lassoFill = Color.FromArgb(28, 37, 99, 235);
@@ -24,6 +26,24 @@ internal sealed class OverlayRenderer : IDisposable
     private static readonly Color _eraserRing = Color.FromArgb(200, 70, 70, 70);
     private readonly CanvasStrokeStyle _dashed = new() { DashStyle = CanvasDashStyle.Dash };
     private readonly CanvasStrokeStyle _solid = new();
+
+    /// <summary>Draws the anchors as small rings, and those a start or end is on as larger filled dots.</summary>
+    /// <param name="session">The session, transformed from the board to the screen.</param>
+    /// <param name="marks">The anchors to show.</param>
+    /// <param name="zoom">The view's zoom.</param>
+    public static void DrawAnchors(CanvasDrawingSession session, AnchorMarks marks, float zoom)
+    {
+        foreach (var (across, down) in marks.ShownAnchors)
+        {
+            session.FillCircle(across, down, AnchorPixels / zoom, _white);
+            session.DrawCircle(across, down, AnchorPixels / zoom, _selectionBlue, 1.5f / zoom);
+        }
+
+        foreach (var (across, down) in marks.HighlightedAnchors)
+        {
+            session.FillCircle(across, down, HighlightedAnchorPixels / zoom, _selectionBlue);
+        }
+    }
 
     /// <summary>Draws the marquee being dragged out, filled faintly.</summary>
     /// <param name="session">The session, transformed from the board to the screen.</param>
@@ -43,7 +63,7 @@ internal sealed class OverlayRenderer : IDisposable
 
     /// <summary>
     /// Outlines each selected object, dashed, and the reference solid and heavier: a rotated one by its own rotated box. Each
-    /// selected group is outlined by its bounds, dashed. Then, when they show, the rotation handle on its stem above the box, and a square on each visible resize handle.
+    /// selected group is outlined by its bounds, dashed. Then, when they show, the rotation handle on its stem above a box that can rotate, and a square on each visible resize handle or line end.
     /// </summary>
     /// <param name="session">The session, transformed from the board to the screen.</param>
     /// <param name="scene">The scene, with its selected objects, reference, handles and zoom.</param>
@@ -113,17 +133,27 @@ internal sealed class OverlayRenderer : IDisposable
     {
         var line = 1f / zoom;
         var size = HandlePixels / zoom;
-        var (stemX, stemY) = box.RotateStemStart;
-        var (rotateX, rotateY) = box.RotateHandle(zoom);
-        session.DrawLine(stemX, stemY, rotateX, rotateY, _selectionBlue, line);
-        session.FillCircle(rotateX, rotateY, size * RotateHandleShare, _white);
-        session.DrawCircle(rotateX, rotateY, size * RotateHandleShare, _selectionBlue, line);
-        foreach (var handle in box.VisibleHandles(zoom))
+        if (box.CanRotate)
         {
-            var (across, down) = box.Point(handle);
+            DrawRotateHandle(session, box, zoom);
+        }
+
+        foreach (var (across, down) in box.HandlePlaces(zoom))
+        {
             session.FillRectangle(across - (size / 2), down - (size / 2), size, size, _white);
             session.DrawRectangle(across - (size / 2), down - (size / 2), size, size, _selectionBlue, line);
         }
+    }
+
+    private static void DrawRotateHandle(CanvasDrawingSession session, SelectionBox box, float zoom)
+    {
+        var line = 1f / zoom;
+        var radius = HandlePixels / zoom * RotateHandleShare;
+        var (stemX, stemY) = box.RotateStemStart;
+        var (rotateX, rotateY) = box.RotateHandle(zoom);
+        session.DrawLine(stemX, stemY, rotateX, rotateY, _selectionBlue, line);
+        session.FillCircle(rotateX, rotateY, radius, _white);
+        session.DrawCircle(rotateX, rotateY, radius, _selectionBlue, line);
     }
 
     private static void DrawOutline(CanvasDrawingSession session, BoardObject selected, float line, CanvasStrokeStyle style)

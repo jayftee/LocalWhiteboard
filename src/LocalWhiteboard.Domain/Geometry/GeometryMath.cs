@@ -3,6 +3,8 @@
 /// <summary>Distances, rotations and boxes on the board, where y points down.</summary>
 public static class GeometryMath
 {
+    private const float SameCut = 1e-5f;
+
     /// <summary>The length of the diagonal of a (dx, dy) step.</summary>
     /// <param name="dx">The step along x.</param>
     /// <param name="dy">The step along y.</param>
@@ -22,6 +24,45 @@ public static class GeometryMath
         var along = squaredLength > 0 ? (((point.X - start.X) * dx) + ((point.Y - start.Y) * dy)) / squaredLength : 0f;
         along = Math.Clamp(along, 0f, 1f);
         return Hypot(point.X - (start.X + (along * dx)), point.Y - (start.Y + (along * dy)));
+    }
+
+    /// <summary>Whether any part of a segment is in a box, its edges included.</summary>
+    /// <param name="start">One end of the segment.</param>
+    /// <param name="end">The other end of the segment.</param>
+    /// <param name="box">The box.</param>
+    /// <returns>True when the segment reaches the box.</returns>
+    public static bool SegmentTouches((float X, float Y) start, (float X, float Y) end, Bounds box)
+    {
+        float from = 0f, to = 1f;
+        return Narrow((start.X, end.X - start.X), (box.X, box.Right), ref from, ref to)
+            && Narrow((start.Y, end.Y - start.Y), (box.Y, box.Bottom), ref from, ref to);
+    }
+
+    /// <summary>
+    /// Whether any part of a segment is inside a polygon, by the even-odd rule: the segment is cut where it meets the edges, and
+    /// each piece is judged by its middle.
+    /// </summary>
+    /// <param name="start">One end of the segment.</param>
+    /// <param name="end">The other end of the segment.</param>
+    /// <param name="corners">The polygon's corners, in order around it.</param>
+    /// <returns>True when some of the segment is inside.</returns>
+    public static bool SegmentEnters((float X, float Y) start, (float X, float Y) end, IReadOnlyList<(float X, float Y)> corners)
+    {
+        ArgumentNullException.ThrowIfNull(corners);
+        var cuts = new List<float> { 0f, 1f };
+        for (int index = 0, previous = corners.Count - 1; index < corners.Count; previous = index++)
+        {
+            if (Meeting((start, end), (corners[previous], corners[index])) is { } along)
+            {
+                cuts.Add(along);
+            }
+        }
+
+        cuts.Sort();
+        return Enumerable.Range(1, cuts.Count - 1)
+            .Where(index => cuts[index] - cuts[index - 1] > SameCut)
+            .Select(index => (cuts[index - 1] + cuts[index]) / 2)
+            .Any(middle => PointInPolygon((start.X + (middle * (end.X - start.X)), start.Y + (middle * (end.Y - start.Y))), corners));
     }
 
     /// <summary>Whether a point is inside a polygon, which may be concave, by the even-odd rule.</summary>
@@ -143,5 +184,37 @@ public static class GeometryMath
         }
 
         return new Bounds(left, top, right - left, bottom - top);
+    }
+
+    /// <summary>How far along a segment an edge meets it, as a fraction of the segment, or null when they do not meet or are parallel.</summary>
+    private static float? Meeting(((float X, float Y) Start, (float X, float Y) End) segment, ((float X, float Y) Start, (float X, float Y) End) edge)
+    {
+        float runX = segment.End.X - segment.Start.X, runY = segment.End.Y - segment.Start.Y;
+        float edgeX = edge.End.X - edge.Start.X, edgeY = edge.End.Y - edge.Start.Y;
+        var spread = (runX * edgeY) - (runY * edgeX);
+        if (spread == 0f)
+        {
+            return null;
+        }
+
+        float toX = edge.Start.X - segment.Start.X, toY = edge.Start.Y - segment.Start.Y;
+        var along = ((toX * edgeY) - (toY * edgeX)) / spread;
+        var alongEdge = ((toX * runY) - (toY * runX)) / spread;
+        return along is >= 0f and <= 1f && alongEdge is >= -SameCut and <= 1f + SameCut ? along : null;
+    }
+
+    /// <summary>Narrows the stretch of a segment, as fractions of it, to what lies between two edges along one axis.</summary>
+    private static bool Narrow((float Start, float Step) axis, (float Low, float High) edges, ref float from, ref float to)
+    {
+        var (start, step) = axis;
+        if (step == 0f)
+        {
+            return start >= edges.Low && start <= edges.High;
+        }
+
+        float first = (edges.Low - start) / step, second = (edges.High - start) / step;
+        from = MathF.Max(from, MathF.Min(first, second));
+        to = MathF.Min(to, MathF.Max(first, second));
+        return from <= to;
     }
 }

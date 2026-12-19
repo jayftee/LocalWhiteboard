@@ -45,6 +45,17 @@ public sealed class TextEditSession
     public EditBox? Box => _target is { } target ? EditBoxLayout.For(target, _text, _session.Viewport.View.Scale) : null;
 
     /// <summary>
+    /// Gets the text or note being edited as it would be committed now, or null when no edit is open or the commit would
+    /// leave nothing, as for an emptied text.
+    /// </summary>
+    internal BoardObject? AsTyped => _target switch
+    {
+        TextObject words when string.IsNullOrWhiteSpace(_text) == false => words.WithText(_text),
+        NoteObject note => note.WithText(_text),
+        _ => null,
+    };
+
+    /// <summary>
     /// Gets a value indicating whether the text style buttons apply: while editing, with the Text or Note tool, or with Select or Lasso
     /// when a text or note is selected.
     /// </summary>
@@ -69,7 +80,7 @@ public sealed class TextEditSession
         if (IsOpen)
         {
             _text = text;
-            _session.RaiseEditBoxChanged();
+            _session.EditChanged();
         }
     }
 
@@ -98,14 +109,9 @@ public sealed class TextEditSession
         }
 
         var original = _original;
+        var updated = AsTyped;
         _target = null;
         _original = null;
-        BoardObject? updated = target switch
-        {
-            TextObject words when string.IsNullOrWhiteSpace(_text) == false => words.WithText(_text),
-            NoteObject note => note.WithText(_text),
-            _ => null,
-        };
 
         var board = _session.Board;
         if (original is null)
@@ -184,7 +190,7 @@ public sealed class TextEditSession
         {
             _target = target.WithTextStyle(next);
             _styleChanged = true;
-            _session.RaiseEditBoxChanged();
+            _session.EditChanged();
         }
         else if (ToolPicks)
         {

@@ -65,57 +65,68 @@ public sealed class HiddenHandlesTests
         Assert.Equal(Handle.Right, box.HandleAt(box.Point(Handle.Right), 1f, 11f));
     }
 
-    [Fact]
-    public void A_horizontal_line_shows_just_its_two_ends()
+    [Theory]
+    [InlineData(0f, 50f, 300f, 50f)]
+    [InlineData(50f, 0f, 50f, 300f)]
+    [InlineData(0f, 0f, 200f, 150f)]
+    public void A_line_has_a_handle_on_each_end_and_no_resize_handles_whatever_its_direction(float x1, float y1, float x2, float y2)
     {
-        var shown = Shown(Line(new ShapeCorners(0, 50, 300, 50)));
+        var box = SelectionBox.Of([Line(new ShapeCorners(x1, y1, x2, y2))])!.Value;
 
-        Assert.True(new HashSet<Handle> { Handle.Left, Handle.Right }.SetEquals(shown), string.Join(", ", shown));
+        Assert.Empty(box.VisibleHandles(1f));
+        Assert.Equal([(x1, y1), (x2, y2)], box.HandlePlaces(1f));
     }
 
     [Fact]
-    public void A_vertical_line_shows_just_its_two_ends()
+    public void A_rotated_lines_end_handles_are_where_its_ends_appear()
     {
-        var shown = Shown(Line(new ShapeCorners(50, 0, 50, 300)));
+        var rotated = Line(new ShapeCorners(100, 200, 300, 200)).Rotated((200, 200), MathF.PI / 2);
 
-        Assert.True(new HashSet<Handle> { Handle.Top, Handle.Bottom }.SetEquals(shown), string.Join(", ", shown));
+        var places = SelectionBox.Of([rotated])!.Value.HandlePlaces(1f);
+
+        Near.Point((200f, 100f), places[0]);
+        Near.Point((200f, 300f), places[1]);
+    }
+
+    [Fact]
+    public void An_arrow_has_end_handles_too()
+    {
+        var arrow = new LineObject(ShapeKind.Arrow, new ShapeCorners(0, 0, 200, 0), new ShapeAppearance(TestColors.Red, 4, Fill: false));
+
+        Assert.Equal([(0f, 0f), (200f, 0f)], SelectionBox.Of([arrow])!.Value.HandlePlaces(1f));
     }
 
     [Theory]
-    [InlineData(0.5f)]
-    [InlineData(4f)]
-    public void A_flat_line_keeps_its_two_end_handles_at_any_zoom_even_though_the_box_is_a_few_pixels_thin(float zoom)
-    {
-        Assert.Equal(2, Shown(Line(new ShapeCorners(0, 50, 300, 50)), zoom).Length);
-    }
-
-    [Fact]
-    public void A_diagonal_line_that_was_never_rotated_shows_all_eight_as_its_box_has_both_dimensions()
-    {
-        Assert.Equal(8, Shown(Line(new ShapeCorners(0, 0, 200, 150))).Length);
-    }
-
-    [Fact]
-    public void A_line_rotated_to_any_direction_is_stored_straight_and_shows_just_its_two_ends()
-    {
-        var rotated = Line(new ShapeCorners(0, 0, 200, 150)).Rotated((100, 75), 0.3f);
-
-        Assert.True(new HashSet<Handle> { Handle.Left, Handle.Right }.SetEquals(Shown(rotated)));
-    }
-
-    [Fact]
-    public void A_flat_stroke_and_an_arrow_are_the_same()
-    {
-        Assert.Equal(2, Shown(Specimens.Make("flat stroke")).Length);
-        Assert.Equal(2, Shown(new ShapeObject(ShapeKind.Arrow, new ShapeCorners(0, 0, 200, 0), new ShapeAppearance(TestColors.Red, 4, Fill: false))).Length);
-    }
-
-    [Fact]
-    public void Pressing_next_to_a_flat_lines_end_picks_the_end_handle_not_a_corner_that_is_not_there()
+    [InlineData(10f, 1f, LineEnd.Start)]
+    [InlineData(290f, 1f, LineEnd.End)]
+    [InlineData(310f, 0.5f, LineEnd.End)]
+    public void An_end_handle_is_picked_within_its_radius_in_screen_pixels(float across, float zoom, LineEnd expected)
     {
         var box = SelectionBox.Of([Line(new ShapeCorners(0, 50, 300, 50))])!.Value;
 
-        Assert.Equal(Handle.Left, box.HandleAt(box.Point(Handle.TopLeft), 1f, 11f));
+        Assert.Equal(expected, box.LineEndAt((across, 50), zoom, 11f));
+    }
+
+    [Fact]
+    public void Away_from_both_ends_and_on_anything_but_a_line_there_is_no_end_handle()
+    {
+        Assert.Null(SelectionBox.Of([Line(new ShapeCorners(0, 50, 300, 50))])!.Value.LineEndAt((150, 50), 1f, 11f));
+        Assert.Null(SelectionBox.Of([Specimens.Make("rectangle")])!.Value.LineEndAt((0, 0), 1f, 11f));
+    }
+
+    [Fact]
+    public void Where_both_ends_are_in_reach_the_nearer_one_is_picked()
+    {
+        var box = SelectionBox.Of([Line(new ShapeCorners(0, 0, 8, 0))])!.Value;
+
+        Assert.Equal(LineEnd.Start, box.LineEndAt((3, 0), 1f, 11f));
+        Assert.Equal(LineEnd.End, box.LineEndAt((5, 0), 1f, 11f));
+    }
+
+    [Fact]
+    public void A_flat_stroke_shows_just_its_two_ends()
+    {
+        Assert.Equal(2, Shown(Specimens.Make("flat stroke")).Length);
     }
 
     [Fact]
@@ -174,20 +185,7 @@ public sealed class HiddenHandlesTests
         Assert.Equal((true, false, false, false), (specimen.CanChangeWidth, specimen.CanChangeHeight, specimen.HasNoWidth, specimen.HasNoHeight));
     }
 
-    [Fact]
-    public void Resizing_still_works_by_the_handles_a_flat_line_does_show()
-    {
-        var line = Line(new ShapeCorners(0, 50, 300, 50));
-        var press = SelectionBox.Of([line])!.Value.Point(Handle.Right);
-        var grab = HandleResize.GrabOffset(line, Handle.Right, press);
-
-        var longer = HandleResize.Resize(line, Handle.Right, grab, (press.X + 100, press.Y + 30), Proportion.Free);
-
-        Near.Equal(400f, longer.Frame.Width);
-        Near.Equal(0f, longer.Frame.Height);
-    }
-
     private static Handle[] Shown(BoardObject specimen, float zoom = 1f) => [.. SelectionBox.Of([specimen])!.Value.VisibleHandles(zoom)];
 
-    private static ShapeObject Line(ShapeCorners corners) => new(ShapeKind.Line, corners, new ShapeAppearance(TestColors.Red, 4, Fill: false));
+    private static LineObject Line(ShapeCorners corners) => new(ShapeKind.Line, corners, new ShapeAppearance(TestColors.Red, 4, Fill: false));
 }

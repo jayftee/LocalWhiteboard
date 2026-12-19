@@ -8,7 +8,7 @@ namespace LocalWhiteboard.Editor.Session;
 
 /// <summary>
 /// The board as a file: which file it is, whether it has unsaved changes, and the flows that start, open, save, export and
-/// close it, with the autosave kept a moment after every change. Each flow first commits any text still being typed.
+/// close it, with the autosave kept a moment after every change. Each flow first commits any text still being typed and ends any line being drawn.
 /// </summary>
 public sealed class DocumentSession : IDisposable
 {
@@ -17,6 +17,7 @@ public sealed class DocumentSession : IDisposable
     private const float LargestExportSide = 8000f;
     private const string OpenFailure = "Could not open that file";
     private const string UnsavedMessage = "The current board has changes that are not saved to a file.";
+    private const string NewerVersionWarning = "This board was saved by a newer version of Local Whiteboard. Saving it may lose content.";
 
     private readonly EditorSession _session;
     private readonly IDialogs _dialogs;
@@ -30,6 +31,7 @@ public sealed class DocumentSession : IDisposable
     private readonly TimeProvider _clock;
     private readonly ILogger _log;
     private bool _closeConfirmed;
+    private bool _savedByNewerVersion;
 
     /// <summary>Initializes a new instance of the <see cref="DocumentSession"/> class.</summary>
     /// <param name="session">The session whose board this is.</param>
@@ -46,7 +48,7 @@ public sealed class DocumentSession : IDisposable
         _log = ports.Logs.CreateLogger<DocumentSession>();
         _reader = new BoardFileReader(ports.TextMeasurer);
         _store = new AutosaveStore(ports.Folders.AutosaveFolder, _reader, ports.Logs.CreateLogger<AutosaveStore>());
-        _autosave = new AutosaveScheduler(_store, () => _session.Snapshot() with { SourceFile = FilePath, Unsaved = IsDirty }, ports.Clock, ports.Worker, ports.Logs.CreateLogger<AutosaveScheduler>());
+        _autosave = new AutosaveScheduler(_store, AutosaveSnapshot, ports.Clock, ports.Worker, ports.Logs.CreateLogger<AutosaveScheduler>());
     }
 
     /// <summary>Gets the file the board was opened from or saved to, or null while it is untitled.</summary>
@@ -78,7 +80,7 @@ public sealed class DocumentSession : IDisposable
 
     /// <summary>
     /// Launch. A board named on the command line is opened, after the autosave left by the last session is kept as the
-    /// previous autosave, so that it is not lost. Otherwise the autosave is restored, if it has anything on it.
+    /// previous autosave, so that it is not lost. Otherwise the autosave is restored, if it has anything on it or is from a newer version.
     /// </summary>
     /// <param name="boardToOpen">The board file named on the command line, or null.</param>
     /// <returns>A task that completes when the board is shown.</returns>
@@ -102,7 +104,7 @@ public sealed class DocumentSession : IDisposable
     /// <returns>A task that completes when the board is new, or the person said no.</returns>
     public async Task NewAsync()
     {
-        _session.TextEdit.Commit();
+        _session.CommitPending();
         if (await MayDiscardAsync(new Question("Start a new board?", UnsavedMessage + " Use Save first to keep them."), "Discard and start new") == false)
         {
             return;
@@ -137,7 +139,7 @@ public sealed class DocumentSession : IDisposable
     /// <returns>A task that completes when the picture is written, or exporting it was cancelled or failed.</returns>
     public Task ExportPngAsync() => NoticeOnFailure.RunAsync(Notifier, _log, "Could not export the picture: ", NoticeSeverity.Error, async () =>
     {
-        _session.TextEdit.Commit();
+        _session.CommitPending();
         var objects = Board.Objects;
         if (Board.BoundsOf(objects) is not { } box)
         {
@@ -165,7 +167,7 @@ public sealed class DocumentSession : IDisposable
     /// <returns>True when it may close at once; false when it must stay open and <see cref="AskBeforeClosingAsync"/>.</returns>
     public bool CanCloseWithoutAsking()
     {
-        _session.TextEdit.Commit();
+        _session.CommitPending();
         return _closeConfirmed || HasUnsavedWork == false;
     }
 
@@ -217,9 +219,12 @@ public sealed class DocumentSession : IDisposable
     /// <summary>The view changed: it is saved too, so a restored board opens where it was left, but it is not a change to the board.</summary>
     internal void ViewChanged() => _autosave.Schedule();
 
+    private BoardDocument AutosaveSnapshot() =>
+        _session.Snapshot() with { SourceFile = FilePath, Unsaved = IsDirty, SavedByNewerVersion = _savedByNewerVersion };
+
     private async Task OpenWithAsync(Func<Task<string?>> choosePath)
     {
-        _session.TextEdit.Commit();
+        _session.CommitPending();
         await OpenOrSayWhyNotAsync(async () =>
         {
             if (await MayDiscardAsync(new Question("Open another board?", UnsavedMessage), "Discard and open") == false)
@@ -276,6 +281,7 @@ public sealed class DocumentSession : IDisposable
         _session.Load(board);
         BecomeFile(path);
         Notifier.Notify(OpenedMessage(board.SkippedObjects), NoticeSeverity.Informational);
+        MarkIfFromNewerVersion(board);
     }
 
     /// <summary>Writes the board to its file, and logs how big it is and how long it took.</summary>
@@ -308,7 +314,7 @@ public sealed class DocumentSession : IDisposable
 
     private async Task<bool> SaveToFileAsync(string? path)
     {
-        _session.TextEdit.Commit();
+        _session.CommitPending();
         var saved = false;
         await NoticeOnFailure.RunAsync(Notifier, _log, "Could not save the board: ", NoticeSeverity.Error, async () =>
         {
@@ -340,12 +346,24 @@ public sealed class DocumentSession : IDisposable
         IsDirty = FilePath is null || (autosave.Unsaved ?? true);
         _session.DocumentChanged();
         Notifier.Notify(FilePath is null ? "Restored your last session" : $"Reopened {BoardName}", NoticeSeverity.Informational);
+        MarkIfFromNewerVersion(autosave);
+    }
+
+    /// <summary>Warns about a board from a newer version, and keeps that with it until it is saved or another takes its place.</summary>
+    private void MarkIfFromNewerVersion(BoardDocument board)
+    {
+        _savedByNewerVersion = board.SavedByNewerVersion;
+        if (_savedByNewerVersion)
+        {
+            Notifier.Notify(NewerVersionWarning, NoticeSeverity.Warning);
+        }
     }
 
     private void BecomeFile(string? path)
     {
         FilePath = path;
         IsDirty = false;
+        _savedByNewerVersion = false;
         _session.DocumentChanged();
     }
 

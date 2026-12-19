@@ -33,11 +33,11 @@ function Path([double]$x1, [double]$y1, [double]$x2, [double]$y2) {
     return , $pts
 }
 $VK_G = 0x47; $VK_Z = 0x5A
-function ToolRectangle { Click-At 36 662 }                       # the rectangle under Shapes
-function ToolText { Click-At 50 436 }
-function ToolNote { Click-At 50 480 }
-function ToolPen { Click-At 50 258 }
-function ToolSelect { Click-At 50 125 }
+function ToolRectangle { Click-At 36 636 }                       # the rectangle under Shapes
+function ToolText { Click-At 50 410 }
+function ToolNote { Click-At 50 454 }
+function ToolPen { Click-At 50 232 }
+function ToolSelect { Click-At 50 99 }
 
 # The board is the one the drive scripts use: a magenta note at the origin, a red rectangle (100,100)-(300,200), a green ellipse, some text.
 Run-Session 'snap' "$s\drive.localwhiteboard" {

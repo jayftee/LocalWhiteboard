@@ -31,7 +31,7 @@ try {
     $VK_C = 0x43; $VK_V = 0x56
 
     "--- one object selected, Ctrl+Shift+C ---"
-    Click-At 50 125
+    Click-At 50 99
     $c = W 200 150; Click-At $c[0] $c[1]
     Start-Sleep -Milliseconds 600
     Chord3 $VK_CONTROL $VK_SHIFT $VK_C
@@ -75,7 +75,7 @@ try {
     Expect 'it shows everything: rectangle, ellipse and note' ($col.Red -gt 100 -and $col.Green -gt 100 -and $col.Magenta -gt 100) "$($col.Red) red, $($col.Green) green, $($col.Magenta) magenta"
 
     "--- the copy and the paste in the app ---"
-    Click-At 50 125
+    Click-At 50 99
     $before = (Get-Content "$data\autosave.localwhiteboard" -Raw | ConvertFrom-Json).objs.Count
     Chord $VK_CONTROL $VK_V
     Start-Sleep -Milliseconds 2200
@@ -84,7 +84,7 @@ try {
     Expect 'Ctrl+V pastes the copied picture as a picture on the board' ($images.Count -eq 1 -and $after.objs.Count -eq $before + 1) "$($images.Count) picture(s), $($before) -> $($after.objs.Count) objects"
 
     "--- the old Ctrl+C is unchanged: it copies the objects, not a picture ---"
-    Click-At 50 125
+    Click-At 50 99
     $c = W 200 150; Click-At $c[0] $c[1]
     Start-Sleep -Milliseconds 600
     Chord $VK_CONTROL $VK_C

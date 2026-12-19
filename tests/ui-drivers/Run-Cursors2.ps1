@@ -25,7 +25,7 @@ try {
     $ox = $o[0]; $oy = $o[1]
     function W([double]$wx, [double]$wy) { return @(($ox + $wx), ($oy + $wy)) }
 
-    Click-At 50 125
+    Click-At 50 99
     $c = W 200 150; Click-At $c[0] $c[1]                               # select the rectangle (box 204 x 104 about (200, 150))
     Start-Sleep -Milliseconds 700
 
@@ -60,7 +60,7 @@ try {
     }
 
     "--- the ruler ---"
-    Click-At 50 565                                                                     # the ruler button
+    Click-At 50 539                                                                     # the ruler button
     Click-At 700 700                                                                    # take the pointer off the button and deselect
     # The ruler is placed at the middle of the canvas: half the window across, and half the way down below the 31 pixel title bar
     # (8 pixel borders), which is the same offset the board's own origin showed in the first capture.
@@ -70,18 +70,18 @@ try {
     $img.Dispose()
     "ruler expected at ($rcx, $rcy)"
     $handleX = $rcx + 450 + 20
-    Click-At 50 125
+    Click-At 50 99
     Check 'Select tool over the ruler body' $rcx $rcy 'SizeAll'
     Check 'Select tool over the ruler turning handle' $handleX $rcy 'Hand'
-    Click-At 50 258                                                                     # the pen
+    Click-At 50 232                                                                     # the pen
     Check 'pen over the ruler body, away from the edge' $rcx $rcy 'SizeAll'
     Check 'pen at the ruler edge, where it starts a straight line' $rcx ($rcy - 34) 'Cross'
     Check 'pen over the ruler turning handle' $handleX $rcy 'Hand'
-    Click-At 50 215                                                                     # the Pan tool
+    Click-At 50 189                                                                     # the Pan tool
     Check 'Pan tool over the ruler body (the ruler is ignored)' $rcx $rcy 'Hand'
-    Click-At 50 392                                                                     # the eraser
+    Click-At 50 366                                                                     # the eraser
     Check 'eraser over the ruler body (the ruler is ignored)' $rcx $rcy 'Cross'
-    Click-At 50 258
+    Click-At 50 232
     Press-At $rcx $rcy; Move-To ($rcx + 40) ($rcy + 40); Start-Sleep -Milliseconds 250
     $moving = Get-CursorName; "{0,-58} {1}" -f 'while moving the ruler', $moving
     if ($moving -eq 'SizeAll') { $script:passed++ } else { $script:failed += "while moving the ruler: expected SizeAll, got $moving" }

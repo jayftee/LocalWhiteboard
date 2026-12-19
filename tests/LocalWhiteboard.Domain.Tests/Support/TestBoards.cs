@@ -36,7 +36,7 @@ internal static class TestBoards
 
     public static PictureObject Picture(string assetId) => new(assetId, new Bounds(0, 0, 10, 10));
 
-    public static ShapeObject Line() => new(ShapeKind.Line, new ShapeCorners(0, 0, 5, 5), new ShapeAppearance(TestColors.Red, 2, Fill: false));
+    public static LineObject Line() => new(ShapeKind.Line, new ShapeCorners(0, 0, 5, 5), new ShapeAppearance(TestColors.Red, 2, Fill: false));
 
     public static Board WithObjects(IReadOnlyList<BoardObject> objects)
     {

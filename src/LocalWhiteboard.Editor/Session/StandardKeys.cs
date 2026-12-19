@@ -51,7 +51,7 @@ internal static class StandardKeys
 
         var commands = session.Commands;
         keys.OnPress(new KeyInput(Key.Delete), commands.Delete);
-        keys.OnPress(new KeyInput(Key.Backspace), commands.Delete);
+        keys.OnPress(new KeyInput(Key.Backspace), () => session.Drawing.TakeBackOr(commands.Delete));
         keys.OnPress(new KeyInput(Key.D, Modifiers.Control), commands.Duplicate);
         keys.OnPressPassingOn(new KeyInput(Key.CloseBracket), commands.BringToFront);
         keys.OnPressPassingOn(new KeyInput(Key.OpenBracket), commands.SendToBack);
@@ -62,6 +62,7 @@ internal static class StandardKeys
         keys.OnPress(new KeyInput(Key.U, Modifiers.Control | Modifiers.Shift), commands.Ungroup);
         keys.OnPressPassingOn(new KeyInput(Key.Escape), session.CancelGestureAndClearSelection);
         keys.OnPress(new KeyInput(Key.Escape, Modifiers.Control), session.CancelGestureAndClearSelection);
+        keys.OnPressPassingOn(new KeyInput(Key.Enter), session.Drawing.Finish);
         keys.OnPress(new KeyInput(Key.F2), session.TextEdit.EditSelected);
         BindTextStyles(keys, session.PanelCommands);
         BindNudges(keys, commands, Modifiers.None, 1f);

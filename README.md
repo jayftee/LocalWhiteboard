@@ -11,8 +11,8 @@ service to be retired.
 
 - **Ink that follows your pen.** Pen, pencil and marker (highlighter) strokes, with the line width following the pen's
   pressure. Hold Shift for a straight line. The pen's eraser end erases, whatever tool is active.
-- **Shapes, text, sticky notes and pictures.** Rectangles, ellipses, triangles, diamonds, lines and arrows, with
-  optional fill. Free text and notes in bold, italic and underline, aligned left, centre or right. Pictures come from a
+- **Shapes, text, sticky notes and pictures.** Rectangles, ellipses, triangles, diamonds, lines, arrows and multi-segment paths, with
+  optional fill. A multi-segment path is drawn click by click, ending with a double-click. A line or arrow drawn or dragged onto an object stays attached to it. Free text and notes in bold, italic and underline, aligned left, centre or right. Pictures come from a
   file, a drop or the clipboard.
 - **An infinite board.** Pan with the Pan tool, Space or the middle button, and zoom with the wheel or a pinch, from 0.5%
   to 2,000%. Fit brings all your work back into view.
@@ -30,7 +30,8 @@ service to be retired.
 ### Select, move, resize and rotate
 
 Pick the Select tool (V) and click an object, drag a box around several, or draw a loop around them with the Lasso
-(Q). A selected object shows eight resize handles and a round handle to rotate it; hold Shift to snap to 15°. The panel
+(Q). A selected object shows eight resize handles and a round handle to rotate it; hold Shift to snap to 15°. A line or arrow
+shows handles on its ends instead, and is not rotated on its own. The panel
 on the right appears with Duplicate, rotate left and right, the four arrange buttons, Group, Ungroup, the Align and
 Distribute menus and Delete. The bottom panel shows only the settings that apply to what is selected: here a note's
 colour and its text style.

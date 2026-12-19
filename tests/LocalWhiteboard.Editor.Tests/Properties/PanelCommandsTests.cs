@@ -157,7 +157,7 @@ public sealed class PanelCommandsTests : IDisposable
 
         var objects = _harness.Session.Board.Objects;
         Assert.Equal(10f * StrokeStyle.Multiplier(StrokeTool.Pen), Assert.IsType<StrokeObject>(objects[0]).Width, 0.0001f);
-        Assert.Equal(10f, Assert.IsType<ShapeObject>(objects[1]).Width, 0.0001f);
+        Assert.Equal(10f, Assert.IsAssignableFrom<SpanObject>(objects[1]).Width, 0.0001f);
         Assert.Equal(StrokeStyle.TextSize(10f), Assert.IsType<TextObject>(objects[2]).Size, 0.0001f);
         Assert.Equal(StrokeStyle.NoteFontSize(10f), Assert.IsType<NoteObject>(objects[3]).FontSize, 0.0001f);
         Assert.Equal(10f, Settings.Width);
@@ -203,7 +203,7 @@ public sealed class PanelCommandsTests : IDisposable
         Commands.SetWidth(7f);
         _harness.Session.Undo();
 
-        var shape = Assert.IsType<ShapeObject>(Assert.Single(_harness.Session.Board.Objects));
+        var shape = Assert.IsAssignableFrom<SpanObject>(Assert.Single(_harness.Session.Board.Objects));
         Assert.Equal(5f, shape.Width, 0.0001f);
         Assert.Equal(_blue, shape.Color);
     }
@@ -225,11 +225,11 @@ public sealed class PanelCommandsTests : IDisposable
         var originals = _harness.SelectOnNewBoard(Specimens.Make("line"), Specimens.Make("stroke"));
 
         Commands.Fill();
-        Assert.True(Assert.IsType<ShapeObject>(_harness.Session.Board.Objects[0]).Fill);
+        Assert.True(Assert.IsAssignableFrom<SpanObject>(_harness.Session.Board.Objects[0]).Fill);
         Assert.Same(originals[1], _harness.Session.Board.Objects[1]);
 
         Commands.ClearFill();
-        Assert.False(Assert.IsType<ShapeObject>(_harness.Session.Board.Objects[0]).Fill);
+        Assert.False(Assert.IsAssignableFrom<SpanObject>(_harness.Session.Board.Objects[0]).Fill);
         Assert.False(Settings.ShapeFill);
         _harness.Session.Undo();
         _harness.Session.Undo();

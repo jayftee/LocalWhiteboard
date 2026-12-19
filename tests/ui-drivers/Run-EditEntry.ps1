@@ -24,7 +24,7 @@ try {
     $VK_F2 = 0x71
 
     "--- Select tool ---"
-    Click-At 50 125
+    Click-At 50 99
     DoubleClick-At $plain[0] $plain[1]                                  # no click first: the text is not selected
     Type-Keys 'A'; Type-Keys '{ESC}'
     Expect 'double-click on a text that is not selected opens it for editing' ((TextOf 'Plain') -eq 'PlainA') "'$(TextOf 'Plain')'"
@@ -68,7 +68,7 @@ try {
     "--- the Text tool: a click on something that is already there ---"
     Click-At 700 650
     $before = Count
-    Click-At 50 436                                                     # the Text tool
+    Click-At 50 410                                                     # the Text tool
     Click-At $plain[0] $plain[1]
     Type-Keys 'T'; Type-Keys '{ESC}'
     Expect 'Text tool: a click on an existing text edits it (no second text is made)' ((TextOf 'Plain') -eq 'PlainABT' -and (Count) -eq $before) "'$(TextOf 'Plain')', objects $before -> $(Count)"
@@ -87,7 +87,7 @@ try {
 
     "--- the Note tool ---"
     $before = Count
-    Click-At 50 480                                                     # the Note tool
+    Click-At 50 454                                                     # the Note tool
     Click-At $note[0] $note[1]
     Type-Keys 'W'; Type-Keys '{ESC}'
     Expect 'Note tool: a click on an existing note edits it (no second note is made)' ((NoteText) -like '*wrapNMVW' -and (Count) -eq $before) "'$(NoteText)', objects $before -> $(Count)"
